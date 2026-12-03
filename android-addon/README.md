@@ -27,6 +27,8 @@
 | 雷鸟 AI 1.0.5（201）APK | `770ba0793d31609aa1e4477db2f8a7aec2c8acc4d9c6ab43d57b0dfc720d3ab3` |
 | 雷鸟 AI 1.0.7（230）APK | `30239f65d910cf7008cfdf6cfacd5c068c5877068b4a637027786377a9ce4f91` |
 | 雷鸟 AI 1.0.20（309）APK | `05089c96fff1117a0fb9fe8bdc170ba5067bae3c91f8005bbc713440eac09673` |
+| 雷鸟 AI 1.0.30（523）APK | `95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9` |
+| [CROWN2 实验 ZIP](https://github.com/Turbo1123/Turbo-IO/releases/tag/strix-10715-crown2) `T10715-CROWN2-public-ip-ececwxwv-lab.zip` | `30b3d061a165f9c5c2179c01638cc89e003c05b177fcc5b27d8ae9afad1a6684` |
 | [TVP2 ZIP](https://github.com/Turbo1123/Turbo-IO/releases/tag/tvp2-tar2-20261023) `StrixOS-1.0.5.5-TurboIO-TVP2-CANDIDATE-NOT-APPROVED.zip` | `154f0f8e68a69b8fb93f869e423081ee43969bf09c5174e8dbeac192c1047c11` |
 
 原厂来源：[雷鸟 AI Android 官方下载页](https://rayneo.cn/commonPage/venus/appDownload/index_m.html)。摘要不匹配就停止，不能仅改白名单适配新版本。

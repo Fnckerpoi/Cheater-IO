@@ -75,8 +75,11 @@ export function build({source,workParent,dex,java,apktool,python='python3',runne
   api.assertBuildProfile(profile);
   const profileSnapshot=JSON.parse(JSON.stringify(profile));
   const profileSha256=sha256(JSON.stringify(profileSnapshot));
-  const supported = [{version:'1.0.5',code:201},{version:'1.0.7',code:230},{version:'1.0.20',code:309}];
-  if(!supported.some(s=>s.version===profile.version&&s.code===profile.code))throw new Error('INTEGRATION-07 OTA adapter only supports pinned 1.0.5 (201), 1.0.7 (230) and 1.0.20 (309)');
+  const supported = [
+    {version:'1.0.5',code:201}, {version:'1.0.7',code:230},
+    {version:'1.0.20',code:309}, {version:'1.0.30',code:523},
+  ];
+  if(!supported.some(s=>s.version===profile.version&&s.code===profile.code))throw new Error('Unsupported host version or build code');
   fs.mkdirSync(workParent,{recursive:true});
   const work=fs.mkdtempSync(path.join(workParent,'turbo-build-'));
   const host=path.join(work,'host');

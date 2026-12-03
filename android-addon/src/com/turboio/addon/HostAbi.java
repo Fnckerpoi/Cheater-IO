@@ -7,12 +7,18 @@ final class HostAbi {
     private HostAbi(String version){this.version=version;}
 
     static HostAbi get(){
-        switch(manager()){
-            case "E3.u":return new HostAbi("1.0.5");
-            case "Y3.u":return new HostAbi("1.0.7");
-            case "com.ffalconxr.mercury.coreconnect.w":return new HostAbi("1.0.20");
+        switch(business()){
+            case "P3.h":return new HostAbi("1.0.5");
+            case "j4.h":return new HostAbi("1.0.7");
+            case "vb.h":return new HostAbi("1.0.20");
+            case "lc.h":return new HostAbi("1.0.30");
             default:throw new IllegalStateException("Unsupported host ABI");
         }
+    }
+
+    static String androidLabel(){
+        try{return "ANDROID "+get().version;}
+        catch(IllegalStateException unsupported){return "ANDROID";}
     }
 
     static String manager(){

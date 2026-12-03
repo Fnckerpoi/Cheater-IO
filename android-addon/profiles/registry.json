@@ -40,6 +40,16 @@
       "status": "approved",
       "adapterId": "rayneo-1.0.20-309",
       "baseline": "static-1.0.20"
+    },
+    {
+      "id": "rayneo-1.0.30-523",
+      "sha256": "95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9",
+      "version": "1.0.30",
+      "code": 523,
+      "directory": "host-130",
+      "status": "approved",
+      "adapterId": "rayneo-1.0.30-523",
+      "baseline": "static-1.0.30"
     }
   ]
 }

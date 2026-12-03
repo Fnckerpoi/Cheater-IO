@@ -17,6 +17,12 @@ public final class HostSymbols {
         METHOD_GET_DEVICES=s[12]; FIELD_ERROR_SEND_FAILED=s[13]; FIELD_SMALL_CORE=s[14]; METHOD_OTA_QUEUE=s[15];
     }
     private static String[] names(int version) {
+        if (version == 130) return new String[]{
+            "com.ffalconxr.mercury.coreconnect.w", "com.ffalconxr.mercury.coreconnect.v0", "lc.h",
+            "com.ffalconxr.mercury.coreconnect.b", "lc.a0", "mc.q", "v", "w", "lc.r0", "mc.p",
+            "com.ffalconxr.mercury.coreconnect.f0", "com.ffalconxr.mercury.coreconnect.y0",
+            "i", "MESSAGE_SEND_FAILED", "SmallCore", "s"
+        };
         if(version==120)return new String[]{"com.ffalconxr.mercury.coreconnect.w","com.ffalconxr.mercury.coreconnect.v0","vb.h","com.ffalconxr.mercury.coreconnect.b","vb.a0","wb.q","u","v","vb.r0","wb.p","com.ffalconxr.mercury.coreconnect.g0","com.ffalconxr.mercury.coreconnect.y0","i","MESSAGE_SEND_FAILED","SmallCore","s"};
         if(version==107)return new String[]{"Y3.u","Y3.S","j4.h","Y3.b","j4.A","k4.q","t","u","j4.Q","k4.p","Y3.C","Y3.V","g","r","b","o"};
         return new String[]{"E3.u","E3.Q","P3.h","E3.b","P3.A","Q3.q","u","v","P3.Q","Q3.p","E3.C","E3.V","g","r","b","o"};
@@ -42,9 +48,27 @@ public final class HostSymbols {
         field(error,n[13],error,true);field(small,n[14],small,true);field(device,"a",String.class,false);method(device,"b",boolean.class,false);
         method(cls(n[11],l),n[15],void.class,true,packet);
     }
-    static String[] resolve(ClassLoader loader){
-        try{String[] latest=names(120),modern=names(107),legacy=names(105);boolean n=present(latest,loader),m=present(modern,loader),o=present(legacy,loader);if((n?1:0)+(m?1:0)+(o?1:0)!=1)throw new IllegalStateException("Unknown or ambiguous host ABI");String[] selected=n?latest:(m?modern:legacy);contract(selected,loader);return selected;}
-        catch(ReflectiveOperationException|LinkageError e){throw new IllegalStateException("Unsupported or incomplete host ABI",e);}
+    static String[] resolve(ClassLoader loader) {
+        try {
+            String[] v120 = names(120), v107 = names(107), v105 = names(105);
+            boolean coreconnect = present(v120, loader), modern = present(v107, loader), legacy = present(v105, loader);
+            if ((coreconnect ? 1 : 0) + (modern ? 1 : 0) + (legacy ? 1 : 0) != 1) {
+                throw new IllegalStateException("Unknown or ambiguous host ABI");
+            }
+            String[] selected;
+            if (coreconnect) {
+                // Builds 309 and 523 share the manager and packet classes. The packet's business field identifies the ABI.
+                String business = cls(v120[1], loader).getField("c").getType().getName();
+                String[] v130 = names(130);
+                selected = business.equals(v130[2]) ? v130 : v120;
+            } else {
+                selected = modern ? v107 : v105;
+            }
+            contract(selected, loader);
+            return selected;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new IllegalStateException("Unsupported or incomplete host ABI", e);
+        }
     }
     private HostSymbols(){}
 }

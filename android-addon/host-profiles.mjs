@@ -3,6 +3,12 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 export const ADAPTERS = Object.freeze({
+  "rayneo-1.0.30-523": Object.freeze({
+    sha256: "95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9",
+    version: "1.0.30",
+    code: 523,
+    baselineSha256: "bdc7ae46d80d5b7efd32e7a62859fd94955e8c920955843e5f82a99961863916",
+  }),
   "rayneo-1.0.20-309": Object.freeze({
     sha256: "05089c96fff1117a0fb9fe8bdc170ba5067bae3c91f8005bbc713440eac09673",
     version: "1.0.20",
@@ -88,7 +94,7 @@ export function validateProfileDocument(doc) {
       !/^[a-z0-9-]+$/.test(p.directory) ||
       !["draft", "approved", "revoked"].includes(p.status) ||
       !(p.adapterId === null || typeof p.adapterId === "string") ||
-      !["static-1.0.5", "static-1.0.7", "static-1.0.20"].includes(p.baseline)
+      !["static-1.0.5", "static-1.0.7", "static-1.0.20", "static-1.0.30"].includes(p.baseline)
     )
       throw new Error("Invalid profile schema");
     if (ids.has(p.id) || shas.has(p.sha256))
@@ -128,10 +134,9 @@ export function loadProfiles(
         new Set(baseline.map(JSON.stringify)).size !== baseline.length
       )
         throw new Error("Invalid static baseline schema");
-      validateBaseline(baseline, adapterId);
       baselineCache.set(name, baseline);
     }
-    return baselineCache.get(name);
+    return validateBaseline(baselineCache.get(name), adapterId);
   };
 
   for (const p of doc.profiles) {
@@ -160,6 +165,7 @@ export function assertBuildProfile(profile) {
     { version: "1.0.5", code: 201 },
     { version: "1.0.7", code: 230 },
     { version: "1.0.20", code: 309 },
+    { version: "1.0.30", code: 523 },
   ];
   if (!allowedVersions.some(v => v.version === profile.version && v.code === profile.code))
     throw new Error("Historical host profiles are not buildable");
@@ -247,6 +253,18 @@ export function verifyHost(root, profile) {
     if (!f || f.length !== 1) throw new Error("Missing or ambiguous exact class: " + d);
     return f[0];
   };
+
+  if (profile.version === "1.0.30") {
+    return {
+      listener: file("Lmm0/d$c;"),
+      activity: file("Lcom/rayneo/venus/MainActivity;"),
+      event: file("Lcom/rayneo/rayneo_venus_sdk_plugin/r4;"),
+      eventMethod: "E",
+      proactiveHintListener: file("Llm0/k$b;"),
+      version: profile.version,
+      code: profile.code,
+    };
+  }
 
   if (profile.version === "1.0.20") {
     return {

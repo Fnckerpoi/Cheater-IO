@@ -1,5 +1,6 @@
 """Compile isolated host ABI fixtures; no Android runtime or device required."""
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,65 +30,78 @@ def fixture(root, modern):
     put(root, a + ".u", "public class u implements " + c + ".p { static { if(System.nanoTime()!=0)throw new AssertionError(123); } public static volatile u h; public static java.util.List g(){return null;} public void " + send + "(" + packet + " p,kotlin.jvm.functions.Function2 cb){} public String " + file + "(java.io.File f,String peer," + c + ".q mode,String id){return null;} }")
 
 
-def fixture120(root):
+def coreconnect_fixture(root, version, mixed_methods=False):
     base = "com.ffalconxr.mercury.coreconnect"
-    put(root, "vb.h", "public enum h { MARS_FOTA, LAUNCHER, AI_SUBTITLE }")
-    put(root, "vb.a0", "public enum a0 { MESSAGE_SEND_FAILED }")
-    put(root, "vb.r0", "public class r0 {}")
-    put(root, "wb.q", "public enum q { SmallCore }")
-    put(root, "wb.p", "public interface p {}")
+    if version == "1.0.30":
+        biz, files, device, send, send_file = "lc", "mc", "f0", "v", "w"
+        put(root, "vb.h", "public enum h { OTHER }")
+    else:
+        biz, files, device, send, send_file = "vb", "wb", "g0", "u", "v"
+        put(root, "lc.h", "public enum h { OTHER }")
+    if mixed_methods:
+        send, send_file = "u", "v"
+    put(root, biz + ".h", "public enum h { MARS_FOTA, LAUNCHER, AI_SUBTITLE }")
+    put(root, biz + ".a0", "public enum a0 { MESSAGE_SEND_FAILED }")
+    put(root, biz + ".r0", "public class r0 {}")
+    put(root, files + ".q", "public enum q { SmallCore }")
+    put(root, files + ".p", "public interface p {}")
     put(root, base + ".b", "public enum b { NORMAL }")
-    put(root, base + ".g0", "public class g0 { public String a; public boolean b(){return false;} }")
+    put(root, base + "." + device, f'public class {device} {{ public String a="peer"; public boolean b(){{return true;}} }}')
     put(root, base + ".y0", "public class y0 { public static void s(v0 packet){} }")
-    put(root, base + ".v0", "public class v0 { public String b; public vb.h c; public byte[] e; public kotlin.jvm.functions.Function2 k; public v0(byte[] payload,String id,String device,vb.h biz,vb.r0 option,b priority,boolean first,boolean second,wb.p listener,kotlin.jvm.functions.Function2 callback){} }")
-    put(root, base + ".w", "public class w implements wb.p { public static volatile w h; public static java.util.List i(){return null;} public void u(v0 packet,kotlin.jvm.functions.Function2 callback){} public String v(java.io.File file,String peer,wb.q mode,String id){return null;} }")
+    put(root, base + ".v0", f"""public class v0 {{
+        public String b; public {biz}.h c; public byte[] e; public kotlin.jvm.functions.Function2 k;
+        public v0(byte[] payload, String id, String device, {biz}.h biz, {biz}.r0 option,
+                  b priority, boolean first, boolean second, {files}.p listener, kotlin.jvm.functions.Function2 cb) {{
+            b=device; c=biz; e=payload; k=cb;
+        }}
+    }}""")
+    put(root, base + ".w", f"""public class w implements {files}.p {{
+        public static volatile w h = new w(); public v0 sent;
+        public static java.util.List i() {{return java.util.Collections.singletonList(new {device}());}}
+        public void {send}(v0 packet, kotlin.jvm.functions.Function2 cb) {{sent=packet;}}
+        public String {send_file}(java.io.File file, String peer, {files}.q mode, String id) {{return id;}}
+    }}""")
 
+
+cases = [
+    ("105", ["1.0.5"], True), ("107", ["1.0.7"], True),
+    ("120", ["1.0.20"], True), ("130", ["1.0.30"], True),
+    ("broken120", ["1.0.20"], False), ("broken130", ["1.0.30"], False),
+    ("mixed130", ["1.0.30"], False), ("ambiguous120", ["1.0.20", "1.0.5"], False),
+    ("partial107-with105", ["1.0.5"], False), ("unknown", [], False),
+    ("ambiguous", ["1.0.5", "1.0.7"], False), ("partial107", [], False),
+    ("broken107", ["1.0.7"], False), ("107-legacy-collision", ["1.0.7"], True),
+]
 
 with tempfile.TemporaryDirectory(prefix="host-symbols-") as temp:
-    temp = pathlib.Path(temp)
-    cases = [("105", False, False, True), ("107", True, False, True), ("120", "120", False, True),
-             ("broken120", "broken120", False, False), ("ambiguous120", "ambiguous120", False, False),
-             ("partial107-with105", False, True, False), ("unknown", None, False, False),
-             ("ambiguous", "both", False, False), ("partial107", None, True, False),
-             ("broken107", True, False, False), ("107-legacy-collision", True, False, True)]
-    for label, version, partial, accepted in cases:
-        root = temp / label
-        root.mkdir()
+    for label, versions, accepted in cases:
+        root = pathlib.Path(temp) / label
         put(root, "kotlin.jvm.functions.Function2", "public interface Function2 {}")
-        if version is not None:
-            if version == "both":
-                fixture(root, False)
-                fixture(root, True)
-            elif version == "ambiguous120":
-                fixture120(root)
-                fixture(root, False)
-            elif version == "broken120":
-                fixture120(root)
-                put(root, "com.ffalconxr.mercury.coreconnect.g0", "public class g0 { public int a; public boolean b(){return false;} }")
-            elif version == "120":
-                fixture120(root)
+        for version in versions:
+            if version in ("1.0.20", "1.0.30"):
+                coreconnect_fixture(root, version, label == "mixed130")
             else:
-                fixture(root, version)
+                fixture(root, version == "1.0.7")
+        if label in ("broken120", "broken130"):
+            device = "f0" if label == "broken130" else "g0"
+            put(root, "com.ffalconxr.mercury.coreconnect." + device,
+                f"public class {device} {{ public int a; public boolean b(){{return false;}} }}")
         if label == "107-legacy-collision":
             put(root, "E3.b", "public class b {}")
-        if partial:
+        if label in ("partial107", "partial107-with105"):
             put(root, "Y3.u", "public class u {}")
         if label == "broken107":
             put(root, "Y3.C", "public class C { public int a; public boolean b(){return false;} }")
-        target = root / "com/turboio/addon/HostSymbols.java"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text((ROOT / "src/com/turboio/addon/HostSymbols.java").read_text(encoding="utf-8"), encoding="utf-8")
-        expected = "com.ffalconxr.mercury.coreconnect.w" if version == "120" else "Y3.u" if version is True else "E3.u"
-        put(root, "com.turboio.addon.Probe", 'public class Probe { public static void main(String[] args){ try { String name=HostSymbols.MANAGER_CLASS; if(!args[0].equals(name))throw new AssertionError(name); if(args[1].equals("reject"))throw new AssertionError("accepted invalid host"); } catch(ExceptionInInitializerError e){ if(!args[1].equals("reject"))throw e; if(!(e.getCause() instanceof IllegalStateException))throw e; } } }')
         out = root / "classes"
-        sources = [str(p) for p in root.rglob("*.java")]
-        subprocess.run([javac, "-encoding", "UTF-8", "-source", "8", "-target", "8", "-Xlint:-options", "-d", str(out), *sources], check=True)
-        subprocess.run([java, "-cp", str(out), "com.turboio.addon.Probe", expected, "accept" if accepted else "reject"], check=True)
+        src = ROOT / "src/com/turboio/addon"
+        sources = [*root.rglob("*.java"), src / "HostSymbols.java", src / "HostAbi.java", src / "NavReflect.java",
+                   ROOT / "tests/HostSymbolsProbe.java"]
+        subprocess.run([javac, "-encoding", "UTF-8", "-source", "8", "-target", "8", "-Xlint:-options", "-d", out, *sources], check=True)
+        subprocess.run([java, "-cp", out, "com.turboio.addon.HostSymbolsProbe", versions[0] if accepted else "reject"], check=True)
         print(label + " OK", flush=True)
 
 for name in ["NavGlasses", "OfficialOtaBridge", "OtaController", "NativeTransfer", "EntryProbe"]:
     text = (ROOT / "src/com/turboio/addon" / (name + ".java")).read_text(encoding="utf-8")
-    import re
-    assert not re.search(r'NavReflect.call\((?:manager|sdkManager),"[uv]",', text), name
-    assert "HostSymbols.METHOD_SEND_PACKET" in text, name
+    assert not re.search(r'NavReflect\.call\((?:manager(?:\(\))?|sdkManager),"[uv]",', text), name
+    assert re.search(r'NavReflect\.call\((?:manager(?:\(\))?|sdkManager),(?:HostSymbols\.METHOD_SEND_PACKET|HostAbi\.send\(\)),', text), name
 print("All five packet senders use mapped methods OK")

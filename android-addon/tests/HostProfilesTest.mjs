@@ -9,6 +9,7 @@ import {
   assertBuildProfile,
   PROFILES,
   validateProfileDocument,
+  loadProfiles,
   validateBaseline,
   auditDirectory,
 } from "../host-profiles.mjs";
@@ -51,11 +52,11 @@ for (const change of [
   assert.throws(() => validateProfileDocument(bad));
 }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "turbo-host-test-"));
-function fixture() {
-  for (const descriptor of new Set(profile.baseline.map((x) => x[0]))) {
-    const file = path.join(dir, "smali", descriptor.slice(1, -1) + ".smali");
+function fixture(root = dir, hostProfile = profile) {
+  for (const descriptor of new Set(hostProfile.baseline.map((x) => x[0]))) {
+    const file = path.join(root, "smali", descriptor.slice(1, -1) + ".smali");
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    const symbols = profile.baseline
+    const symbols = hostProfile.baseline
       .filter((x) => x[0] === descriptor)
       .map((x) => (x[1].startsWith('"') ? "const-string v0, " + x[1] : x[1]));
     fs.writeFileSync(
@@ -260,4 +261,37 @@ try {
   fs.rmSync(dir120, { recursive: true, force: true });
 }
 
-console.log("Host profile and audit fixtures passed (including 1.0.20).");
+const sha130 = "95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9";
+const profile130 = profileFor(sha130);
+assert.equal(profile130.id, "rayneo-1.0.30-523");
+assert.equal(profile130.adapterId, profile130.id);
+assert.equal(profile130.code, 523);
+assert.equal(profile130.directory, "host-130");
+assert.equal(assertBuildProfile(profile130), true);
+assert.throws(() => validateBaseline(profile130.baseline.slice(1), profile130.adapterId), /digest/);
+assert.throws(() => validateBaseline(profile120.baseline, profile130.adapterId), /digest/);
+
+const dir130 = fs.mkdtempSync(path.join(os.tmpdir(), "turbo-host-130-test-"));
+try {
+  fixture(dir130, profile130);
+  const audit = auditDirectory(dir130, profile130, { inputSha256: sha130 });
+  assert.equal(profile130.baseline.length, 25);
+  assert.equal(audit.baselineSummary.sha256, "bdc7ae46d80d5b7efd32e7a62859fd94955e8c920955843e5f82a99961863916");
+  assert.equal(audit.summary.match, 38);
+  assert.equal(audit.packagingAllowed, true);
+  assert.equal(auditDirectory(dir130, profile130, { inputSha256: sha120 }).packagingAllowed, false);
+  assert.throws(() => verifyHost(dir130, profile120), /ABI mismatch/);
+
+  const host = verifyHost(dir130, profile130);
+  assert.equal(host.eventMethod, "E");
+  assert.equal(host.ota, undefined);
+  const badRegistry = structuredClone(doc);
+  badRegistry.profiles.find(p => p.id === profile130.id).baseline = "static-1.0.20";
+  const registryFile = path.join(dir130, "wrong-baseline.json");
+  fs.writeFileSync(registryFile, JSON.stringify(badRegistry));
+  assert.throws(() => loadProfiles(registryFile), /digest/);
+} finally {
+  fs.rmSync(dir130, { recursive: true, force: true });
+}
+
+console.log("Host profile and audit fixtures passed through 1.0.30 (523).");

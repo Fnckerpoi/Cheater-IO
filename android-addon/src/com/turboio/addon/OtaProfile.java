@@ -160,6 +160,30 @@ final class OtaProfile {
                     "pil_algo_vad_demo.dll 433900 0153a5a8e6b69ca0b9dd4cc742d45a758351d8209e604f38dbfe046c31f29f01",
                     "pil_algo_wakeup_dll_nand.dll 287560 d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f",
                     "smf.json 23556 43998e7acf06c8f9bc39635655d79120b7061a46f7b23f791f8699536f81836d" });
+    static final OtaProfile CROWN2_10715 = new OtaProfile("T10715-CROWN2", "Strix OS 1.0.7.15",
+            "CROWN2 · Strix OS 1.0.7.15", 10670274, 9397832,
+            "30b3d061a165f9c5c2179c01638cc89e003c05b177fcc5b27d8ae9afad1a6684", new String[] {
+                    "OtaFileInfo.json 3554 b9d166e6a95ed138b538ce51d96e0c6563440db5b555e6b08ec3b59a1deca604",
+                    "amap_rtos_sdk 775548 a14c47776864b5786bf61e4c37e159259c8d7c9b94ad6664e4526eadc445574a",
+                    "bt_controller.bin 613996 180613fd6999479576e11fe30fba8e40b753c07fe14e641b7b643223cfadcf8b",
+                    "cb_fw_venus.bin 114592 8799f12071bdac082218e3601c24ab0989275fc2f7db74e37b8314a225c2cf7d",
+                    "com.rayneo.gold_miner.rnp 261696 a3d9eaad28b2685f2b8a5a1e61eb815ac51e322fcd8692ef08df30ebf75087c7",
+                    "com.rayneo.mini_block.rnp 175680 90ac95306e95fad36a7e102db5c34203f1dc871689db24bf546ba8a3f5f269a2",
+                    "com.rayneo.virtual_pet.rnp 284224 e882ff9ae73380f92723cc918a1af0ed3e398e0332b7c0ece612f8be63567e8b",
+                    "fac_test_img.bin 1821552 18eb0901c3e0daeae48dd5f015252b6931ea7368f0160c2c985c4e74296d17eb",
+                    "images.bin 450307 7dbcdb1ea6d299e22d162b83090425490cdbf5539334faefbbc3055bbd0cf820",
+                    "lotties.bin 757200 1a8df3b76a77d306f77e323b539f8531d99a52173634bacedca5c0e497b6b537",
+                    "nuttx_ap.bin 9397832 6ca9a275bea3835d40a6cc46efce2c4426c3f343f66667e8d7899029778d17ff",
+                    "nuttx_apc1.bin 1443144 9ab171cfffeaaa1a3f2bbad1e754cfaf62b78778e3ae94283426e1b7a80d7184",
+                    "nuttx_audio.bin 1461920 549a72c032595e3829da7d63b7e1fd13cceda1a55dfefa7a7cad02db5a9b42ab",
+                    "nuttx_bth.bin 1279220 854278b7808d7b3f76147ea29e23b0d92186fb81e427590a916ca312f63c697b",
+                    "nuttx_ota.bin 537364 51c0b72e186474a629dc4279a3a92d28f3fd574818cd6abea6a753f684d1e4e2",
+                    "ota_installer_progress.bin 5616 6fd65d296a667e1a7d94ec129adfd26458a4008ef403b331f855192c36eb3e3f",
+                    "pil_algo_up_demo_nand.dll 504388 e266726fe055ac6ec6f785a9440e8da7421402f2b4d3d7889039ad9b94e119c2",
+                    "pil_algo_vad_demo.dll 433452 73aefde9d0b7ef83453ba3c6b8491cc6df2393399fdd901ecd6ff5ff85012f61",
+                    "pil_algo_wakeup_dll_nand.dll 287560 d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f",
+                    "smf.json 23556 43998e7acf06c8f9bc39635655d79120b7061a46f7b23f791f8699536f81836d" });
+
     final String token, version, name, sha, directory;
     final int zipSize, apSize;
     private final String[] pins;
@@ -176,7 +200,7 @@ final class OtaProfile {
     }
 
     static OtaProfile fromJournal(String candidate, String token) {
-        for (OtaProfile p : new OtaProfile[] { TAP1, TVP2, TMIG1, TMG3_10611, TMG4_10611, TMG4_1_10611, TMG4_3_10611, TMG5_10611 }) {
+        for (OtaProfile p : new OtaProfile[] { TAP1, TVP2, TMIG1, TMG3_10611, TMG4_10611, TMG4_1_10611, TMG4_3_10611, TMG5_10611, CROWN2_10715 }) {
             if (p.matchesJournal(candidate, token)) return p;
         }
         return null;

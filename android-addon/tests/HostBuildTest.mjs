@@ -12,9 +12,9 @@ const profile=profileFor('770ba0793d31609aa1e4477db2f8a7aec2c8acc4d9c6ab43d57b0d
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'host-build-test-'));
 const source=path.join(tmp,'fixture.apk'),dex=path.join(tmp,'fixture.dex');
 fs.writeFileSync(source,'fixture input (not a real APK)');fs.writeFileSync(dex,'fixture dex');
-const fixture=()=>{
+const fixture=(hostProfile=profile)=>{
  const files={};
- for(const [descriptor,line] of profile.baseline){const f=descriptor.slice(1,-1)+'.smali';files[f]=(files[f]||'.class public '+descriptor+'\n')+(line.startsWith('"')?'const-string v0, '+line:line)+'\n'+(line.startsWith('.method')?'    .locals 0\n    return-void\n.end method\n':'');}
+ for(const [descriptor,line] of hostProfile.baseline){const f=descriptor.slice(1,-1)+'.smali';files[f]=(files[f]||'.class public '+descriptor+'\n')+(line.startsWith('"')?'const-string v0, '+line:line)+'\n'+(line.startsWith('.method')?'    .locals 0\n    return-void\n.end method\n':'');}
  return files;
 };
 const api={profileFor:()=>profile,assertBuildProfile,verifyHost};
@@ -146,5 +146,31 @@ try {
    assert.deepEqual(args.flatMap((arg,index)=>arg==='--hook-dex'?[args[index+1]]:[]),expectedSlots);
  }
 
- console.log('Host build fixtures passed: admission through 1.0.20, hook planning, shared entry gates, receipt binding and overwrite refusal. No real APK build was performed.');
+ const profile130 = profileFor('95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9');
+ fixtures = fixture(profile130);
+ const expectedHooks = new Map([
+   ['mm0/d$c.smali', ['dispatchAsr', 'dispatchNlp', 'dispatchComplete']],
+   ['com/rayneo/venus/MainActivity.smali', ['TurboAddon;->install']],
+   ['com/rayneo/rayneo_venus_sdk_plugin/r4.smali', ['turboioOriginal_E', 'GlassesLog;->consume']],
+   ['lm0/k$b.smali', ['dispatchProactiveHint']],
+ ]);
+ slotForFile = file => expectedHooks.has(file) ? 'smali_classes4' : 'smali_classes3';
+ calls = [];
+ assert.throws(() => build(options, { ...api, profileFor: () => profile120 }), /ABI mismatch/);
+ assert.equal(calls.some(([, args]) => args[0] === 'b'), false);
+ const build130 = build(options, { ...api, profileFor: () => profile130 });
+ assert.equal(build130.report.adapter, profile130.id);
+ assert.deepEqual(build130.report.hookDex, ['classes4.dex']);
+ for (const [file, original] of Object.entries(fixtures)) {
+   const output = fs.readFileSync(path.join(build130.work, 'host', slotForFile(file), file), 'utf8');
+   if (!expectedHooks.has(file)) {
+     assert.equal(output, original, file);
+     continue;
+   }
+   for (const method of expectedHooks.get(file)) assert.ok(output.includes(method), file + ' ' + method);
+   assert.doesNotMatch(output, /ota/i);
+ }
+ for (const file of expectedHooks.keys()) assert.ok(Object.hasOwn(fixtures, file), file);
+
+ console.log('Host build fixtures passed through 1.0.30 (523).');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
