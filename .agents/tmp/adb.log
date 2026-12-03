@@ -1,0 +1,13 @@
+--- adb starting (pid 30764) ---
+12-02 21:37:02.635 30764 28908 I adb     : main.cpp:65 Android Debug Bridge version 1.0.41
+12-02 21:37:02.635 30764 28908 I adb     : main.cpp:65 Version 37.0.1-15733141
+12-02 21:37:02.635 30764 28908 I adb     : main.cpp:65 Installed as C:\Users\duriea\Documents\GitHub\Cheater-IO\artifacts\tools\tmg4-platform-tools\platform-tools\adb.exe
+12-02 21:37:02.635 30764 28908 I adb     : main.cpp:65 Running on Windows 10.0.26300
+12-02 21:37:02.635 30764 28908 I adb     : main.cpp:65 
+--- adb starting (pid 17680) ---
+12-03 08:21:55.840 17680 28292 I adb     : main.cpp:65 Android Debug Bridge version 1.0.41
+12-03 08:21:55.840 17680 28292 I adb     : main.cpp:65 Version 37.0.1-15733141
+12-03 08:21:55.840 17680 28292 I adb     : main.cpp:65 Installed as C:\Users\duriea\Documents\GitHub\Cheater-IO\artifacts\tools\tmg4-platform-tools\platform-tools\adb.exe
+12-03 08:21:55.840 17680 28292 I adb     : main.cpp:65 Running on Windows 10.0.26300
+12-03 08:21:55.840 17680 28292 I adb     : main.cpp:65 
+12-03 09:51:18.883 17680 12188 I adb     : transport.cpp:1222 6QDDU19924002092: connection terminated: read failed
