@@ -1,0 +1,112 @@
+{
+    "schema":  1,
+    "product":  "CROWN2 10715 menu candidate",
+    "source":  {
+                   "classification":  "recovered upstream release source; not recovered Cheater-IO-specific source",
+                   "commit":  "884371d51156cff09d91410c28abf8b481cbe1b8",
+                   "tag":  "strix-10715-crown2",
+                   "repository":  "Turbo-IO/Strix-OS"
+               },
+    "inputs":  [
+                   {
+                       "path":  "C:/Users/duriea/Downloads/原厂固件/Strix-OS-1.0.7.15-original.zip",
+                       "sha256":  "6f5ca527bafa43d0322bc32fe9263c1c0374dec0c974fb2a153146a134c6dab0",
+                       "bytes":  10566011
+                   },
+                   {
+                       "path":  "C:/Users/duriea/Downloads/T10715-CROWN2-1.0.7.15-lab.zip",
+                       "sha256":  "30b3d061a165f9c5c2179c01638cc89e003c05b177fcc5b27d8ae9afad1a6684",
+                       "bytes":  10670274
+                   }
+               ],
+    "output":  {
+                   "path":  "crown2-menu-final-20261204/T10715-CROWN2-1.0.7.15-lab.zip",
+                   "moduleBytes":  204544,
+                   "maxAPBytes":  9600000,
+                   "moduleSHA256":  "2d18ee9ad457dec555741e7e5c6d9c304f562a9271b0a747543cb6337f2775a0",
+                   "unchangedNonAPPayloads":  18,
+                   "apSHA256":  "5b7a6e6eaef571e61a30c62b602568ef32cc6bae31dc7ae095af0e0e61dcd1a8",
+                   "sha256":  "abb200c069dddd67ed1871c1aa46f7eb2c88624871da654bc2d98c0e3d3f2ad3",
+                   "bytes":  10670233,
+                   "apBytes":  9397704,
+                   "changedMembers":  [
+                                          "OtaFileInfo.json",
+                                          "nuttx_ap.bin"
+                                      ]
+               },
+    "menu":  {
+                 "brand":  "Cheater IO",
+                 "removedFromMenu":  [
+                                         "显示测试 (ID 8)",
+                                         "网易云音乐 (ID 9)",
+                                         "微信读书 (ID 10)",
+                                         "番茄时钟 (ID 11)",
+                                         "滴滴出行 (ID 12)",
+                                         "情境英语 (ID 14)",
+                                         "Dots (ID 15)",
+                                         "遥控拍照 (ID 16)"
+                                     ],
+                 "moduleCode":  "retained in binary; only menu entries and labels were removed",
+                 "retained":  [
+                                  "stock IDs 0-7",
+                                  "我的应用 (ID 13)",
+                                  "WorkPal (ID 17)"
+                              ]
+             },
+    "checks":  {
+                   "manifestPayloadRows":  19,
+                   "archiveEntries":  20,
+                   "deviceIO":  false,
+                   "verifiedBranchRelocations":  26,
+                   "unchangedStartupRecords":  7,
+                   "sourceMenuChecks":  true,
+                   "checkedPatchEdits":  27,
+                   "deterministicIndependentBuild":  true,
+                   "apkChanged":  false
+               },
+    "toolchain":  {
+                      "llvmDirectory":  "C:/Program Files/LLVM/bin",
+                      "llvm":  "15.0.4",
+                      "python":  "3.12.14"
+                  },
+    "commands":  [
+                     "python firmware-research/strix-10715-tmg5/crown2-source-windows/build.py --stock \u003coriginal ZIP\u003e --llvm-bin C:/Program Files/LLVM/bin --out firmware-research/strix-10715-tmg5/crown2-menu-final-20261204",
+                     "python firmware-research/strix-10715-tmg5/crown2-source-windows/build.py --stock \u003coriginal ZIP\u003e --audit firmware-research/strix-10715-tmg5/crown2-menu-final-20261204/T10715-CROWN2-1.0.7.15-lab.zip",
+                     "python firmware-research/strix-10715-tmg5/verify-candidate.py --stock \u003coriginal ZIP\u003e --candidate firmware-research/strix-10715-tmg5/crown2-menu-final-20261204/T10715-CROWN2-1.0.7.15-lab.zip --source firmware-research/strix-10715-tmg5/crown2-source-windows --manifest firmware-research/strix-10715-tmg5/crown2-source-windows/build-inputs.json --relocations firmware-research/strix-10715-tmg5/relocation-report.json"
+                 ],
+    "changedFiles":  [
+                         {
+                             "sha256":  "7bb966b95b6a415f2fd10adb7c47a08aab8a53fdd3f1b6154c77aedef263c735",
+                             "path":  "crown2-source-windows/build.py"
+                         },
+                         {
+                             "sha256":  "ba59295de1907053d3c4c6e309416a09393ca1e3a25b805f3f4354da1b3c0775",
+                             "path":  "crown2-source-windows/build-inputs.json"
+                         },
+                         {
+                             "sha256":  "c16e34feea43f130fdb9faa5f8dc8cc0fabec7f21bf1ff884203848d3d8a3194",
+                             "path":  "crown2-source-windows/src/menu_catalog.c"
+                         },
+                         {
+                             "sha256":  "018dd725fd44f079af5c9a6739ab5f52a2191702cc9f8788708c247a22cd6786",
+                             "path":  "crown2-source-windows/src/focus-v1/focus_menu.c"
+                         },
+                         {
+                             "sha256":  "b4183bed5a63607ea7ab015f30d219ea7a93f5b225caeb273cc44605db60dc1f",
+                             "path":  "rebase-trampolines.py"
+                         },
+                         {
+                             "sha256":  "61cfd6f469bb3e4219b278388367ac0ccc77ee2e005fd95e740f32cb228c6c2f",
+                             "path":  "verify-candidate.py"
+                         },
+                         {
+                             "sha256":  "09358117f2fbb1d2bbc186f6d37fec85dd3a65c81fd6197f567f0ee0638bf068",
+                             "path":  "relocation-report.json"
+                         }
+                     ],
+    "limits":  [
+                   "offline-only; no device install or flash performed",
+                   "successful earlier user-reported base flash is historical and does not validate this modified ZIP",
+                   "reconstructed ZIP SHA differs from published candidate; member audit shows only AP and manifest changed"
+               ]
+}

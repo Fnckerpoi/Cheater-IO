@@ -13,8 +13,15 @@ public final class Crown2OtaProfileTest {
         OtaPackage verified = OtaPackage.verify(archive, profile);
         if (profile.pins().length != 20 || verified.size("nuttx_ap.bin") != 9397832)
             throw new AssertionError("Incomplete CROWN2 payload inventory");
-        if (profile.hasOfficialVersions() || profile.acceptsQuery("01.00.07.0015"))
-            throw new AssertionError("Archive verification must not authorize a device update");
+        if (!profile.hasOfficialVersions() || !profile.acceptsSource("Strix OS 1.0.7.15")
+                || profile.acceptsSource("Strix OS 1.0.6.11")
+                || !profile.acceptsQuery("01.00.07.0015") || profile.acceptsQuery("01.00.06.0011")
+                || !"0100070015".equals(profile.queryVersionName()) || profile.queryVersionCode() != 100070015)
+            throw new AssertionError("CROWN2 OTA version mapping");
+        if (!OtaProfile.TMG5_10611.acceptsQuery("01.00.06.0011")
+                || OtaProfile.TMG5_10611.acceptsQuery("01.00.07.0015"))
+            throw new AssertionError("10715 and 10611 query versions overlap");
+        verifyFeed(archive, profile);
         if (OtaProfile.OTA_ENTRY_CANDIDATE != OtaProfile.CROWN2_10715)
             throw new AssertionError("Official OTA entry still selects the TMG5 candidate");
         java.nio.file.Path directory = Files.createTempDirectory("crown2-download-");
@@ -59,6 +66,24 @@ public final class Crown2OtaProfileTest {
             // A single changed byte invalidates the release identity.
         }
         System.out.println("Published CROWN2 archive and all 19 payloads verified");
+    }
+
+    private static void verifyFeed(byte[] archive, OtaProfile profile) throws IOException {
+        try (OfficialOtaFeed feed = new OfficialOtaFeed(() -> 1000L, () -> true, true, profile)) {
+            int port = feed.start(0);
+            feed.arm(archive);
+            String query = "?packageType=firmware&packageName=strix%20OS&glassesType=S3&deviceType=android&versionCode=";
+            String host = " HTTP/1.1\r\nHost: 127.0.0.1:" + port + "\r\n\r\n";
+            OfficialOtaFeed.Reply reply = feed.reply("GET " + OfficialOtaFeed.PATHS[0] + query + "01.00.07.0015" + host);
+            java.util.Map<String, Object> body = BoundedJson.map(BoundedJson.read(reply.body));
+            java.util.Map<String, Object> data = BoundedJson.map(body.get("data"));
+            if (reply.code != 200 || !"0100070015".equals(data.get("versionName"))
+                    || ((Number) data.get("versionCode")).longValue() != 100070015L)
+                throw new AssertionError("CROWN2 update response");
+            OfficialOtaFeed.Reply wrong = feed.reply("GET " + OfficialOtaFeed.PATHS[0] + query + "01.00.06.0011" + host);
+            if (BoundedJson.map(BoundedJson.read(wrong.body)).get("data") != null)
+                throw new AssertionError("10611 query matched CROWN2");
+        }
     }
 
     private static void expectInvalidSavedArchive(java.nio.file.Path directory) throws IOException {

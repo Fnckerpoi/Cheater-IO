@@ -190,7 +190,7 @@ public final class OfficialOtaBridge {
    body.addView(EditorialUI.text(activity, "固件存储目录不可用", 14, EditorialUI.MUTED));
    return;
   }
-  File archive = new File(directory, candidate.token + ".zip");
+  File archive = new File(directory, candidate == OtaProfile.CROWN2_10715 ? Crown2Release.FILE_NAME : candidate.token + ".zip");
   TextView result = EditorialUI.text(activity, archive.getAbsolutePath(), 14, EditorialUI.MUTED);
   body.addView(result);
   TextView button = EditorialUI.button(activity, body, "校验本机 " + candidate.token, false, () -> {});
@@ -221,6 +221,8 @@ public final class OfficialOtaBridge {
  }
  private static File resolveFixedArchive(Context c)throws IOException{
   File primaryDir=c.getExternalFilesDir("firmware");
+  File released=primaryDir==null||PROFILE!=OtaProfile.CROWN2_10715?null:new File(primaryDir,Crown2Release.FILE_NAME);
+  if(released!=null&&released.isFile()&&released.canRead())return released;
   File primary=primaryDir==null?null:new File(primaryDir,PROFILE.token+".zip");
   if(primary!=null&&primary.isFile()&&primary.canRead())return primary;
   File downloads=Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
