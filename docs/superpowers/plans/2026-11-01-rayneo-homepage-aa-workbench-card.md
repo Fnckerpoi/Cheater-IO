@@ -38,7 +38,7 @@
 
 ### 任务 1：纯 Java 卡片布局生成模型 (DshWorkbenchCardModel)
 - **文件**：
-  - 新建 `android-addon/src/com/turboio/addon/DshWorkbenchCardModel.java`
+  - 新建 `android-addon/src/com/turboio/addon/dsh/DshWorkbenchCardModel.java`
   - 新建 `android-addon/tests/DshWorkbenchCardModelTest.java`
 - **内容**：
   - 输入：ASR 文本/状态、DshDashboardModel.View 任务视图、单调时钟时间戳。
@@ -47,7 +47,7 @@
 
 ### 任务 2：主页卡片状态同步与传输调度 (DshWorkbenchCardSync)
 - **文件**：
-  - 新建 `android-addon/src/com/turboio/addon/DshWorkbenchCardSync.java`
+  - 新建 `android-addon/src/com/turboio/addon/dsh/DshWorkbenchCardSync.java`
 - **内容**：
   - 作为单例同步协调器，订阅 DSH 任务看板（DshDashboardModel）与实时 ASR（TurboAddon.onAsr）。
   - 实现防抖节流逻辑（最小 700ms 间隔），内容指纹对比防重发。
@@ -55,8 +55,8 @@
 
 ### 任务 3：宿主入口接入与偏好设置 (TurboAddon & DshSettings)
 - **文件**：
-  - 修改 `android-addon/src/com/turboio/addon/TurboAddon.java`：在 ASR 分发链中注入卡片同步钩子。
-  - 修改 `android-addon/src/com/turboio/addon/DshSettings.java`：在 AA 设置界面增加“眼镜主页 AA 工作台卡片”开关，绑定开关动作与卡片清理。
+  - 修改 `android-addon/src/com/turboio/addon/app/TurboAddon.java`：在 ASR 分发链中注入卡片同步钩子。
+  - 修改 `android-addon/src/com/turboio/addon/dsh/DshSettings.java`：在 AA 设置界面增加“眼镜主页 AA 工作台卡片”开关，绑定开关动作与卡片清理。
 
 ### 任务 4：离线全量回归与测试 Runner 集成
 - **文件**：

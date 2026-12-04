@@ -64,7 +64,7 @@
    - 使用 WebStorm JBR OpenJDK 25.0.3 + apktool 3.0.3 对上述真实提取包运行 `audit-host.mjs`。
    - 结果：`staticBaselineMatch: true`，`packagingAllowed: true`，36 项全量匹配（12 类 + 16 方法/字段 + 4 枚举/常量 + 4 手工未检查项标记），0 缺失，0 改变，0 歧义，CLI 退出码 0。报告生成于 `artifacts/android-rayneo-device-107-extract/audit-107-matched.json`。
 4. **Java 插件反射解耦与多版本自适应**：
-   - 新增 `android-addon/src/com/turboio/addon/HostSymbols.java`，运行时探测 `Y3.u`，自适应解析 1.0.5 与 1.0.7 混淆符号与方法名。
+   - 新增 `android-addon/src/com/turboio/addon/host/HostSymbols.java`，运行时探测 `Y3.u`，自适应解析 1.0.5 与 1.0.7 混淆符号与方法名。
    - 86 个 Java 源码文件通过 Android 36 SDK 与 JDK 8 目标编译。
 5. **原生库 OTA 来源重定向验证**：
    - 1.0.7 `libapp.so`（SHA-256: `a35159a82c0916f62ed6c4da271a40217300cc6678b29c54f2591d9fb592a45c`，大小 46,465,968 字节）在偏移 `0x88512e` 与 `0xe1e48` 完美匹配 Dart 序列化升级 URL 布局。

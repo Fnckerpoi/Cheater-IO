@@ -5,14 +5,20 @@ param(
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
+$sourceRoot = Join-Path $root 'src/com/turboio/addon'
+function Find-AddonSource([string]$name) {
+    $file = Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Filter ($name + '.java') | Select-Object -First 1
+    if (-not $file) { throw "Addon source not found: $name" }
+    $file.FullName
+}
 $out=Join-Path $env:TEMP ('hint-coordinator-tests-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 $classes=$out
 try {
-$sources=@('ProactiveHintAugmentor','ProactiveHintRegenerator','CortrixClient','KnowledgeRetrieval','McpConnectionStore','SecretStore','ChatPolicy') | ForEach-Object {Join-Path $root "src/com/turboio/addon/$_.java"}
+$sources=@('ProactiveHintAugmentor','ProactiveHintRegenerator','CortrixClient','KnowledgeRetrieval','McpConnectionStore','SecretStore','ChatPolicy') | ForEach-Object {Find-AddonSource $_}
 $tests=@((Join-Path $PSScriptRoot 'ProactiveHintAugmentorTest.java'), (Join-Path $PSScriptRoot 'HintCoordinatorTest.java'))
 
-$addonSource = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/TurboAddon.java')
+$addonSource = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/app/TurboAddon.java')
 $serialStart = $addonSource.IndexOf('    private static void serial(Runnable work) {')
 $dispatchStart = $addonSource.IndexOf('    private static volatile long hintSequence;')
 $dispatchEnd = $addonSource.IndexOf('    private static void observeSpeech(', $dispatchStart)

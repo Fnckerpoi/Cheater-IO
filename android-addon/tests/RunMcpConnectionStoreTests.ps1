@@ -8,7 +8,7 @@ try {
 $fixture=Join-Path $PSScriptRoot 'mcpstorage'
 $sources=@(Get-ChildItem -LiteralPath $fixture -Recurse -Filter '*.java' | ForEach-Object FullName)
 $sources+=Join-Path $PSScriptRoot 'McpConnectionStoreTest.java'
-$store=Join-Path $root 'src/com/turboio/addon/McpConnectionStore.java'
+$store=Join-Path $root 'src/com/turboio/addon/assistant/McpConnectionStore.java'
 if(Test-Path -LiteralPath $store){$sources+=$store}
 & (Join-Path $JavaHome 'bin/javac.exe') '-J-Duser.language=en' '-J-Duser.country=US' --release 8 -Xlint:-options -encoding UTF-8 -sourcepath $fixture -d $classes @sources
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}

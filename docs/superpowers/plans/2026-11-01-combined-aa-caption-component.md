@@ -21,10 +21,10 @@
 
 ## 当前根分支接缝
 
-- android-addon/src/com/turboio/addon/TurboAddon.java:120-126：dispatchAsr 串行调用官方 ASR、语音处理及 onAsr；复合 HUD 转发应接在原调用链上并保持顺序/原始官方回调。
-- android-addon/src/com/turboio/addon/TurboAddon.java:140-152：现有 onAsr 负责语音请求状态，不等同于显示订阅；新增显示转发须保持职责隔离，检查组合开关和活动显示实例。
-- android-addon/src/com/turboio/addon/DshSettings.java:204-248：Screen 构造和 AA 同步卡片；设置项放在该 AA 设置页中，避免另造第二个字幕开关。
-- android-addon/src/com/turboio/addon/NavGlasses.java:42-58：已有 owner/epoch reserve/begin/offer/stop/confirmIdle API；保留其所有权与清理语义，除非集成验收证明接口有缺口。
+- android-addon/src/com/turboio/addon/app/TurboAddon.java:120-126：dispatchAsr 串行调用官方 ASR、语音处理及 onAsr；复合 HUD 转发应接在原调用链上并保持顺序/原始官方回调。
+- android-addon/src/com/turboio/addon/app/TurboAddon.java:140-152：现有 onAsr 负责语音请求状态，不等同于显示订阅；新增显示转发须保持职责隔离，检查组合开关和活动显示实例。
+- android-addon/src/com/turboio/addon/dsh/DshSettings.java:204-248：Screen 构造和 AA 同步卡片；设置项放在该 AA 设置页中，避免另造第二个字幕开关。
+- android-addon/src/com/turboio/addon/navigation/NavGlasses.java:42-58：已有 owner/epoch reserve/begin/offer/stop/confirmIdle API；保留其所有权与清理语义，除非集成验收证明接口有缺口。
 - 根分支没有 DshDashboardModel、DshProactiveDisplay、DshCompositeHudModel、复合 HUD 测试或相应 runner。创建集成 runner/测试目录应沿用仓库现有 javac/PowerShell 习惯，不假设 worktree 中脚本已在根分支。
 
 ## 实施任务
@@ -32,8 +32,8 @@
 ### 1. 新增纯 Java 组合格式与字幕状态模型
 
 文件：
-- 新建 android-addon/src/com/turboio/addon/DshDashboardModel.java（若复核发现根分支已有等价模型则扩展既有模型，禁止复制职责重叠的看板状态机）。
-- 新建 android-addon/src/com/turboio/addon/DshCompositeHudModel.java。
+- 新建 android-addon/src/com/turboio/addon/dsh/DshDashboardModel.java（若复核发现根分支已有等价模型则扩展既有模型，禁止复制职责重叠的看板状态机）。
+- 新建 android-addon/src/com/turboio/addon/dsh/DshCompositeHudModel.java。
 - 新建 android-addon/tests/DshDashboardModelTest.java 和 android-addon/tests/DshCompositeHudModelTest.java。
 
 步骤及验收：
@@ -46,8 +46,8 @@
 ### 2. 根分支加入唯一显示协调器与 AA 生命周期
 
 文件：
-- 新建 android-addon/src/com/turboio/addon/DshProactiveReport.java（若 AA 轮询/采纳层在根分支已有等价实现，扩展而非复制）。
-- 新建 android-addon/src/com/turboio/addon/DshProactiveDisplay.java。
+- 新建 android-addon/src/com/turboio/addon/dsh/DshProactiveReport.java（若 AA 轮询/采纳层在根分支已有等价实现，扩展而非复制）。
+- 新建 android-addon/src/com/turboio/addon/dsh/DshProactiveDisplay.java。
 - 新建 android-addon/tests/proactivedisplay/DshProactiveDisplayTest.java 及所需 fake ports/调度器。
 - 新建或扩展 android-addon/tests/run-proactive-integration.ps1。
 
@@ -61,7 +61,7 @@
 ### 3. 在 ASR 串行分发链路接入 HUD
 
 文件：
-- 修改 android-addon/src/com/turboio/addon/TurboAddon.java。
+- 修改 android-addon/src/com/turboio/addon/app/TurboAddon.java。
 - 修改 android-addon/tests/AaDispatchFlowTest.java 或新建 android-addon/tests/DshAsrHudDispatchTest.java。
 
 步骤及验收：
@@ -72,8 +72,8 @@
 ### 4. 加入默认开启的统一设置开关
 
 文件：
-- 修改 android-addon/src/com/turboio/addon/DshSettings.java。
-- 新建纯 Java android-addon/src/com/turboio/addon/DshCompositeHudSettings.java（若需要隔离默认值/键读写以便 JVM 测试）；新建 android-addon/tests/DshCompositeHudSettingsTest.java。
+- 修改 android-addon/src/com/turboio/addon/dsh/DshSettings.java。
+- 新建纯 Java android-addon/src/com/turboio/addon/dsh/DshCompositeHudSettings.java（若需要隔离默认值/键读写以便 JVM 测试）；新建 android-addon/tests/DshCompositeHudSettingsTest.java。
 
 步骤及验收：
 - AA 设置页添加唯一清晰命名的组合开关，说明它控制“眼镜上的 AA 状态/结果与实时字幕合并显示”；默认值 true，写入独立 key。

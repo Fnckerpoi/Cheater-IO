@@ -33,4 +33,16 @@ assert.match(fResult120,/Lcom\/ffalconxr\/mercury\/coreconnect\/w;->turboioOrigi
 assert.equal(fileHookFor({version:'1.0.20'},fResult120).split('.method public final turboioOriginal_v').length,2);
 assert.throws(()=>fileHookFor({version:'1.0.20'},f120.replace('Lwb/q;','Lb5/q;')),/ABI mismatch/);
 
-console.log('OTA wrapper tests passed (including 1.0.20); exact ABI checked again before package mutation.');
+const q130='.class public Lcom/ffalconxr/mercury/coreconnect/y0;\n.method public static s(Lcom/ffalconxr/mercury/coreconnect/v0;)V\n .locals 0\n return-void\n.end method\n';
+const qResult130=queueHookFor({version:'1.0.30'},q130);
+assert.match(qResult130,/\.method public static turboioOriginal_s/);
+assert.match(qResult130,/invoke-static \{p0\}, Lcom\/ffalconxr\/mercury\/coreconnect\/y0;->turboioOriginal_s\(Lcom\/ffalconxr\/mercury\/coreconnect\/v0;\)V/);
+assert.equal(queueHookFor({version:'1.0.30'},qResult130).split('.method public static turboioOriginal_s').length,2);
+assert.throws(()=>queueHookFor({version:'1.0.30'},q130.replace('v0;','g0;')),/ABI mismatch/);
+const f130='.class public Lcom/ffalconxr/mercury/coreconnect/w;\n.method public final w(Ljava/io/File;Ljava/lang/String;Lmc/q;Ljava/lang/String;)Ljava/lang/String;\n .locals 0\n return-object p1\n.end method\n';
+const fResult130=fileHookFor({version:'1.0.30'},f130);
+assert.match(fResult130,/\.method public final turboioOriginal_w/);
+assert.match(fResult130,/invoke-virtual\/range \{p0 .\. p4\}, Lcom\/ffalconxr\/mercury\/coreconnect\/w;->turboioOriginal_w\(Ljava\/io\/File;Ljava\/lang\/String;Lmc\/q;Ljava\/lang\/String;\)Ljava\/lang\/String;/);
+assert.equal(fileHookFor({version:'1.0.30'},fResult130).split('.method public final turboioOriginal_w').length,2);
+assert.throws(()=>fileHookFor({version:'1.0.30'},f130.replace('Lmc/q;','Lmc/p;')),/ABI mismatch/);
+console.log('OTA wrapper tests passed (including 1.0.30); exact ABI checked again before package mutation.');

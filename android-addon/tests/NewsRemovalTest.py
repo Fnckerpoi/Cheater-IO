@@ -27,7 +27,7 @@ for name in ("NewsUI.java", "NewsTele.java"):
     check(not (SRC / name).exists(), name + " still exists")
 check(not (ART / "news.png").exists(), "assets/art/news.png still exists")
 
-for path in sorted(SRC.glob("*.java")):
+for path in sorted(SRC.rglob("*.java")):
     body = path.read_text(encoding="utf-8")
     for token in ("NewsUI", "NewsTele"):
         check(token not in body, path.name + " still references " + token)

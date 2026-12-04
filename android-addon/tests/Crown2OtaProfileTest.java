@@ -15,6 +15,8 @@ public final class Crown2OtaProfileTest {
             throw new AssertionError("Incomplete CROWN2 payload inventory");
         if (profile.hasOfficialVersions() || profile.acceptsQuery("01.00.07.0015"))
             throw new AssertionError("Archive verification must not authorize a device update");
+        if (OtaProfile.OTA_ENTRY_CANDIDATE != OtaProfile.CROWN2_10715)
+            throw new AssertionError("Official OTA entry still selects the TMG5 candidate");
         java.nio.file.Path directory = Files.createTempDirectory("crown2-download-");
         java.nio.file.Path saved = directory.resolve(Crown2Release.FILE_NAME);
         try {

@@ -31,7 +31,7 @@
 
     $classes = Join-Path $env:TEMP ('turboio-scada-javac-' + [guid]::NewGuid())
     New-Item -ItemType Directory -Path $classes | Out-Null
-    $sources = @(Get-ChildItem android-addon/src/com/turboio/addon/*.java | ForEach-Object FullName)
+    $sources = @(Get-ChildItem android-addon/src/com/turboio/addon -Recurse -Filter *.java | ForEach-Object FullName)
     & 'C:/Program Files/JetBrains/WebStorm 2026.2.0.1/jbr/bin/javac.exe' -encoding UTF-8 -source 8 -target 8 -cp artifacts/tools/android-sdk/platforms/android-36/android.jar -d $classes @sources
     if ($LASTEXITCODE -ne 0) { throw 'Android Java source compilation failed' }
     "compiled $($sources.Count) Java sources"

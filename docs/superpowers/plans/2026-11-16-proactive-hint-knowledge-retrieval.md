@@ -32,17 +32,17 @@
 
 以下能力已在 e61fe8e 及后续提交落地，属既有基础，不在任务中重复实现：
 
-- **检索层**：android-addon/src/com/turboio/addon/KnowledgeRetrieval.java:1-93 定义 Status / Evidence / Result（coverageRatio、namespacesFailed、truncated、revision），retrieve(question,snapshot,budgetMs) 与 retrieve(question,namespaces,snapshot,budgetMs)，probe(endpoint,token,budgetMs)，formatContext(result)。
-- **MCP 客户端**：android-addon/src/com/turboio/addon/CortrixClient.java:1-276 单会话 Streamable HTTP，initialize→tools/list（必须发现 cortrix_query）→tools/call，SSE/JSON 双解析，401/403→AUTH_ERROR，超时→TIMEOUT，证据上限 20000 字符并置 truncated。
-- **配置与密钥**：android-addon/src/com/turboio/addon/McpConnectionStore.java:1-121 Snapshot(enabled,endpoint,token,revision)，保存/迁移自增 revision，Keystore 存 Token，崩溃恢复 journal。
-- **模型重生成**：android-addon/src/com/turboio/addon/ProactiveHintRegenerator.java:1-100，无 key 时 synthesize，有 key 时 POST ChatPolicy.completionEndpoint 并注入证据上下文。
-- **挂起协调**：android-addon/src/com/turboio/addon/ProactiveHintAugmentor.java:1-159 的 interceptAndRegenerateAsync、Pending 幂等、watchdog 与缓存。
-- **接线与设置**：android-addon/src/com/turboio/addon/TurboAddon.java:150-191 dispatchProactiveHint；McpSettings.java:1-71 设置对话框与自检；EditorialUI.java:76 入口。
+- **检索层**：android-addon/src/com/turboio/addon/knowledge/KnowledgeRetrieval.java:1-93 定义 Status / Evidence / Result（coverageRatio、namespacesFailed、truncated、revision），retrieve(question,snapshot,budgetMs) 与 retrieve(question,namespaces,snapshot,budgetMs)，probe(endpoint,token,budgetMs)，formatContext(result)。
+- **MCP 客户端**：android-addon/src/com/turboio/addon/assistant/CortrixClient.java:1-276 单会话 Streamable HTTP，initialize→tools/list（必须发现 cortrix_query）→tools/call，SSE/JSON 双解析，401/403→AUTH_ERROR，超时→TIMEOUT，证据上限 20000 字符并置 truncated。
+- **配置与密钥**：android-addon/src/com/turboio/addon/assistant/McpConnectionStore.java:1-121 Snapshot(enabled,endpoint,token,revision)，保存/迁移自增 revision，Keystore 存 Token，崩溃恢复 journal。
+- **模型重生成**：android-addon/src/com/turboio/addon/assistant/ProactiveHintRegenerator.java:1-100，无 key 时 synthesize，有 key 时 POST ChatPolicy.completionEndpoint 并注入证据上下文。
+- **挂起协调**：android-addon/src/com/turboio/addon/assistant/ProactiveHintAugmentor.java:1-159 的 interceptAndRegenerateAsync、Pending 幂等、watchdog 与缓存。
+- **接线与设置**：android-addon/src/com/turboio/addon/app/TurboAddon.java:150-191 dispatchProactiveHint；McpSettings.java:1-71 设置对话框与自检；EditorialUI.java:76 入口。
 - **测试**：HintCoordinatorTest.java、ProactiveHintAugmentorTest.java、CortrixClientTest.java、ToolClientKnowledgeTest.java、ChatRetrievalOrderTest.java 及对应 ps1 runner。
 
 ## Task 1：检索结果契约——覆盖信息与证据字段进入模型提示
 
-**Files:** android-addon/src/com/turboio/addon/KnowledgeRetrieval.java, android-addon/src/com/turboio/addon/ProactiveHintRegenerator.java
+**Files:** android-addon/src/com/turboio/addon/knowledge/KnowledgeRetrieval.java, android-addon/src/com/turboio/addon/assistant/ProactiveHintRegenerator.java
 **Interfaces:** Result / Evidence 结构不变；formatContext(Result) 在命中时追加覆盖行；synthesize(cloudAnswer, result) 携带覆盖注记。ToolClient.formatKnowledgeResult（对话路径）不受影响，继续输出 coverage_ratio / namespaces_failed。
 
 - [ ] 写测试：构造 HIT 的 Result（含 coverageRatio、namespacesFailed、truncated），断言 formatContext 输出包含 coverage_ratio、namespaces_failed、truncated 字段；构造无证据的合成路径，断言 synthesize 文本包含覆盖注记 → 运行确认失败。
@@ -51,7 +51,7 @@
 
 ### Task 2：有问必答模型输出约束与后处理
 
-**Files:** android-addon/src/com/turboio/addon/ProactiveHintRegenerator.java
+**Files:** android-addon/src/com/turboio/addon/assistant/ProactiveHintRegenerator.java
 **Interfaces:** regenerate(question, cloudAnswer, result, budgetMs) 返回值裁剪到眼镜显示预算并清理控制字符，其余签名不变。
 
 - [ ] 写测试：假模型返回超长（>120 字）或含换行/控制字符，断言裁剪到 ≤120 字且控制字符被清理 → 运行确认失败。
@@ -69,7 +69,7 @@
 
 ### Task 4：清理遗留死代码与文档
 
-**Files:** android-addon/src/com/turboio/addon/ProactiveHintAugmentor.java, android-addon/src/com/turboio/addon/CortrixClient.java, android-addon/tests/ProactiveHintAugmentorTest.java, docs/AI_SETUP.md
+**Files:** android-addon/src/com/turboio/addon/assistant/ProactiveHintAugmentor.java, android-addon/src/com/turboio/addon/assistant/CortrixClient.java, android-addon/tests/ProactiveHintAugmentorTest.java, docs/AI_SETUP.md
 **Interfaces:** 移除仅测试引用、未接入主链路的遗留方法；formatKnowledgeResult 等既有接口不变。
 
 - [ ] grep 全仓确认 augment / process / augmentAsync / augmentHintObject / queryBestEvidenceSync 无主链路调用。

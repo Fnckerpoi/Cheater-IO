@@ -261,6 +261,10 @@ export function verifyHost(root, profile) {
       event: file("Lcom/rayneo/rayneo_venus_sdk_plugin/r4;"),
       eventMethod: "E",
       proactiveHintListener: file("Llm0/k$b;"),
+      ota: {
+        queue: file("Lcom/ffalconxr/mercury/coreconnect/y0;"),
+        sender: file("Lcom/ffalconxr/mercury/coreconnect/w;"),
+      },
       version: profile.version,
       code: profile.code,
     };

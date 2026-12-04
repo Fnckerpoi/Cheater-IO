@@ -87,10 +87,10 @@
 
 | 文件（均位于android-addon） | 职责 |
 | --- | --- |
-| src/com/turboio/addon/DshAliasRegistry.java | 纯注册表、完整规范化、文档校验与共享纯路由判定 |
-| src/com/turboio/addon/DshSettings.java | 已保存绑定的命名、最新目录核验与显式保存 |
-| src/com/turboio/addon/ToolClient.java | schema、参数、目录和存储适配、单槽换绑与结果归属 |
-| src/com/turboio/addon/TurboAddon.java | 目标确认提示与预算保持 |
+| src/com/turboio/addon/dsh/DshAliasRegistry.java | 纯注册表、完整规范化、文档校验与共享纯路由判定 |
+| src/com/turboio/addon/dsh/DshSettings.java | 已保存绑定的命名、最新目录核验与显式保存 |
+| src/com/turboio/addon/assistant/ToolClient.java | schema、参数、目录和存储适配、单槽换绑与结果归属 |
+| src/com/turboio/addon/app/TurboAddon.java | 目标确认提示与预算保持 |
 | tests/DshAliasRegistryTest.java | 注册表、执行路径、故障与竞态测试统一入口 |
 
 以下为待实现接口，不能当作当前已有：
@@ -178,10 +178,10 @@ $aliasJava = 'C:/Program Files/JetBrains/WebStorm 2026.2.0.1/jbr/bin/java.exe'
 $aliasOut = Join-Path $env:TEMP ('turboio-alias-' + [guid]::NewGuid().ToString('N'))
 $aliasAndroid = 'artifacts/tools/android-sdk/platforms/android-36/android.jar'
 $aliasSources = @(
- 'android-addon/src/com/turboio/addon/DshAliasRegistry.java',
- 'android-addon/src/com/turboio/addon/ToolClient.java',
- 'android-addon/src/com/turboio/addon/DshSettings.java',
- 'android-addon/src/com/turboio/addon/TurboAddon.java',
+ 'android-addon/src/com/turboio/addon/dsh/DshAliasRegistry.java',
+ 'android-addon/src/com/turboio/addon/assistant/ToolClient.java',
+ 'android-addon/src/com/turboio/addon/dsh/DshSettings.java',
+ 'android-addon/src/com/turboio/addon/app/TurboAddon.java',
  'android-addon/tests/DshAliasRegistryTest.java',
  'android-addon/tests/AaBridgePolicyTest.java',
  'android-addon/tests/AaDispatchFlowTest.java',

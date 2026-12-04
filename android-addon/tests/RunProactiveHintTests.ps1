@@ -8,6 +8,12 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = Split-Path $PSScriptRoot -Parent
+$sourceRoot = Join-Path $root 'src/com/turboio/addon'
+function Find-AddonSource([string]$name) {
+    $file = Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Filter ($name + '.java') | Select-Object -First 1
+    if (-not $file) { throw "Addon source not found: $name" }
+    $file.FullName
+}
 $javac = Join-Path $JavaHome 'bin/javac.exe'
 $java = Join-Path $JavaHome 'bin/java.exe'
 
@@ -16,7 +22,7 @@ foreach ($p in @($javac, $java, $AndroidJar, $JsonJar)) {
 }
 
 $suites = @('CortrixClientTest', 'ProactiveHintAugmentorTest')
-$sources = @('CortrixClient', 'ProactiveHintAugmentor', 'ProactiveHintRegenerator', 'KnowledgeRetrieval', 'McpConnectionStore', 'SecretStore', 'ChatPolicy') | ForEach-Object { Join-Path $root "src/com/turboio/addon/$_.java" }
+$sources = @('CortrixClient', 'ProactiveHintAugmentor', 'ProactiveHintRegenerator', 'KnowledgeRetrieval', 'McpConnectionStore', 'SecretStore', 'ChatPolicy') | ForEach-Object { Find-AddonSource $_ }
 $testSources = @('CortrixClientTest', 'ProactiveHintAugmentorTest', 'HintCoordinatorTest') | ForEach-Object { Join-Path $PSScriptRoot "$_.java" }
 
 $classes = Join-Path $env:TEMP ('proactive-hint-tests-' + [guid]::NewGuid().ToString('N'))
@@ -24,7 +30,7 @@ New-Item -ItemType Directory -Path $classes | Out-Null
 
 try {
 
-$addonSource = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/TurboAddon.java')
+$addonSource = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/app/TurboAddon.java')
 $serialStart = $addonSource.IndexOf('    private static void serial(Runnable work) {')
 $dispatchStart = $addonSource.IndexOf('    private static volatile long hintSequence;')
 $dispatchEnd = $addonSource.IndexOf('    private static void observeSpeech(', $dispatchStart)
@@ -128,7 +134,7 @@ $dispatchAdjusted = $dispatchBlock.Replace('final McpConnectionStore.Snapshot co
 
     foreach ($suite in $suites) {
         Write-Output "RUNNING SUITE: $suite"
-        & $java --add-modules jdk.httpserver -cp "$classes;$JsonJar;$AndroidJar" "com.turboio.addon.$suite" "$root/src/com/turboio/addon/McpSettings.java"
+        & $java --add-modules jdk.httpserver -cp "$classes;$JsonJar;$AndroidJar" "com.turboio.addon.$suite" "$root/src/com/turboio/addon/assistant/McpSettings.java"
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
 

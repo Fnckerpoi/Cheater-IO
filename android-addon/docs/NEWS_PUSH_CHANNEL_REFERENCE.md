@@ -17,11 +17,11 @@ git show e61fe8ea37a97e4789f5b768f85f82f01fbf165d:android-addon/src/com/turboio/
 | --- | --- | --- |
 | 基线 `NewsUI.show/save` | 主动搜索或手填文本、本地保存、用户确认后发送 | 替换内容来源，例如工单或作业指导书 |
 | 基线 `NewsTele.start/config/send/receive` | TELEPROMPTER 控制消息、UUID 会话、准备/收稿/开始状态 | 研究长文本分阶段投递 |
-| [NativeTransfer](../src/com/turboio/addon/NativeTransfer.java) | 独占租约、文件暂存、SDK 文件事件、连接绑定 | 复用共享文件通道和互斥条件 |
-| [TransferGate](../src/com/turboio/addon/TransferGate.java) | 文件成功与应用 ACK 同时成立才确认 | 分离传输成功和业务成功 |
-| [OtaFrame](../src/com/turboio/addon/OtaFrame.java)、[DisplayCodec](../src/com/turboio/addon/DisplayCodec.java) | RNLink envelope 编码/解码 | 保留 wire 格式，按业务选择消息类型 |
-| [HostSymbols](../src/com/turboio/addon/HostSymbols.java)、[HostBusiness](../src/com/turboio/addon/HostBusiness.java) | 宿主反射契约、业务名/数字映射 | 宿主升级时重新核对 ABI |
-| [CardTransport](../src/com/turboio/addon/CardTransport.java) | LAUNCHER 卡片查询、定向修改和回读 | 短状态卡片场景优先参考 |
+| [NativeTransfer](../src/com/turboio/addon/transfer/NativeTransfer.java) | 独占租约、文件暂存、SDK 文件事件、连接绑定 | 复用共享文件通道和互斥条件 |
+| [TransferGate](../src/com/turboio/addon/transfer/TransferGate.java) | 文件成功与应用 ACK 同时成立才确认 | 分离传输成功和业务成功 |
+| [OtaFrame](../src/com/turboio/addon/ota/OtaFrame.java)、[DisplayCodec](../src/com/turboio/addon/display/DisplayCodec.java) | RNLink envelope 编码/解码 | 保留 wire 格式，按业务选择消息类型 |
+| [HostSymbols](../src/com/turboio/addon/host/HostSymbols.java)、[HostBusiness](../src/com/turboio/addon/host/HostBusiness.java) | 宿主反射契约、业务名/数字映射 | 宿主升级时重新核对 ABI |
+| [CardTransport](../src/com/turboio/addon/cards/CardTransport.java) | LAUNCHER 卡片查询、定向修改和回读 | 短状态卡片场景优先参考 |
 
 ## 2. 内容与通道分层
 

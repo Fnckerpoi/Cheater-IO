@@ -8,7 +8,7 @@ $root=Split-Path $PSScriptRoot -Parent
 $classes=Join-Path $env:TEMP ('search-route-tests-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $classes | Out-Null
 try {
-& (Join-Path $JavaHome 'bin/javac.exe') '-J-Duser.language=en' '-J-Duser.country=US' --release 8 -Xlint:-options -encoding UTF-8 -cp $JsonJar -d $classes (Join-Path $root 'src/com/turboio/addon/SearchRoute.java') (Join-Path $PSScriptRoot 'SearchRouteTest.java')
+& (Join-Path $JavaHome 'bin/javac.exe') '-J-Duser.language=en' '-J-Duser.country=US' --release 8 -Xlint:-options -encoding UTF-8 -cp $JsonJar -d $classes (Join-Path $root 'src/com/turboio/addon/assistant/SearchRoute.java') (Join-Path $PSScriptRoot 'SearchRouteTest.java')
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & (Join-Path $JavaHome 'bin/java.exe') -cp "$classes;$JsonJar" com.turboio.addon.SearchRouteTest
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}

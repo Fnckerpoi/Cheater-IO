@@ -62,4 +62,23 @@
       }
     ]
   }
+  ,{
+    "version": "1.0.30",
+    "code": 523,
+    "hostSha256": "95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9",
+    "sha256": "5d196b14c5759cb6f763e5f36f3d7cf72ca52386c25dd8af49f3347c52217632",
+    "adapterId": "rayneo-1.0.30-523",
+    "slots": [
+      {
+        "offset": 9351408,
+        "text": "/xrlauncherapi/v1/signApi/gray/upgrade",
+        "replacement": "http://127.0.0.1:18794/g/xxxxxxxA78p2M"
+      },
+      {
+        "offset": 1074878,
+        "text": "/xrlauncherhwapi/v1/signApi/gray/upgrade",
+        "replacement": "http://127.0.0.1:18794/g/xxxxxxxxxxCCXhB"
+      }
+    ]
+  }
 ]

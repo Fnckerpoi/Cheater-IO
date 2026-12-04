@@ -68,10 +68,10 @@ APP 首页调整为只显示保留功能，去除空卡片和失效入口。说�
 
 | 文件 | 需求 |
 | --- | --- |
-| [OtaProfile.java](../../android-addon/src/com/turboio/addon/OtaProfile.java) | 登记 TMG4 的基座、代号和实际包身份，保留历史结果识别 |
-| [OfficialOtaPreparation.java](../../android-addon/src/com/turboio/addon/OfficialOtaPreparation.java) | 对应新候选身份，准备目录与成员数量和实际新包一致 |
-| [OfficialOtaFeed.java](../../android-addon/src/com/turboio/addon/OfficialOtaFeed.java) | 更新源响应与下载文件信息对应新候选，不返回历史目标版本信息 |
-| [OfficialOtaBridge.java](../../android-addon/src/com/turboio/addon/OfficialOtaBridge.java) | 核对、提示、授权标记和结果记录对应 TMG4 |
+| [OtaProfile.java](../../android-addon/src/com/turboio/addon/ota/OtaProfile.java) | 登记 TMG4 的基座、代号和实际包身份，保留历史结果识别 |
+| [OfficialOtaPreparation.java](../../android-addon/src/com/turboio/addon/ota/OfficialOtaPreparation.java) | 对应新候选身份，准备目录与成员数量和实际新包一致 |
+| [OfficialOtaFeed.java](../../android-addon/src/com/turboio/addon/ota/OfficialOtaFeed.java) | 更新源响应与下载文件信息对应新候选，不返回历史目标版本信息 |
+| [OfficialOtaBridge.java](../../android-addon/src/com/turboio/addon/ota/OfficialOtaBridge.java) | 核对、提示、授权标记和结果记录对应 TMG4 |
 
 ## 6. 开发交付物
 

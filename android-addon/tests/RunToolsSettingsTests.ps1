@@ -4,7 +4,7 @@ $root=Split-Path $PSScriptRoot -Parent
 $out=Join-Path $env:TEMP ('tools-settings-tests-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $out | Out-Null
 try {
-    $source=Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/TurboAddon.java')
+    $source=Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/app/TurboAddon.java')
     $start=$source.IndexOf('    static void showTools() {')
     if($start -lt 0){ throw 'showTools boundary not found' }
     $methods=$source.Substring($start)

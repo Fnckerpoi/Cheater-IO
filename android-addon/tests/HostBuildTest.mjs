@@ -153,6 +153,8 @@ try {
    ['com/rayneo/venus/MainActivity.smali', ['TurboAddon;->install']],
    ['com/rayneo/rayneo_venus_sdk_plugin/r4.smali', ['turboioOriginal_E', 'GlassesLog;->consume']],
    ['lm0/k$b.smali', ['dispatchProactiveHint']],
+   ['com/ffalconxr/mercury/coreconnect/y0.smali', ['turboioOriginal_s', 'OfficialOtaBridge;->allowQueue']],
+   ['com/ffalconxr/mercury/coreconnect/w.smali', ['turboioOriginal_w', 'OfficialOtaBridge;->allowFile']],
  ]);
  slotForFile = file => expectedHooks.has(file) ? 'smali_classes4' : 'smali_classes3';
  calls = [];
@@ -168,7 +170,6 @@ try {
      continue;
    }
    for (const method of expectedHooks.get(file)) assert.ok(output.includes(method), file + ' ' + method);
-   assert.doesNotMatch(output, /ota/i);
  }
  for (const file of expectedHooks.keys()) assert.ok(Object.hasOwn(fixtures, file), file);
 

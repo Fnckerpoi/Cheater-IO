@@ -284,7 +284,8 @@ try {
 
   const host = verifyHost(dir130, profile130);
   assert.equal(host.eventMethod, "E");
-  assert.equal(host.ota, undefined);
+  assert.match(host.ota.queue, /coreconnect[\\/]y0\.smali$/);
+  assert.match(host.ota.sender, /coreconnect[\\/]w\.smali$/);
   const badRegistry = structuredClone(doc);
   badRegistry.profiles.find(p => p.id === profile130.id).baseline = "static-1.0.20";
   const registryFile = path.join(dir130, "wrong-baseline.json");

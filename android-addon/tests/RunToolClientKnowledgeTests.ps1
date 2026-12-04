@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Path $classes | Out-Null
 try {
     $cp = "$JsonJar;$AndroidJar"
     $testFile = Join-Path $PSScriptRoot 'ToolClientKnowledgeTest.java'
-    $toolClientFile = Join-Path $root 'src/com/turboio/addon/ToolClient.java'
+    $toolClientFile = Join-Path $root 'src/com/turboio/addon/assistant/ToolClient.java'
     
     & $javac -encoding UTF-8 -source 8 -target 8 -cp $cp -sourcepath (Join-Path $root 'src') -d $classes $toolClientFile $testFile
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

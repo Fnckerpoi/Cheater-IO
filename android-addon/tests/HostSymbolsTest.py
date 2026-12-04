@@ -94,14 +94,14 @@ with tempfile.TemporaryDirectory(prefix="host-symbols-") as temp:
             put(root, "Y3.C", "public class C { public int a; public boolean b(){return false;} }")
         out = root / "classes"
         src = ROOT / "src/com/turboio/addon"
-        sources = [*root.rglob("*.java"), src / "HostSymbols.java", src / "HostAbi.java", src / "NavReflect.java",
-                   ROOT / "tests/HostSymbolsProbe.java"]
+        sources = [*root.rglob("*.java"), src / "host/HostSymbols.java", src / "host/HostAbi.java",
+                   src / "navigation/NavReflect.java", ROOT / "tests/HostSymbolsProbe.java"]
         subprocess.run([javac, "-encoding", "UTF-8", "-source", "8", "-target", "8", "-Xlint:-options", "-d", out, *sources], check=True)
         subprocess.run([java, "-cp", out, "com.turboio.addon.HostSymbolsProbe", versions[0] if accepted else "reject"], check=True)
         print(label + " OK", flush=True)
 
 for name in ["NavGlasses", "OfficialOtaBridge", "OtaController", "NativeTransfer", "EntryProbe"]:
-    text = (ROOT / "src/com/turboio/addon" / (name + ".java")).read_text(encoding="utf-8")
+    text = next((ROOT / "src/com/turboio/addon").rglob(name + ".java")).read_text(encoding="utf-8")
     assert not re.search(r'NavReflect\.call\((?:manager(?:\(\))?|sdkManager),"[uv]",', text), name
     assert re.search(r'NavReflect\.call\((?:manager(?:\(\))?|sdkManager),(?:HostSymbols\.METHOD_SEND_PACKET|HostAbi\.send\(\)),', text), name
 print("All five packet senders use mapped methods OK")

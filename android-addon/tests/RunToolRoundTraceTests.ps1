@@ -7,7 +7,7 @@ $root=Split-Path $PSScriptRoot -Parent
 $out=Join-Path $env:TEMP ('toolroundtrace-tests-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $out | Out-Null
 try {
- & "$JavaHome/bin/javac.exe" -encoding UTF-8 -cp $JsonJar -d $out (Join-Path $root 'src/com/turboio/addon/ToolRoundTrace.java') (Join-Path $PSScriptRoot 'ToolRoundTraceTest.java')
+ & "$JavaHome/bin/javac.exe" -encoding UTF-8 -cp $JsonJar -d $out (Join-Path $root 'src/com/turboio/addon/assistant/ToolRoundTrace.java') (Join-Path $PSScriptRoot 'ToolRoundTraceTest.java')
  if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
  & "$JavaHome/bin/java.exe" -cp "$out;$JsonJar" com.turboio.addon.ToolRoundTraceTest
  if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}

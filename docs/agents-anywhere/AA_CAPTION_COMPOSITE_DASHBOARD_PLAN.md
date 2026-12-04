@@ -112,7 +112,7 @@
 
 ### 任务 1：定义复合卡片契约与离线单元测试
 * [ ] **1.1 新增模板生成器**：
-  在 `android-addon/src/com/turboio/addon/CardCodec.java` 中增加复合卡片专用构建方法：
+  在 `android-addon/src/com/turboio/addon/cards/CardCodec.java` 中增加复合卡片专用构建方法：
   ```java
   public static Map<String, Object> compositeCard(String id, String captionText, String aaStatusText, String aaTitle)
   ```
@@ -125,7 +125,7 @@
 
 ### 任务 2：实现 Android 端状态聚合器（`CompositeCardController`）
 * [ ] **2.1 新建单例控制器**：
-  创建 `android-addon/src/com/turboio/addon/CompositeCardController.java`：
+  创建 `android-addon/src/com/turboio/addon/cards/CompositeCardController.java`：
   - 维护内部状态：`captionText`、`aaTitle`、`aaStatus`、`lastSentHash`、`isCardInstalled`。
   - 引入 `Handler` 防抖机制（`DEBOUNCE_MS = 800`）：连续的流式字幕输入只更新内存，等待 800ms 静默期或每 1.5 秒强制刷新一次，避免频繁 BLE 通信导致蓝牙拥塞。
   - 提供开关：`enableCompositeMode(boolean enable)`。启用时向眼镜安装该卡片，停用时从 `widgets_v2` 卸载。
@@ -137,7 +137,7 @@
 
 ### 任务 3：UI 设置入口与用户偏好持久化
 * [ ] **3.1 新增控制开关**：
-  在 `android-addon/src/com/turboio/addon/EditorialUI.java` 的“设置”或“看板”页中，增加「复合看板：实时字幕 + AA」开关。
+  在 `android-addon/src/com/turboio/addon/app/EditorialUI.java` 的“设置”或“看板”页中，增加「复合看板：实时字幕 + AA」开关。
 * [ ] **3.2 偏好保存与互斥**：
   保存在 `SharedPreferences ("turboio_dashboard_composite")`。
   互斥逻辑：当该模式开启时，提示用户“眼镜主页将显示复合卡片；若需要全屏大字字幕，请在设置中切回独占模式”。
@@ -157,8 +157,8 @@ $env:PATH = "$JavaHome\bin;$env:PATH"
 # 2. 编译并运行复合卡片协议测试
 cd \path\to\Cheater-IO
 javac -encoding UTF-8 -cp "artifacts/tools/android-sdk/platforms/android-36/android.jar;android-addon/src;android-addon/tests" `
-  android-addon/src/com/turboio/addon/BoundedJson.java `
-  android-addon/src/com/turboio/addon/CardCodec.java `
+  android-addon/src/com/turboio/addon/common/BoundedJson.java `
+  android-addon/src/com/turboio/addon/cards/CardCodec.java `
   android-addon/tests/CompositeCardTest.java
 
 java -cp "android-addon/src;android-addon/tests;artifacts/tools/android-sdk/platforms/android-36/android.jar" `

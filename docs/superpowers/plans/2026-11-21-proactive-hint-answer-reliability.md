@@ -36,8 +36,8 @@
 
 **文件**
 
-- [ProactiveHintAugmentor.java](../../../android-addon/src/com/turboio/addon/ProactiveHintAugmentor.java)
-- [TurboAddon.java](../../../android-addon/src/com/turboio/addon/TurboAddon.java)
+- [ProactiveHintAugmentor.java](../../../android-addon/src/com/turboio/addon/assistant/ProactiveHintAugmentor.java)
+- [TurboAddon.java](../../../android-addon/src/com/turboio/addon/app/TurboAddon.java)
 - [HintCoordinatorTest.java](../../../android-addon/tests/HintCoordinatorTest.java)
 - [RunProactiveHintTests.ps1](../../../android-addon/tests/RunProactiveHintTests.ps1) 和 [RunHintCoordinatorTests.ps1](../../../android-addon/tests/RunHintCoordinatorTests.ps1)
 
@@ -52,8 +52,8 @@
 
 **文件**
 
-- [ProactiveHintRegenerator.java](../../../android-addon/src/com/turboio/addon/ProactiveHintRegenerator.java)
-- [ProactiveHintAugmentor.java](../../../android-addon/src/com/turboio/addon/ProactiveHintAugmentor.java)
+- [ProactiveHintRegenerator.java](../../../android-addon/src/com/turboio/addon/assistant/ProactiveHintRegenerator.java)
+- [ProactiveHintAugmentor.java](../../../android-addon/src/com/turboio/addon/assistant/ProactiveHintAugmentor.java)
 - [HintCoordinatorTest.java](../../../android-addon/tests/HintCoordinatorTest.java) 和 [ProactiveHintAugmentorTest.java](../../../android-addon/tests/ProactiveHintAugmentorTest.java)
 
 **接口** 保留现有非流式 regenerate 签名。新增包内方法 static String evidenceFallback(KnowledgeRetrieval.Result result)，仅格式化当前轮实际返回的证据。复用已有日志出口和模型响应后处理。

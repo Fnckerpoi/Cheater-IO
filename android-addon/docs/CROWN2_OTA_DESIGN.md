@@ -10,7 +10,7 @@
 | bd24e2d、2ccdd2a、ce79b21 的 TMG4、TMG4.3 与 TMG5 | 候选按固件基座维护，归档校验与安装条件分别判断，保留安装及恢复状态 | 以 CROWN2 的独立配置匹配归档，以更新服务的支持结果匹配设备 |
 | [历史安装手册](INSTALL_AND_FLASH.md) | 自然重启后重新连接同一设备，只读回查，再收尾 | 保留刷后回查。传输完成属于过程状态 |
 
-当前 523 已支持联网下载、本地导入、完整校验和保存。华为 YAL-AL10 已从应用内选择指定 ZIP，页面回报清单和 19 个载荷校验通过。现有页面入口在 OtaUI.java。CROWN2 配置登记了归档身份。当前构建缺少从校验结果到 Android 更新服务的接入。版本配套已确认，OTA 就绪状态取决于 Android 更新服务是否接受已校验的归档，并能回报后续安装状态。[固件页](../src/com/turboio/addon/OtaUI.java#L19) · [CROWN2 配置](../src/com/turboio/addon/OtaProfile.java#L163) · [523 宿主适配](../host-profiles.mjs#L257) · [CROWN2 发布说明](https://github.com/Turbo1123/Turbo-IO/releases/tag/strix-10715-crown2)
+当前 523 已支持联网下载、本地导入、完整校验和保存。华为 YAL-AL10 已从应用内选择指定 ZIP，页面回报清单和 19 个载荷校验通过。现有页面入口在 OtaUI.java。CROWN2 配置登记了归档身份。当前构建缺少从校验结果到 Android 更新服务的接入。版本配套已确认，OTA 就绪状态取决于 Android 更新服务是否接受已校验的归档，并能回报后续安装状态。[固件页](../src/com/turboio/addon/ota/OtaUI.java#L19) · [CROWN2 配置](../src/com/turboio/addon/ota/OtaProfile.java#L163) · [523 宿主适配](../host-profiles.mjs#L257) · [CROWN2 发布说明](https://github.com/Turbo1123/Turbo-IO/releases/tag/strix-10715-crown2)
 
 ## 页面操作
 

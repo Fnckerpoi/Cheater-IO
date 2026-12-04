@@ -7,7 +7,7 @@ $root=Split-Path $PSScriptRoot -Parent
 $out=Join-Path $env:TEMP ('chat-retrieval-tests-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $out | Out-Null
 try {
-$source=Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/TurboAddon.java')
+$source=Get-Content -Raw -Encoding UTF8 (Join-Path $root 'src/com/turboio/addon/app/TurboAddon.java')
 $start=$source.IndexOf('    private static JSONObject message(')
 $end=$source.IndexOf('    private static void archive(', $start)
 if($start -lt 0 -or $end -lt 0){ throw 'request boundaries not found' }
@@ -41,7 +41,7 @@ class ChatRequestHarness {
  }
 '@
 [IO.File]::WriteAllText((Join-Path $out 'ChatRequestHarness.java'), $prefix + $methods + [Environment]::NewLine + '}', [Text.UTF8Encoding]::new($false))
-& "$JavaHome/bin/javac.exe" -encoding UTF-8 -cp $JsonJar -d $out (Join-Path $out 'ChatRequestHarness.java') (Join-Path $root 'src/com/turboio/addon/ChatPolicy.java') (Join-Path $root 'src/com/turboio/addon/ToolTurn.java') (Join-Path $root 'src/com/turboio/addon/TodoProtocol.java') (Join-Path $root 'src/com/turboio/addon/HostBusiness.java') (Join-Path $root 'src/com/turboio/addon/BoundedJson.java') (Join-Path $root 'src/com/turboio/addon/ToolRoundTrace.java') (Join-Path $root 'src/com/turboio/addon/KnowledgeRetrieval.java') (Join-Path $root 'src/com/turboio/addon/CortrixClient.java') (Join-Path $PSScriptRoot 'chatdoubles/ChatDoubles.java') (Join-Path $PSScriptRoot 'ChatRetrievalOrderTest.java')
+& "$JavaHome/bin/javac.exe" -encoding UTF-8 -cp $JsonJar -d $out (Join-Path $out 'ChatRequestHarness.java') (Join-Path $root 'src/com/turboio/addon/assistant/ChatPolicy.java') (Join-Path $root 'src/com/turboio/addon/assistant/ToolTurn.java') (Join-Path $root 'src/com/turboio/addon/assistant/TodoProtocol.java') (Join-Path $root 'src/com/turboio/addon/host/HostBusiness.java') (Join-Path $root 'src/com/turboio/addon/common/BoundedJson.java') (Join-Path $root 'src/com/turboio/addon/assistant/ToolRoundTrace.java') (Join-Path $root 'src/com/turboio/addon/knowledge/KnowledgeRetrieval.java') (Join-Path $root 'src/com/turboio/addon/assistant/CortrixClient.java') (Join-Path $PSScriptRoot 'chatdoubles/ChatDoubles.java') (Join-Path $PSScriptRoot 'ChatRetrievalOrderTest.java')
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & "$JavaHome/bin/java.exe" -cp "$out;$JsonJar" com.turboio.addon.ChatRetrievalOrderTest
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}

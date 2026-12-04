@@ -184,6 +184,8 @@ final class OtaProfile {
                     "pil_algo_wakeup_dll_nand.dll 287560 d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f",
                     "smf.json 23556 43998e7acf06c8f9bc39635655d79120b7061a46f7b23f791f8699536f81836d" });
 
+    static final OtaProfile OTA_ENTRY_CANDIDATE = CROWN2_10715;
+
     final String token, version, name, sha, directory;
     final int zipSize, apSize;
     private final String[] pins;
