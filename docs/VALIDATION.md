@@ -1,6 +1,6 @@
 # 源码交付验证
 
-日期：2026-09-08。验证从独立源码目录运行，不引用私有研究工作区的构建依赖；使用 Xcode 27.0、XcodeGen 2.45.4、Node.js 26.3.0。
+日期：2026-09-08。验证从独立源码目录运行，不引用私有研究工作区的构建依赖；使用 Xcode 27.0、XcodeGen 2.45.4、Node.js 26.3.0。配套源码与测试脚本见 [ios-v1 分支](https://github.com/Fnckerpoi/Cheater-IO/tree/ios-v1)。
 
 ## 已完成
 

@@ -2,7 +2,9 @@
 
 ## Android 路线分支
 
-本分支维护 Android 宿主扩展与 ESP32 SCADA 定制，README、代码和提交独立于上游同步用的 `main`。
+本分支维护 Android V2 宿主扩展与 ESP32 SCADA 定制。构建 Android 从[宿主扩展说明](android-addon/README.md)开始，按[宿主维护指南](android-addon/docs/HOST_UPGRADE_MAINTENANCE.md)核对官方 APK 版本与构建号。
+
+iOS 独立客户端、Web 显示观察台和 Codex bridge 见 [ios-v1 配置与启动](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v1/docs/CONFIGURATION.md)。iOS 官方 App 宿主扩展见 [ios-v2 构建说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/README.md)。
 
 - 上游同步分支：[main](https://github.com/Fnckerpoi/Cheater-IO/tree/main)。
 - 开始定制：`git switch android`；提交后执行 `git push origin android`。

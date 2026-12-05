@@ -16,7 +16,7 @@
 | 实刷固件 | 与用户确认更新完成并回到首页的 WEB-03 ZIP 内容完全一致，仅重命名发布附件 |
 | 不包含 | 网页正文适配、Cookie 导入/配置入口、用户书籍/书架缓存、Key、账号、签名或私用 IPA |
 
-**不是完整公开手机产品交付：** `phone/` 是独立导出的源码模块，已做单元测试和 iOS 语法编译，但未接入主仓库默认构建、菜单及 TWR1 OTA 打包门禁。当前主仓库 `official-addon/package.mjs` 不能直接打包 TWR1；不要用 TMU1/TNV1 的打包参数或修改校验常量来凑合。没有自己的匹配手机集成时，只做离线构建/协议研究，**先别刷**。本次不提供成品 IPA。
+**不是完整公开手机产品交付：** [iOS V2 的手机源码模块](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/native-navigation/weread/README.md)独立导出，已做单元测试和 iOS 语法编译，但未接入主仓库默认构建、菜单及 TWR1 OTA 打包门禁。原发布版的 iOS 打包器 不能直接打包 TWR1；不要用 TMU1/TNV1 的打包参数或修改校验常量来凑合。没有自己的匹配手机集成时，只做离线构建/协议研究，**先别刷**。本次不提供成品 IPA。
 
 公开手机源码只支持用户自行导入有权使用的 TXT/EPUB 正文；书架 Key 仅用于书架与统计，不会自动取得章节全文。网页适配参考项目与许可边界见[研究说明](../../../../docs/WEREAD_RESEARCH.md)。
 
@@ -72,21 +72,14 @@ firmware-research/strix-1.0.4.12/native-navigation/.venv/bin/python \
 
 ## 3. 手机模块与本地测试
 
-`phone/ReaderUI.m` 是无网页取正文依赖的公开派生版本；不会影响作者已安装的私用 App。自己的集成可按以下接口接线：
-
-1. 在主线程打开 `TWReaderController()`，配置自己的书架 Key，或者添加原创测试书/导入 TXT/EPUB。
-2. 将宿主的文件与业务事件交给 `TWReaderConsume(event)`；它区分设备、SID、回执与文件任务，不要只凭 SDK 提交成功就发下一包。
-3. 在语音、音乐、导航、OTA 互斥入口先调用 `TWReaderPauseForOTA()` 并等待真正关闭；语音入口可使用 `TWReaderPauseForVoice()`。不得绕过 OTA 默认锁定。
-4. `ReaderBridge` 使用主项目 `ProtocolContext`，`ReaderTransport` 复用已公开显示诊断接口；需要主项目和 `../music/phone` 的依赖，不是可单独装进官方 App 的插件文件。
-5. 移植完成后先测原创短文、四本分页、返回、断线与缓冲回收，再验证自己的内容。没有集成完成前不要刷固件期待自动同步。
+手机书架、宿主事件和传输接口的接线方法见 [iOS V2 的 TWR1 集成与测试说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/native-navigation/weread/README.md)。固件包校验在本分支运行：
 
 ```sh
-python3 firmware-research/strix-1.0.4.12/native-navigation/weread/test-phone.py
 python3 firmware-research/strix-1.0.4.12/native-navigation/weread/test-verify.py \
   firmware-research/strix-1.0.4.12/native-navigation/work/twr1-downloads/StrixOS-1.0.4.12-TurboWeRead-TWR1-EXPERIMENTAL.zip
 ```
 
-手机测试使用原创合成正文，验证 TXT/EPUB spine、UTF-8换行、有界窗口、统计缺值、SDK提前回调、ACK＋文件终结、退出后新SID；实际传输源文件单独编译。可传 `--trace /absolute/new-trace.json` 输出合成包，再用重建目录 `weread-v1/test_reader_arm.py CANDIDATE --phone-trace TRACE` 回放；运行时将对应 OHOS LLVM bin 加入 PATH。不请求账号，不联网，不操作手机或眼镜。
+[iOS V2 的手机测试](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/native-navigation/weread/test-phone.py)使用原创合成正文，验证 TXT/EPUB spine、UTF-8换行、有界窗口、统计缺值、SDK提前回调、ACK＋文件终结、退出后新SID；实际传输源文件单独编译。可传 `--trace /absolute/new-trace.json` 输出合成包，再用重建目录 `weread-v1/test_reader_arm.py CANDIDATE --phone-trace TRACE` 回放；运行时将对应 OHOS LLVM bin 加入 PATH。不请求账号，不联网，不操作手机或眼镜。
 
 ## 许可归属与发布边界
 

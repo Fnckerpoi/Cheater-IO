@@ -1,5 +1,7 @@
 # 从源码配置与启动
 
+本页记录 iOS V1 独立客户端。以下启动、观察台和 Codex bridge 命令均在 [ios-v1 分支](https://github.com/Fnckerpoi/Cheater-IO/tree/ios-v1)的源码根目录执行。Android 宿主扩展从[本分支构建说明](../android-addon/README.md)开始。
+
 ## 1. 选择正确的入口
 
 - 只看 UI、本机文件/待办/书库与逻辑：本地版，不需要眼镜、云 Key 或厂商 framework。
@@ -60,7 +62,7 @@ node scripts/start.mjs --device
 
 已绑定 Turbo IO 后的日常使用优先重连，不需要每次解绑、忽略或重置。非越狱设备已由用户实机验收通过。Android 版本待开发，当前配置步骤仅针对 iOS。
 
-研究补充：同一台 Mac 的既有绑定和已验证协议身份下，已有独立客户端免解绑认证及状态回读记录。见 [macOS 既有绑定实验](../examples/macos-existing-bond/README.md)。这不是跨设备首配方案，尚不改变本节 iOS 或鸿蒙的配对指引。
+研究补充：同一台 Mac 的既有绑定和已验证协议身份下，已有独立客户端免解绑认证及状态回读记录。见 [macOS 既有绑定实验](https://github.com/Fnckerpoi/Cheater-IO/blob/4d18e2fdbfc1530f20ef22b2f0f019263dfb59da/examples/macos-existing-bond/README.md)。这不是跨设备首配方案，尚不改变本节 iOS 或鸿蒙的配对指引。
 
 
 ## 4. 云对话：只填自己的服务

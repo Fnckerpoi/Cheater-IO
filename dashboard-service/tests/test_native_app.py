@@ -1,28 +1,18 @@
-import os
-import shutil
 import subprocess
 from pathlib import Path
 from turbo_dashboard.app_wire import encode
+from native_build import compile_native
 from test_app_package import example
 
 
 def test_native_decoder_under_sanitizers(tmp_path):
-    root = Path(__file__).resolve().parents[2]
-    src = root/'official-addon/research/app-runtime-v1'
     wire = tmp_path/'fixture.tap'; wire.write_bytes(encode(example()))
     binary = tmp_path/'native-test'
-    if shutil.which('xcrun'):
-        sdk = subprocess.check_output(['xcrun', '--sdk', 'macosx', '--show-sdk-path'], text=True).strip()
-        cc = ['xcrun', '--sdk', 'macosx', 'clang', '-isysroot', sdk]
-    else:
-        cc = ['clang']
-    subprocess.run(cc+['-std=c11', '-O1', '-g', '-fsanitize=address,undefined', '-fno-omit-frame-pointer',
-                       str(src/'app.c'), str(src/'test_app.c'), '-o', str(binary)], check=True)
+    compile_native(binary, 'test_app.c', 'app.c', flags=['-fno-omit-frame-pointer'])
     result = subprocess.run([str(binary), str(wire)], check=True, text=True, capture_output=True, timeout=60)
     assert '100000 mutations' in result.stdout
     view = tmp_path/'native-view-test'
-    subprocess.run(cc+['-std=c11', '-O1', '-g', '-fsanitize=address,undefined',
-                       str(src/'app.c'), str(src/'app_view.c'), str(src/'test_view.c'), '-o', str(view)], check=True)
+    compile_native(view, 'test_view.c', 'app.c', 'app_view.c')
     result = subprocess.run([str(view), str(wire)], check=True, text=True, capture_output=True, timeout=60)
     assert '10000 ownership cycles' in result.stdout
     import base64
@@ -35,13 +25,13 @@ def test_native_decoder_under_sanitizers(tmp_path):
     wire.write_bytes(encode(full))
     subprocess.run([str(view), str(wire)], check=True, capture_output=True, timeout=60)
     store = tmp_path/'native-store-test'
-    subprocess.run(cc+['-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
-                       str(src/'app.c'), str(src/'app_store.c'), str(src/'test_store.c'), '-o', str(store)], check=True)
+    warnings = ['-Wall', '-Wextra', '-Werror']
+    compile_native(store, 'test_store.c', 'app.c', 'app_store.c', flags=warnings)
     result = subprocess.run([str(store), str(wire)], check=True, capture_output=True, text=True, timeout=60)
     assert 'every truncated write' in result.stdout
     runner = tmp_path/'native-runner-test'
-    subprocess.run(cc+['-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
-                       *[str(src/n) for n in ['app.c', 'app_store.c', 'app_view.c', 'app_runner.c', 'app_command.c', 'app_shelf.c', 'test_runner.c']], '-o', str(runner)], check=True)
+    compile_native(runner, 'test_runner.c', 'app.c', 'app_store.c', 'app_view.c',
+                   'app_runner.c', 'app_command.c', 'app_shelf.c', flags=warnings)
     result = subprocess.run([str(runner), str(wire)], check=True, capture_output=True, text=True, timeout=60)
     assert '1000 lifecycles' in result.stdout
     import struct
@@ -63,13 +53,12 @@ def test_native_decoder_under_sanitizers(tmp_path):
     assert received[3]['activeSlot'] is None
     assert received[4]['slots'][0]['tombstone']
     files = tmp_path/'native-files-test'
-    subprocess.run(cc+['-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
-                       *[str(src/n) for n in ['app.c', 'app_store.c', 'app_files.c', 'app_files_native.c', 'test_files.c']], '-o', str(files)], check=True)
+    compile_native(files, 'test_files.c', 'app.c', 'app_store.c', 'app_files.c',
+                   'app_files_native.c', flags=warnings)
     result = subprocess.run([str(files), str(wire)], check=True, capture_output=True, text=True, timeout=60)
     assert 'persistent banks passed' in result.stdout
     lvgl = tmp_path/'native-lvgl-test'
-    subprocess.run(cc+['-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
-                       *[str(src/n) for n in ['app.c', 'app_view.c', 'app_lvgl.c', 'test_lvgl.c']], '-o', str(lvgl)], check=True)
+    compile_native(lvgl, 'test_lvgl.c', 'app.c', 'app_view.c', 'app_lvgl.c', flags=warnings)
     result = subprocess.run([str(lvgl), str(wire)], check=True, capture_output=True, text=True, timeout=60)
     assert 'parent deletion passed' in result.stdout
 

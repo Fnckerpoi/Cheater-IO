@@ -21,7 +21,7 @@ SDK 把选定字段转换成卡片或应用；手机负责确认和蓝牙传输�
 **兼容前提不能省略：** 手机必须包含对应的编辑器/App SDK 桥，眼镜必须
 安装兼容的 TCE1/TAP1 研究运行时。原厂固件和较早 FOCUS-04 不自动获得这些
 能力。私用 TAP1 SPACEFIX-01 的应用安装已有用户真机反馈通过；本次新模板
-仍需分别真机验收。**2026-09-27 已单独发布 [Android GUARD-07 完整 APK 与 TAP1-TEST-01 固件](../android-addon/docs/INSTALL_AND_FLASH.md)**，手机包含仪表盘与应用广场；公开删减 APK 的构建/审计不等于再次实刷。iOS 仍按[手机参考模块接入说明](../official-addon/research/app-runtime-v1/README.md)自行集成、构建和签名，不能将旧 FOCUS-04 当作已包含当前 SDK 的完整包。
+仍需分别真机验收。**2026-09-27 已单独发布 [Android GUARD-07 完整 APK 与 TAP1-TEST-01 固件](../android-addon/docs/INSTALL_AND_FLASH.md)**，手机包含仪表盘与应用广场；公开删减 APK 的构建/审计不等于再次实刷。iOS 仍按[手机参考模块接入说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/research/app-runtime-v1/README.md)自行集成、构建和签名，不能将旧 FOCUS-04 当作已包含当前 SDK 的完整包。
 未具备运行时也可完成 Server、ZIP、SVG 和模拟器开发。不要因此直接刷未知包；已有兼容运行时后，导入兼容卡片或应用 ZIP 不要求每次重刷。
 
 ## 1. 十分钟离线入门
@@ -47,15 +47,14 @@ version；最多四槽。安装成功后从手机打开，或在眼镜“我的�
 
 ## 2. 给 Agent 一行 Skill
 
-审阅仓库源码后，在自己的开发电脑执行：
+审阅技能源码后，在本仓库 `android` 分支根目录运行。
 
 ```sh
-npx skills add Turbo1123/Turbo-IO --skill turboio-developer -g
+npx skills add . --skill turboio-developer -g
 ```
 
 选择 Codex / Claude Code 等实际使用的 Agent。该命令仅安装开发技能，不会
-部署 Server、授权外部 MCP 或刷眼镜。发布前本地可用：
-`npx skills add /absolute/path/to/Turbo-IO --skill turboio-developer -g`。
+部署 Server、授权外部 MCP 或刷眼镜。也可将 `.` 换成该分支工作目录的绝对路径。
 已安装旧版的用户需要更新 Skill；不要把旧 `turbo-io` 安装/协议技能误认为
 本次专门的开发技能。
 

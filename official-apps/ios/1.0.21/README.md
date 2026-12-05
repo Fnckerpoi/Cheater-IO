@@ -18,4 +18,4 @@ shasum -a 256 -c SHA256SUMS
 unzip RayNeo_AI_1.0.21_1_decrypted_unsigned_original.ipa -d ./rayneo-1.0.21
 ```
 
-[sanitize.py](sanitize.py) 在独立目录处理固定版本，自行复现需要已有原厂包和经校验的解密 Runner。厂商保留原厂二进制版权；仓库原创扩展许可仅覆盖相应项目代码。
+[该版本的 sanitize.py（拆分前归档）](https://github.com/Fnckerpoi/Cheater-IO/blob/4d18e2fdbfc1530f20ef22b2f0f019263dfb59da/official-apps/ios/1.0.21/sanitize.py) 在独立目录处理固定版本，自行复现需要已有原厂包和经校验的解密 Runner。厂商保留原厂二进制版权；仓库原创扩展许可仅覆盖相应项目代码。

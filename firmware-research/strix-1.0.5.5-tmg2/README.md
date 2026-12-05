@@ -2,7 +2,7 @@
 
 2026-10-19 · **高风险实验预发布，非稳定版。小白不要刷，日常使用请保留原厂固件。**
 
-[配套 NAVS3 手机源码与构建](../../official-addon/navs3-edition/README.md) · [下载固件与校验](https://github.com/Turbo1123/Turbo-IO/releases/tag/navs3-tmg2-20261019) · [原厂 1.0.5.5 归档及恢复边界](../strix-1.0.5.5/stock/README.md)
+[配套 NAVS3 手机源码与构建](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/navs3-edition/README.md) · [下载固件与校验](https://github.com/Turbo1123/Turbo-IO/releases/tag/navs3-tmg2-20261019) · [原厂 1.0.5.5 归档及恢复边界](../strix-1.0.5.5/stock/README.md)
 
 本包是用户此前刷入并反馈“可以了”的 **TMG2 原样包**，不是为本次发布重新裁剪的固件。宿主为 RayNeo AI iOS **1.0.6（218）**，设备反馈来自 iPhone 17 Pro Max。NAVS3 是其后续手机端修正版，已有 TMG2 的用户无需重刷。不声称 Android 旧插件与本包匹配。
 

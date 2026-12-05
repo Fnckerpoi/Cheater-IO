@@ -1,5 +1,7 @@
 # Turbo IO：实现思路
 
+本页记录 iOS V1 独立客户端的设计，配套源码见 [ios-v1 分支](https://github.com/Fnckerpoi/Cheater-IO/tree/ios-v1)。
+
 ## 一句话
 
 把眼镜视为随身输入/显示设备，iPhone 负责连接、音频和会话，云服务负责识别与回答，电脑负责执行 Codex 任务。不是修改眼镜固件，也不是用越狱脚本读官方 App 沙盒来实现产品功能。

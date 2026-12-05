@@ -1,6 +1,6 @@
 # Cheater-IO / Turbo-IO 文档导航
 
-本目录按模块整理 `docs/` 资料。上游 `Turbo1123/Turbo-IO` 根级入口文档、`screenshots/` 哈希锚定视觉资产与 `superpowers/plans/` 实施计划保留原路径，以兼容 `main` 分支同步及源码/脚本引用；`android` 分支新增的模块文档按功能归入各子目录。
+`android` 分支从[Android 宿主扩展](../android-addon/README.md)开始构建。下方保留上游 `Turbo1123/Turbo-IO` 的多平台文档、截图与实施记录。复现 iOS 独立客户端请使用 [ios-v1](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v1/docs/CONFIGURATION.md)，iOS 宿主扩展请使用 [ios-v2](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/README.md)。
 
 ## 模块目录
 
@@ -12,7 +12,7 @@
 | **Android 宿主适配** | [android-host/](android-host/README.md) | 雷鸟 Android 宿主版本适配、双端迁移计划与宿主升级维护入口 |
 | **Strix OS / TMG4 固件定制** | [firmware-tmg4/](firmware-tmg4/README.md) | TMG4-10611 需求与开发记录、菜单覆盖机制、上游显示测试与阅读研究 |
 | **ESP32 SCADA 硬件遥测** | [scada/](scada/README.md) | ESP32-C3 + BMP280 BLE 广播协议、AES-GCM 向量与 Android 侧指南 |
-| **实施计划归档** | [superpowers/plans/](#实施计划归档superpowersplans) | 按时间归档的专题实施计划 |
+| **实施计划归档** | [superpowers/plans/](superpowers/plans/) | 按时间归档的专题实施计划 |
 | **截图与设计视觉资产** | [screenshots/](screenshots/README.md) · [design/](design/developer-ecosystem-banner-20260926.md) | 界面截图、概念图与审核哈希对应的说明文档 |
 
 ---
@@ -22,13 +22,13 @@
 | 文档 | 说明 |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Turbo IO V1 历史实现思路与模块分层 |
-| [CONFIGURATION.md](CONFIGURATION.md) | 从源码配置、运行环境与启动说明（`scripts/start.mjs` 引用） |
-| [AI_SETUP.md](AI_SETUP.md) | 用 Claude Code / Codex 分平台接入 Turbo IO |
+| [CONFIGURATION.md](CONFIGURATION.md) | iOS V1 历史配置与启动说明，命令在 `ios-v1` 分支执行 |
+| [AI_SETUP.md](AI_SETUP.md) | Android 接入提示词及其他平台对应的源码入口 |
 | [AGENT_SKILL.md](AGENT_SKILL.md) | 通过 `skills/turbo-io` 技能引导安装与检查环境 |
 | [DEVELOPER_ECOSYSTEM.md](DEVELOPER_ECOSYSTEM.md) | 开发者生态、TCE1 仪表盘与 TAP1 小应用 SDK 指南 |
-| [TURBO_IO_DEVELOPER_MANUAL.html](TURBO_IO_DEVELOPER_MANUAL.html) | Turbo-IO 离线 HTML 综合开发手册 |
+| [TURBO_IO_DEVELOPER_MANUAL.html](TURBO_IO_DEVELOPER_MANUAL.html) | 历史多平台离线手册，保留当时的版本与验收记录 |
 | [SOURCE_RELEASE.md](SOURCE_RELEASE.md) | 源码发布范围与发行边界 |
-| [VALIDATION.md](VALIDATION.md) | 源码交付验证记录 |
+| [VALIDATION.md](VALIDATION.md) | iOS V1 源码交付时的验证记录 |
 | [LICENSING.md](LICENSING.md) | PolyForm Noncommercial 1.0.0 许可与非商业使用边界 |
 | [TURBO_DISPLAY_NAVIGATION.md](TURBO_DISPLAY_NAVIGATION.md) | Strix OS `1.0.4.12` Turbo Display 测试工具与原生导航区分 |
 | [WEREAD_RESEARCH.md](WEREAD_RESEARCH.md) | 微信读书眼镜端研究思路与参考项目边界 |
@@ -52,8 +52,10 @@
 
 ## 3. 子项目独立文档目录
 
-仓库中与平台强绑定的文档仍维护在各自子项目内：
+按平台查找构建资料与原厂输入记录：
 
 - Android 扩展文档：[android-addon/README.md](../android-addon/README.md) · `android-addon/docs/`
-- iOS 扩展文档：[official-addon/README.md](../official-addon/README.md) · `official-addon/docs/`
+- iOS 独立客户端、观察台与电脑端桥接：[V1 配置与启动](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v1/docs/CONFIGURATION.md)
+- iOS 宿主扩展：[V2 构建说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/README.md) · [本地原厂输入与审计索引](../official-apps/ios/README.md)
+- 其他独立客户端历史资料：[HarmonyOS](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v1/harmony-sdk/README.md) · [macOS 既有绑定实验](https://github.com/Fnckerpoi/Cheater-IO/blob/4d18e2fdbfc1530f20ef22b2f0f019263dfb59da/examples/macos-existing-bond/README.md)
 - 固件研究与构建文档：[firmware-research/README.md](../firmware-research/README.md)

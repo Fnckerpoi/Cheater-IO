@@ -4,7 +4,6 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {makeRoute,stringHash} from '../official-addon/research/patch-ios105-ota-source.mjs';
 
 const nativeProfiles=JSON.parse(fs.readFileSync(new URL('./native-source-profiles.json',import.meta.url),'utf8'));
 export const SOURCE_PROFILES = Object.freeze(Object.fromEntries(nativeProfiles.map(p=>[p.sha256,Object.freeze(p)])));
@@ -16,17 +15,27 @@ export const slots=SOURCE_PROFILES[sourceSHA].slots;
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const check=(v,m)=>{if(!v)throw Error(m);};
 
+// Dart's one-byte string hash, truncated to the 30-bit canonical value.
+function stringHash(text) {
+  let hash = 0;
+  for (const byte of Buffer.from(text)) {
+    hash = Math.imul(hash + byte, 1025) >>> 0;
+    hash ^= hash >>> 6;
+  }
+  hash = Math.imul(hash, 9) >>> 0;
+  hash ^= hash >>> 11;
+  return (Math.imul(hash, 32769) & 0x3fffffff) || 1;
+}
+
 export function patchAndroidSource(input){
  const inputSHA = sha(input);
  const profile = SOURCE_PROFILES[inputSHA];
  check(profile, 'Unsupported Android libapp.so; no changes');
 
  const output=Buffer.from(input),changes=[];
- for(const {offset,pp,text,replacement: pinnedReplacement} of profile.slots){
+ for(const {offset,pp,text,replacement} of profile.slots){
   check(input.indexOf(text)===offset&&input.indexOf(text,offset+1)===-1,'Nonunique string');
   check(input[offset-1]===0x80+(text.length<<1),'Unexpected serialized string length/CID');
-  const replacement=makeRoute(text);
-   check(replacement===pinnedReplacement,'Replacement contract mismatch');
   check(replacement.length===text.length&&stringHash(replacement)===stringHash(text),'Canonical hash/size changed');
   output.write(replacement,offset,'ascii');
   changes.push({offset,pp,bytes:text.length,replacement,hash:stringHash(text)});

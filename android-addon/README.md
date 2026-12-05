@@ -57,6 +57,8 @@ Android 14 及以上要求 location 前台服务类型和对应声明；打包�
 # 在仓库根目录运行，准备匹配的 Android SDK、官方 APK 和固件输入。
 export ANDROID_SDK_ROOT=/path/to/Android/sdk
 export TURBO_SDK_PYTHON=/path/to/python-with-dashboard-sdk-dependencies
+# 主机 OTA 自测读取 GUARD-07 发布的固定 TAP1-TEST-01 ZIP。
+export TURBO_TAP1_CANDIDATE=/path/to/TurboIO-TAP1-TEST-01.zip
 # 在独立目录解包官方 APK，供原生来源测试使用。
 apktool d --no-res -o /path/to/new-official-fixture /path/to/RayNeo_AI.apk
 export TURBO_OFFICIAL_LIBAPP=/path/to/new-official-fixture/lib/arm64-v8a/libapp.so

@@ -5,8 +5,6 @@
 ## 1. 取得匹配文件并只读校验
 
 ```sh
-git clone https://github.com/Turbo1123/Turbo-IO.git
-cd Turbo-IO
 mkdir -p firmware-research/strix-1.0.4.12/native-navigation/work/downloads
 gh release download firmware-strix-1.0.4.12-tnv1 --repo Turbo1123/Turbo-IO \
   --dir firmware-research/strix-1.0.4.12/native-navigation/work/downloads
@@ -18,36 +16,7 @@ python3 firmware-research/strix-1.0.4.12/native-navigation/verify.py \
 
 ## 2. 构建配套 iOS 扩展（通常只需本节，无需重编固件）
 
-macOS + Xcode（本次使用 iPhoneOS27 SDK，最低 iOS16）、Node.js；按 [iOS扩展文档](../../../official-addon/README.md) 准备合法兼容、未加密、thin arm64 的官方 **1.0.5（201）`Runner.app`**，自己的开发证书、匹配 Bundle ID `com.rayneo.venus.pub` 和目标设备的 provisioning profile。输入不兼容时停止；本工具不解密、不改签名权限来冒充官方推送。
-
-```sh
-node official-addon/setup-amap.mjs --accept-sdk-terms
-TIO_NATIVE_NAV=1 TIO_OTA_RESEARCH_ENABLED=1 TIO_AMAP_ENABLED=1 \
-  bash official-addon/build.sh embedded com.rayneo.venus.pub
-node --test official-addon/package.test.mjs
-```
-
-产物 `official-addon/build/native-navigation/TurboIOPrivateAddon.dylib`。高德依赖由已有脚本获取并校验，不含 Key；已有 SDK 可显式指定 `TIO_AMAP_SDK_ROOT=/absolute/amap-sdk`。**不设置 TIO_NATIVE_NAV 时仍走原有构建，不会默认装入试刷入口。**
-
-自行签名/合并（输出必须是不存在的新目录）：
-
-```sh
-node official-addon/package.mjs \
-  --app /absolute/Runner.app \
-  --addon /absolute/Turbo-IO/official-addon/build/native-navigation/TurboIOPrivateAddon.dylib \
-  --profile /absolute/YOUR_PROFILE.mobileprovision \
-  --identity YOUR_CERTIFICATE_SHA1 \
-  --device YOUR_DEVICE_UDID \
-  --bundle com.rayneo.venus.pub \
-  --amap-sdk-root /absolute/Turbo-IO/official-addon/build/amap-sdk \
-  --experimental-ota TNV1 \
-  --firmware /absolute/StrixOS-1.0.4.12-TurboNavigation-TNV1-EXPERIMENTAL.zip \
-  --out /absolute/NEW_LOCAL_OUTPUT
-```
-
-该命令严格配对 TNV1 编译符号、原版宿主哈希及实测 ZIP，将精确 ZIP 作为 `TurboNavigationCandidate.zip` 内置。仅替换已定位的官方升级查询 URL 为**手机本机回环**来源，仍使用官方手机解包、校验和蓝牙 OTA 流程；不会自行调用升级。未知包、R3/TNV1 混用、带私有配置的输入、证书/设备不匹配均拒绝。可用 `--product YOUR_IPHONE_MODEL_IDENTIFIER` 为宿主设备白名单显式加入自己的机型，不是设备 UDID。
-
-使用 Xcode Devices 或自己的开发者安装工具安装本地输出。不提供签名包；部分个人签名可能无法保留官方推送/登录权限，具体以自己的 provisioning profile 为准。首次打开查看「TurboIO → 诊断」出现 **TNV1 导航固件 · 默认锁定**，导航页出现 **开启眼镜原生导航**；不要立刻授权升级。
+配套官方 iOS 1.0.5（201）宿主的扩展、打包、测试与签名步骤见 [iOS V2 的 TNV1 构建说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/native-navigation/BUILD.md)。
 
 ## 3. 固件源码复现（可选的开发研究）
 
@@ -74,12 +43,7 @@ firmware-research/strix-1.0.4.12/native-navigation/.venv/bin/python \
 ## 4. 离线测试
 
 ```sh
-bash official-addon/test.sh
-node --test official-addon/package.test.mjs
-bash firmware-research/strix-1.0.4.12/native-navigation/test.sh \
-  /absolute/StrixOS-1.0.4.12-TurboNavigation-TNV1-EXPERIMENTAL.zip \
-  /absolute/rebuild-01/candidate/payload \
-  /absolute/rebuild-01/firmware-inspection/StrixOS-1.0.4.12
+bash firmware-research/strix-1.0.4.12/native-navigation/test.sh
 ```
 
-包括手机协议/异步回执、显示差分与限流、文件任务关联、SHA/目录保护、OTA门禁、本机下载来源、导航随机坏包/有效场景/内存生命周期。测试会在本机开临时回环端口，不触碰眼镜。生成的 `navigation-trace.json` 为合成数据，可再给 `test_service_arm.py --phone-trace` 进行跨端协议回放。
+此脚本使用 Clang 或 `CC` 指定的 C 编译器，以 ASan/UBSan 运行导航协议与视图生命周期测试。手机传输、OTA 及合成轨迹测试见 [iOS V2 的离线测试](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/native-navigation/BUILD.md#4-离线测试)。

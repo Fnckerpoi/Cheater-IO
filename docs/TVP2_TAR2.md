@@ -13,7 +13,7 @@
 
 ## 配套手机端
 
-完整私用集成版包含个人素材和签名，**不公开下载**。公开开发者按 [TAR2 SDK](../official-addon/tar2-airplay/README.md)构建接收器，按接入契约连接自己合法使用的iOS宿主。原厂1.0.7输入与既有SDK参考见 [ios107-edition](../official-addon/ios107-edition/README.md)；历史APP107/TMG2打包器仍固定旧候选，不能拿它误认为已经支持TVP2。
+完整私用集成版包含个人素材和签名，**不公开下载**。公开开发者按 [TAR2 SDK](https://github.com/Fnckerpoi/Cheater-IO/blob/4d18e2fdbfc1530f20ef22b2f0f019263dfb59da/official-addon/tar2-airplay/README.md)构建接收器，按接入契约连接自己合法使用的iOS宿主。原厂1.0.7输入与既有SDK参考见 [ios107-edition](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/ios107-edition/README.md)；历史APP107/TMG2打包器仍固定旧候选，不能拿它误认为已经支持TVP2。
 
 若自行迁移现有OTA组件，必须保留原版保护，并将候选ZIP、AP、解压15文件、每个分片的大小/哈希整套更新为TVP2；不能只改名字或替换下载URL。不能用硬编码“校验通过”替代真实回读。
 

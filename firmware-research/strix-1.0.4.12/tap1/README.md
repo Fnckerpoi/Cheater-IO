@@ -24,8 +24,14 @@
 
 ## 源码与证据边界
 
-`source/` 保存该 TAP1 基线构建报告中按SHA-256逐一确认的原创构建输入快照，供审查及开发研究。它不包含原厂完整源码、私人账号或手机网页正文适配。当前不宣称这是一个无需其他原厂符号/基线文件即可独立从零重建的SDK；不要把自行重建的包冒充这个实测固定哈希。
+`source/` 保存 TAP1 眼镜端构建源码。构建报告按当次源码树列出源文件、头文件和资源。[发布时的完整源码快照](https://github.com/Fnckerpoi/Cheater-IO/tree/4d18e2fdbfc1530f20ef22b2f0f019263dfb59da/firmware-research/strix-1.0.4.12/tap1/source)可用于核对原报告。独立重建仍需同版原厂基线和符号文件。
 
-菜单标记的离线派生脚本见 `official-addon/research/app-runtime-v1/build_test_marker.py`（仓库根）；发布包审计见 `android-addon/tests/audit_release_firmware.py`。脚本不连接设备、不授权、不刷机。
+[菜单标记派生脚本](build_test_marker.py)使用精确匹配的 TAP1 spacefix-c 候选 ZIP、同版原厂负载目录和新的输出目录。在本目录运行：
+
+```sh
+python build_test_marker.py --source-zip /path/to/spacefix-c.zip --stock /path/to/stock-payload --out /path/to/new-output
+```
+
+原厂负载可用 [基线准备脚本](../src/prepare-baseline.py)解包。产物及差异记录供[发布包审计](../../../android-addon/tests/audit_release_firmware.py)核对。
 
 日志支持279片、AP全覆盖及零拦截；用户确认最终正常启动。手机自动完成判定尚需人工只读回查，不代表故障恢复、任意旧版本升级或长时间稳定性都验证过。

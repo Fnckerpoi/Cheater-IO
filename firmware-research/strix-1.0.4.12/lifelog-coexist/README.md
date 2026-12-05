@@ -2,7 +2,7 @@
 
 2026-09-30 · **高风险实验版，非开发者请保留官方固件，不要刷。**
 
-**[下载 TLC1 完整 OTA、SHA256SUMS 和审计报告](https://github.com/Turbo1123/Turbo-IO/releases/tag/firmware-strix-1.0.4.12-tlc1)** · [原厂归档与恢复限制](../stock/README.md) · [TGR1 基线](../../../watch-remote/FIRMWARE_RELEASE.md)
+**[下载 TLC1 完整 OTA、SHA256SUMS 和审计报告](https://github.com/Turbo1123/Turbo-IO/releases/tag/firmware-strix-1.0.4.12-tlc1)** · [原厂归档与恢复限制](../stock/README.md) · [TGR1 基线](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/watch-remote/FIRMWARE_RELEASE.md)
 
 ## 本次解决什么
 
@@ -43,7 +43,7 @@ TLC1 仅对这六个扩展应用的进入/运行判断放开**后台智记开关
 
 **本次发布源码、固件与 iOS OTA 接入参考，不发布预签名 IPA，也没有新的 TLC1 Android APK。** 旧 GUARD-07 APK 固定 TAP1-TEST-01，旧 TGR1/TBL1/TAP1 门禁不能拿来刷本包；不能改名、替换缓存、跳过哈希或删保护来强刷。
 
-只有已自行完成配套 iOS 1.0.5（201）集成、签名并审核门禁的开发者，才能进行下面流程；未具备条件请止步离线研究。参考代码见 [ios-reference](ios-reference/README.md)，不是一键打包安装器。
+只有已自行完成配套 iOS 1.0.5（201）集成、签名并审核门禁的开发者，才能进行下面流程；未具备条件请止步离线研究。参考代码见 [ios-reference](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/lifelog-coexist/ios-reference/README.md)，不是一键打包安装器。
 
 1. 下载本 Release ZIP、SHA256SUMS，在同目录执行 `shasum -a 256 -c SHA256SUMS`。有原厂解压基线时，再运行下节的完整审计。
 2. 保持手机解锁、眼镜电量至少 50%、回到首页，结束**包括全天智记**在内的所有任务。共存是升级后的功能，不表示刷写时可继续录音。
@@ -65,7 +65,7 @@ python3 firmware-research/strix-1.0.4.12/lifelog-coexist/audit_firmware.py \
   /absolute/TLC1.zip /absolute/stock-1.0.4.12
 ```
 
-原厂输入来自[原厂 Release](../stock/README.md)，TGR1 输入来自[此前的 TGR1 Release](../../../watch-remote/FIRMWARE_RELEASE.md)。脚本只接受固定哈希，不能套用其他固件。依赖 Python、Capstone 5.0.6、Unicorn 2.1.4，以及带 ARM target 的 LLVM（clang、ld.lld、llvm-nm、llvm-objcopy）。
+原厂输入来自[原厂 Release](../stock/README.md)，TGR1 输入来自[此前的 TGR1 Release](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/watch-remote/FIRMWARE_RELEASE.md)。脚本只接受固定哈希，不能套用其他固件。依赖 Python、Capstone 5.0.6、Unicorn 2.1.4，以及带 ARM target 的 LLVM（clang、ld.lld、llvm-nm、llvm-objcopy）。
 
 ```sh
 python3 -m venv .venv-tlc1
@@ -81,14 +81,7 @@ python3 -m venv .venv-tlc1
 
 480 组差分执行覆盖 LifeLog/充电/折叠/助手/页面/服务组合；另测六个真实扩展函数、缺失监控、ABI 寄存器、栈恢复和非栈写保护。原厂 preference 路径执行，服务/状态为模型；不是硬件长稳测试。历史 TGR1 Watch ARM 98 项回归也通过，但不等于实体输入验收。
 
-macOS 可单独测试手机 ZIP、目录、传输、保护及本机 HTTP 来源：
-
-```sh
-python3 firmware-research/strix-1.0.4.12/lifelog-coexist/test_phone.py \
-  --tlc1 /absolute/TLC1.zip --tgr1 /absolute/TGR1.zip --stock /absolute/stock-1.0.4.12
-```
-
-只用本机临时目录和 loopback，不读写手机或眼镜，不自动安装/刷写。
+手机 ZIP、目录、传输保护及本机 HTTP 来源的测试见 [iOS V2 的 TLC1 测试说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/lifelog-coexist/README.md)。
 
 ## 公开范围、隐私与许可
 

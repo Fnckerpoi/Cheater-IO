@@ -20,7 +20,7 @@
 
 ## 历史：FOCUS-04 四项菜单与原生番茄时钟
 
-**2026-09-25 [FOCUS-04 / TFP1 源码、精确实刷固件及教程](native-navigation/focus/README.md)**：四项同屏菜单、左上角时间与电量、原生番茄计时，以及音乐/阅读/详情残留等交互修复；配套[新版 iOS 插件 UI 和打包入口](../../official-addon/focus-edition/README.md)。仅 AP 内容改变，大小 9,558,216 字节；其他 13 个负载不变。用户确认实刷正常，仍有无法启动或失去 OTA 的风险，不保证回滚或救砖。
+**2026-09-25 [FOCUS-04 / TFP1 源码、精确实刷固件及教程](native-navigation/focus/README.md)**：四项同屏菜单、左上角时间与电量、原生番茄计时，以及音乐/阅读/详情残留等交互修复；配套[新版 iOS 插件 UI 和打包入口](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/focus-edition/README.md)。仅 AP 内容改变，大小 9,558,216 字节；其他 13 个负载不变。用户确认实刷正常，仍有无法启动或失去 OTA 的风险，不保证回滚或救砖。
 
 ## 历史：TWR1 / TNV1 与 TDP1
 
@@ -50,7 +50,7 @@
 2. [完整研究过程：从静态分析到真机显示](docs/PROCESS.md)
 3. [已验证、未验证与已知问题](docs/VALIDATION.md)
 4. [离线校验、单元测试与构建](docs/BUILD.md)
-5. [iOS OTA 适配参考与已知缺陷](ios-reference/README.md)
+5. [iOS OTA 适配参考与已知缺陷](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/ios-reference/README.md)
 
 ## 实验产物
 
@@ -79,7 +79,7 @@ AP MD5：`7704e86ebfdd3ff9a84c0f83060c21c3`（已替换原 AP 的旧 MD5）。
 - `src/build-menu8-experiment.py`：严格绑定原厂 AP 哈希、保留原字段、生成新 AP 与清单的**离线**构建器。
 - `src/preflight-menu8-ota.py`：整包/成员/清单/原厂差异检查，只读。
 - `metadata/`：脱敏后的原厂文件哈希与本实验所需符号映射，不含个人设备信息。
-- `ios-reference/`：本机下载源、逐片比对及人工授权保护；通过 `official-addon` 的独立实验选项编译/合并，**不是预签名 App**。
+- [iOS V2 的 OTA 适配参考](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/ios-reference/README.md)：本机下载源、逐片比对及人工授权保护；通过 `official-addon` 的独立实验选项编译/合并，**不是预签名 App**。
 
 原创代码沿用仓库的 [PolyForm Noncommercial 1.0.0](../../LICENSE)。**这是源码可阅的非商业研究发布，不应称为允许任意商用的 OSI 开源许可。** 原厂固件/库/资源版权仍归雷鸟、恒玄及相关权利人，不因打包或提供补丁变成我们的原创源码，也不适用本仓库对原创代码的许可。参见 [第三方说明](../../THIRD_PARTY_NOTICES.md)。
 

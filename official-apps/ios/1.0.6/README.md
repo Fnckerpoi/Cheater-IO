@@ -39,8 +39,8 @@ unzip RayNeo_AI_1.0.6_218_decrypted_unsigned_original.ipa -d /absolute/new-input
 
 ## 合并 Turbo IO
 
-新版对应 **[TMIG1 插件](../../../official-addon/tmig1-edition/README.md)** 和 **[Strix OS 1.0.5.5](../../../firmware-research/strix-1.0.5.5/README.md)**。使用最新版仓库打包器，其精确接受原始签名保留版及本 Release 未签名版这两个固定 App.framework 哈希，**没有放宽固件哈希、清单或刷写门禁**。
+新版对应 **[TMIG1 插件](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/tmig1-edition/README.md)** 和 **[Strix OS 1.0.5.5](../../../firmware-research/strix-1.0.5.5/README.md)**。使用最新版仓库打包器，其精确接受原始签名保留版及本 Release 未签名版这两个固定 App.framework 哈希，**没有放宽固件哈希、清单或刷写门禁**。
 
 本未签名副本已通过清理审计与打包输入/加载项测试，尚未把这份去签名派生包重新签名安装做整包真机回归。此前 iPhone 17 Pro Max 的 1.0.6 / TMIG1 实测与此发行输入的审计是不同证据，不能混为“此 IPA 可直接安装或已全量验收”。
 
-`sanitize.py` 只处理已有合法未加密输入或先前已取得的解密主程序，不执行砸壳/设备提取、联网、签名、安装或刷写；拒绝未知 App.framework、启用加密的代码与研究注入项。输出必须为新的目录，原始输入不修改。使用者仍需有权使用所提供输入。
+[该版本的 sanitize.py](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-apps/ios/1.0.6/sanitize.py) 只处理已有合法未加密输入或先前已取得的解密主程序，不执行砸壳/设备提取、联网、签名、安装或刷写；拒绝未知 App.framework、启用加密的代码与研究注入项。输出必须为新的目录，原始输入不修改。使用者仍需有权使用所提供输入。

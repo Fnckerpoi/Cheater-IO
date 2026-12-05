@@ -80,7 +80,7 @@ node android-addon/package.mjs /path/to/RayNeo_AI_1.0.4.apk
 2. 填写完整 HTTPS Chat Completions URL、账户实际可用的模型 ID、自己的 API Key。DeepSeek 地址为 `https://api.deepseek.com/chat/completions`；默认模型字符串只是可编辑示例，不保证所有账号可用。
 3. 按需编辑个人提示词。请求默认关闭思考、开启 SSE、最多2048输出 tokens；其他服务需兼容实际请求字段。
 4. 在「联网搜索与知识库」填写自己的 TinyFish Key 并开启搜索。只有已启用且有凭据的工具才注册给模型；这是扩展的 `web_search` 函数工具，不是模型厂商内置搜索。
-5. 知识库可选：先按 [Mac 桥接说明](../official-addon/knowledge-bridge/README.md) 启动自己的服务，再填 HTTPS `/api/turbo-knowledge` 地址和令牌。Android 目前仅接只读 query / status / sources，手机到电脑全链路仍需验收。不要填写维护者的地址。
+5. 知识库可选：先按 [Mac 桥接说明](../../knowledge-bridge/README.md) 启动自己的服务，再填 HTTPS `/api/turbo-knowledge` 地址和令牌。Android 目前仅接只读 query / status / sources，手机到电脑全链路仍需验收。不要填写维护者的地址。
 
 默认使用官方模型、搜索/知识库关闭。所有 Key 输入为空，不提供测试 Key。Android Key 以 Keystore AES-GCM 加密存储；不显示已有 Key、不写进源文件或调试输出。新填空值表示保留已存的 Key，不是清空；停用能力使用开关，泄露的 Key 应到服务商撤销。
 

@@ -1,18 +1,19 @@
 name: Developer SDK
 on:
   pull_request:
+    branches: [android]
     paths:
       - 'dashboard-service/**'
       - 'app-gallery/**'
-      - 'official-addon/research/**'
+      - 'firmware-research/strix-1.0.4.12/tap1/source/official-addon/research/**'
       - 'skills/turboio-developer/**'
       - '.github/workflows/developer-sdk.yml'
   push:
-    branches: [main]
+    branches: [android]
     paths:
       - 'dashboard-service/**'
       - 'app-gallery/**'
-      - 'official-addon/research/**'
+      - 'firmware-research/strix-1.0.4.12/tap1/source/official-addon/research/**'
       - 'skills/turboio-developer/**'
       - '.github/workflows/developer-sdk.yml'
 permissions:

@@ -4,6 +4,9 @@ cd "$(dirname "$0")"
 sdk="${ANDROID_SDK_ROOT:?Set ANDROID_SDK_ROOT}"
 build_tools="$sdk/build-tools/36.0.0"
 android_jar="$sdk/platforms/android-36/android.jar"
+firmware_src=../firmware-research/strix-1.0.5.5/src
+ota_candidate="${TURBO_TAP1_CANDIDATE:?Set TURBO_TAP1_CANDIDATE to the absolute path of the released TAP1-TEST-01 ZIP}"
+[[ -f "$ota_candidate" ]] || { echo "Missing TAP1 candidate: $ota_candidate" >&2; exit 1; }
 mkdir -p build/classes build/test build/dex
 javac -encoding UTF-8 -d build/test src/com/turboio/addon/host/HostBusiness.java tests/HostBusinessTest.java
 java -cp build/test com.turboio.addon.HostBusinessTest
@@ -18,14 +21,15 @@ python3 tests/Tmg4SourceSelectionTest.py
 python3 tests/TtsManifestTest.py
 python3 tests/BackgroundManifestTest.py
 python3 tests/NewsRemovalTest.py
-javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/scada/{ScadaReading,ScadaPacketCodec,ScadaReplayGuard,ScadaProximity}.java tests/scadable/*.java
+javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/scada/{ScadaReading,ScadaPacketCodec,ScadaReplayGuard,ScadaProximity,ScadaReplayHistory,ScadaSampleTime}.java tests/scadable/*.java
 java -cp build/test com.turboio.addon.ScadaPacketCodecTest
 java -cp build/test com.turboio.addon.ScadaReplayGuardTest
 java -cp build/test com.turboio.addon.ScadaProximityTest
+java -cp build/test com.turboio.addon.ScadaDurabilityTimeTest
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/common/BoundedJson.java src/com/turboio/addon/cards/{CardCodec,CardEnvelope,CardTransport}.java src/com/turboio/addon/scada/{ScadaCardController,ScadaReading}.java tests/scadacard/*.java
 java -cp build/test com.turboio.addon.ScadaCardControllerTest
 mkdir -p build/test/focus-golden
-cc -Wall -Wextra -Werror -I../official-addon/research/focus-v1 tests/focus_golden.c ../official-addon/research/focus-v1/focus.c -o build/test/focus-golden/generate
+cc -Wall -Wextra -Werror -I"$firmware_src/focus-v1" tests/focus_golden.c "$firmware_src/focus-v1/focus.c" -o build/test/focus-golden/generate
 build/test/focus-golden/generate build/test/focus-golden
 javac -encoding UTF-8 -d build/test src/com/turboio/addon/focus/FocusCodec.java tests/FocusCodecTest.java
 java -cp build/test FocusCodecTest build/test/focus-golden
@@ -43,7 +47,6 @@ javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test tests/Cus
 java -cp build/test CustomEnvelopeTest
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/ota/{OtaFrame,OtaPackage,OtaRecoveryGuard,OtaSession}.java tests/OtaTest.java tests/OtaRecoveryGuardTest.java
 java -cp build/test com.turboio.addon.OtaRecoveryGuardTest
-ota_candidate=../official-addon/build/app-ap-20260927-test-01/StrixOS-1.0.4.12-TAP1-TEST-01-CANDIDATE-NOT-APPROVED.zip
 java -cp build/test com.turboio.addon.OtaTest "$ota_candidate"
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/ota/OfficialOtaFeed.java tests/OfficialOtaFeedTest.java
 java -cp build/test com.turboio.addon.OfficialOtaFeedTest "$ota_candidate"
@@ -60,7 +63,7 @@ java -cp build/test-ota-flow:build/test com.turboio.addon.OtaControllerTest unus
 java -cp build/test-ota-flow:build/test com.turboio.addon.OtaInstallGuardTest "$ota_candidate"
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/cards/{CardCodec,CardEnvelope}.java tests/CardCodecTest.java
 java -cp build/test CardCodecTest build/test/card-golden
-cc -Wall -Wextra -Werror -I../official-addon/research/dashboard-editor-v1 tests/card_native.c ../official-addon/research/dashboard-editor-v1/editor.c -o build/test/card-native
+cc -Wall -Wextra -Werror -I"$firmware_src/dashboard-editor-v1" tests/card_native.c "$firmware_src/dashboard-editor-v1/editor.c" -o build/test/card-native
 build/test/card-native build/test/card-golden
 mkdir -p build/test-card-flow
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test-card-flow tests/cardflow/*.java src/com/turboio/addon/cards/CardTransport.java
@@ -70,7 +73,7 @@ java -cp build/test ChatPolicyTest
 javac -encoding UTF-8 -source 8 -target 8 -d build/test src/com/turboio/addon/voice/SpeechBuffer.java tests/SpeechBufferTest.java
 java -cp build/test com.turboio.addon.SpeechBufferTest
 mkdir -p build/test/music-golden
-cc -Wall -Wextra -I../official-addon/research/music-runtime-v1 tests/music_golden.c ../official-addon/research/music-runtime-v1/music.c -o build/test/music-golden/generate
+cc -Wall -Wextra -I"$firmware_src/music-runtime-v1" tests/music_golden.c "$firmware_src/music-runtime-v1/music.c" -o build/test/music-golden/generate
 build/test/music-golden/generate build/test/music-golden
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/music/MusicCodec.java tests/MusicCodecTest.java
 java -cp build/test com.turboio.addon.MusicCodecTest build/test/music-golden
@@ -85,7 +88,7 @@ java -cp build/test com.turboio.addon.ReaderCaptionTest build/test/reader-golden
 mkdir -p build/test-reader-flow
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test-reader-flow tests/musicflow/{Context,SharedPreferences,SystemClock,NativeTransfer}.java tests/readerflow/*.java src/com/turboio/addon/reader/ReaderBridge.java
 java -cp build/test-reader-flow:build/test com.turboio.addon.ReaderFlowTest
-cc -Wall -Wextra -I../official-addon/research/weread-v1 tests/reader_native.c ../official-addon/research/weread-v1/reader.c -o build/test/reader-native
+cc -Wall -Wextra -I"$firmware_src/weread-v1" tests/reader_native.c "$firmware_src/weread-v1/reader.c" -o build/test/reader-native
 build/test/reader-native build/test/reader-golden
 javac -encoding UTF-8 -source 8 -target 8 -d build/test src/com/turboio/addon/navigation/NavCore.java tests/NavCoreTest.java
 java -cp build/test NavCoreTest
@@ -94,7 +97,7 @@ java -cp build/test NavSessionPolicyTest
 javac -encoding UTF-8 -source 8 -target 8 -d build/test src/com/turboio/addon/navigation/NavCore.java src/com/turboio/addon/navigation/NavSimulation.java tests/NavSimulationTest.java
 java -cp build/test NavSimulationTest
 mkdir -p build/test/nav-golden
-cc -Wall -Wextra -Werror -I../official-addon/research/navigation-runtime-v1 tests/nav_golden.c ../official-addon/research/navigation-runtime-v1/nav_runtime.c -o build/test/nav-golden/generate
+cc -Wall -Wextra -Werror -I"$firmware_src/navigation-runtime-v1" tests/nav_golden.c "$firmware_src/navigation-runtime-v1/nav_runtime.c" -o build/test/nav-golden/generate
 build/test/nav-golden/generate build/test/nav-golden
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/navigation/{NativeNavCodec,NativeNavSession,NativeNavRoute}.java tests/NativeNavTest.java
 java -cp build/test NativeNavTest build/test/nav-golden

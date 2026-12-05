@@ -51,29 +51,7 @@ python3 firmware-research/strix-1.0.4.12/native-navigation/music/verify.py \
 
 ## 配套 iOS 构建与签名
 
-macOS + Xcode、Node.js，合法兼容、未加密、thin arm64 的官方1.0.5（201）`Runner.app`，以及你自己的证书、设备和描述文件。参见 [iOS 扩展说明](../../../../official-addon/README.md)。不需要作者私人工程或账号。
-
-```sh
-# 高德导航为可选依赖；要保留配套地图导航，先按提示接受 SDK 条款。
-node official-addon/setup-amap.mjs --accept-sdk-terms
-TIO_MUSIC=1 TIO_NATIVE_NAV=1 TIO_OTA_RESEARCH_ENABLED=1 TIO_AMAP_ENABLED=1 \
-  bash official-addon/build.sh embedded com.rayneo.venus.pub
-
-node official-addon/package.mjs \
-  --app /absolute/Runner.app \
-  --addon /absolute/Turbo-IO/official-addon/build/music/TurboIOPrivateAddon.dylib \
-  --profile /absolute/YOUR_PROFILE.mobileprovision \
-  --identity YOUR_CERTIFICATE_SHA1 --device YOUR_DEVICE_UDID \
-  --bundle com.rayneo.venus.pub \
-  --amap-sdk-root /absolute/Turbo-IO/official-addon/build/amap-sdk \
-  --experimental-ota TMU1 \
-  --firmware /absolute/new-downloads/StrixOS-1.0.4.12-TurboMusic-TMU1-EXPERIMENTAL.zip \
-  --out /absolute/NEW_LOCAL_OUTPUT
-```
-
-只测音乐可省去高德下载、`TIO_AMAP_ENABLED=1` 和打包的 `--amap-sdk-root`；此时手机地图导航不可用。普通构建不设置 `TIO_MUSIC`，不会默认加入音乐试刷入口。打包器核对音乐/导航编译符号和精确 ZIP，错误配对直接拒绝。未提供任何服务 Key；AI/TTS/天气/高德均使用自己的配置。本机 TTS 不需要云 Key。
-
-通过 Xcode Devices 或自己的安装工具安装输出。不是 App Store 安装流程；签名、到期与系统授权由使用者管理，不能凭重签名冒充原厂 APNs 权限。
+配套官方 iOS 1.0.5（201）宿主的播放器、打包及签名步骤见 [iOS V2 的 TMU1 构建说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/native-navigation/music/README.md)。
 
 ## 试刷与第一次播放
 
@@ -107,13 +85,9 @@ uv run --no-project --with capstone --with unicorn python firmware-research/stri
   --llvm /absolute/openharmony/native/llvm/bin \
   --out /absolute/NEW_REBUILD_DIRECTORY
 
-TIO_MUSIC=1 bash firmware-research/strix-1.0.4.12/native-navigation/test.sh \
-  /absolute/new-downloads/StrixOS-1.0.4.12-TurboMusic-TMU1-EXPERIMENTAL.zip \
-  /absolute/NEW_REBUILD_DIRECTORY/candidate/payload \
-  /absolute/NEW_REBUILD_DIRECTORY/firmware-inspection/StrixOS-1.0.4.12
-node --test official-addon/package.test.mjs scripts/check-source.test.mjs
+bash firmware-research/strix-1.0.4.12/native-navigation/test.sh
 ```
 
-脚本只写新目录，不连接设备、不授予刷写权限。检查10项菜单44场景、音乐文件/生命周期、居中歌词/边缘留空/seek、DMA延迟释放、导航/显示/动图回归、AP-only字节审计和内存检测。重建 AP 必须与上表一致；ZIP时间戳可不同，手机只接受 Release 原始 ZIP。测试通过不能代替真机安全性。
+脚本只写新目录，不连接设备、不授予刷写权限。检查10项菜单44场景、音乐文件/生命周期、居中歌词/边缘留空/seek、DMA延迟释放、导航/显示/动图回归、AP-only字节审计和内存检测。重建 AP 必须与上表一致；ZIP时间戳可不同，手机只接受 Release 原始 ZIP。测试通过不能代替真机安全性。手机播放器与打包测试见 [iOS V2 的 TMU1 测试说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/native-navigation/music/README.md)。
 
-API编码参考 [Beans Music](https://github.com/XIaodou0416/Beans-Music) 提交 `f9881318caf774129205c3160510ef0dfa318adc`，保留 [MIT许可](../../../../official-addon/music/Beans-MIT-LICENSE.txt)；并非合并整个 Beans App。原创项目仍按仓库非商业许可，第三方代码、原厂固件和音乐内容的权利保持独立。固件中的头像是作者授权公开的素材，不含音乐账号或个人服务配置。
+API编码参考 [Beans Music](https://github.com/XIaodou0416/Beans-Music) 提交 `f9881318caf774129205c3160510ef0dfa318adc`，保留 [MIT许可](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/official-addon/music/Beans-MIT-LICENSE.txt)；并非合并整个 Beans App。原创项目仍按仓库非商业许可，第三方代码、原厂固件和音乐内容的权利保持独立。固件中的头像是作者授权公开的素材，不含音乐账号或个人服务配置。

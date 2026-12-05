@@ -4,13 +4,13 @@
 
 **从这里开始：[完整开发指南](../docs/DEVELOPER_ECOSYSTEM.md) · [20 个 MCP 应用模板](../app-gallery/README.md) · [Agent Skill](../skills/turboio-developer/SKILL.md)。MCP 运行在用户自己的 Server，不在眼镜上运行。**
 
-已有卡片 API / Python SDK / MCP、手机批准桥接及 JS → ZIP → 手机预览/安装协议 → AP 原生运行时。用户已验证私用 SPACEFIX-01 的基础小应用安装和启动；这不代表公开仓库的旧固件自动兼容 TAP1，也不代表第三方 MCP、后台刷新、按钮后端回流已全部验收。公开源码可独立构建和测试；真机须使用匹配 TCE1/TAP1 的手机与固件。下列测试边界不替代具体设备验收。
+已有卡片 API / Python SDK / MCP、手机批准与回执接口及 JS → ZIP → 手机预览/安装协议 → AP 原生运行时。用户已验证私用 SPACEFIX-01 的基础小应用安装和启动；这不代表公开仓库的旧固件自动兼容 TAP1，也不代表第三方 MCP、后台刷新、按钮后端回流已全部验收。公开源码可独立构建和测试；真机须使用匹配 TCE1/TAP1 的手机与固件。下列测试边界不替代具体设备验收。
 
 ## 当前交付范围
 
 | 模块 | 已实现 | 未完成 |
 | --- | --- | --- |
-| Dashboard API | 模板、Schema、校验、SVG 预览、草稿、revision、数据更新、不可变发布快照；iOS 前台手动桥接测试版 | API 到镜片完整联合验收、自动数据源订阅 |
+| Dashboard API | 模板、Schema、校验、SVG 预览、草稿、revision、数据更新、不可变发布快照 | API 到镜片完整联合验收、自动数据源订阅 |
 | 通用服务 | SQLite、设备范围 Token、幂等键、过期状态、显式手机批准和回执 | 自动重试、队列恢复、Token 管理界面 |
 | Python SDK / MCP / Skill | 共用 API；12 个 MCP 工具；可安装的仓库 Skill | 未自动配置任何 Agent 或第三方服务 |
 | App 工具链 | JS 构建模板、两页任务示例、ZIP 校验、SVG 预览、原生记录编码 | JSX/HTML 语法、用户资源上传界面 |
@@ -58,24 +58,15 @@ TURBOIO_TOKEN_FILE="$PWD/.state/writer.token" uv run python examples/backend_met
 
 布局沿用现有 TCE1：256×194 内容区域，最多 12 组件、4 图片/图标、2 图表，图片像素预算 32 KiB。该预算不是全部 LVGL 内存。支持文字、图标、小图片、进度条、柱/折线、分隔线、边框。SVG 使用电脑字体，系统图标仅以编号方框标识；不是实际镜片截图。
 
-`publish` 只进入 `awaiting_phone_approval`。通过手机预览并批准后才进入 `sending`。测试版手机经现有 TCE1 传输并读取配置后报告 `device_accepted`，不等于像素内容或用户视野已验证。当前测试回执来自模拟器，没有真实蓝牙验收；服务也不能凭源码存在判断手机在线。
+`publish` 后任务进入 `awaiting_phone_approval`。手机批准后进入 `sending`，服务按手机提交的回执记录 `device_accepted` 等状态。自测用模拟回执验证状态转换。
 
-### iOS 后端连接测试版
+### 手机批准凭据
 
-源码：`../official-addon/research/dashboard-editor-v1/EditorBackend*`。入口：**我的仪表盘 → 数据源**。
-
-1. 用户在自己的 HTTPS 入口前配置受控访问；不把默认本机服务直接暴露公网。电脑端仍可通过回环 HTTP 调试，手机只接受 HTTPS，不忽略证书错误。
-2. 为同一 device 单独签发 `phone` Token，模型仍用 `writer` / `reader`。手机配置时需连接目标眼镜，验证角色后把服务 device 绑定到这副眼镜。Token 仅存本机钥匙串。
-3. 后端发布卡片后，在手机刷新任务、检查静态预览，并确认已经安装 **TCE1** 配套固件，再手动发送。旧 TDC1 不可替代 TCE1；此入口不会自动刷机。
-4. 发送期间保持前台，禁止 OTA 会话并核对设备未变化。批准绑定预览 hash；拒绝重定向，网络响应限制128 KiB。结果未知或回执保存失败时不自动重发。
-
-签发手机专用凭据（自行在本机读取并填入手机，不发送到聊天）：
+为同一 device 的手机单独签发 `phone` Token，交给负责预览、批准和提交回执的客户端。
 
 ```sh
 uv run turbo-dashboard grant --role phone --device my_glasses --out .state/phone.token
 ```
-
-首版每项快照都需要手机确认，**还不是自动后台刷新**。Token 撤销、App 被系统挂起后的任务恢复、自动订阅及密钥轮换工作流仍需完善。
 
 任务默认不会自动重试。发送中超时变为 `outcome_unknown`，阻止下一项直到手机核对并完成回执。发布快照不随草稿后续修改而变化。重复幂等键+不同内容拒绝；旧 revision 拒绝覆盖。每设备草稿上限 128、任务记录上限 1000；达到后拒绝新增，不静默删除历史。
 
@@ -129,7 +120,7 @@ uv run turbo-app preview .state/examples/tasks.zip --page home --out .state/exam
 
 应用当前支持：540×180，最多4页、每页12组件；文字、按钮、图片、进度条和边框；图片8–128像素且宽为8的倍数，单页解码图片≤32 KiB。声明式按钮动作只有切页、发事件、退出。长按是系统退出，触摸不是旋钮滚动。原生事件中的组件数字索引由手机用同一已验证包映射回稳定组件 ID 和事件名。
 
-原生 `app_store` 提供最多4槽，每槽两份有界文件；版本递增、校验后切换、读取校验、运行中拒绝覆盖。`app_runner` 保持一个活动实例；渲染忙时保留缓冲，待渲染完成再清理。文件API/LVGL已接线编入TAP1候选；**模拟不代表真机持久化或掉电安全**。手机与Python的ZIP→TAP1/TAX1编码逐字节对照通过。
+原生 `app_store` 提供最多4槽，每槽两份有界文件；版本递增、校验后切换、读取校验、运行中拒绝覆盖。`app_runner` 保持一个活动实例；渲染忙时保留缓冲，待渲染完成再清理。文件API/LVGL已接线编入TAP1候选；**模拟不代表真机持久化或掉电安全**。原生协议自测用 Python 编码的 TAP1 文档和 TAX1 命令驱动 C 运行时，并用 Python 解码应答。
 
 HTTP：`POST /v1/apps/validate` 接收 `document`；`POST /v1/apps/package/validate` 接收 `zipBase64`。这里只校验，不提供假装成功的安装接口。当前 JSON HTTP 请求总上限32 KiB，接近 ZIP 上限的 Base64 上传可能需使用本机 CLI，后续二进制上传接口另做。
 
@@ -139,8 +130,8 @@ HTTP：`POST /v1/apps/validate` 接收 `document`；`POST /v1/apps/package/valid
 uv run pytest -q
 ```
 
-2026-09-26 本机 47 项测试通过，覆盖 API、隔离、并发、重复发布、超时、持久化、恶意包、JS 打包、HTTP/MCP stdio、Python/Objective-C 文档及编码一致性、原生 C ASan/UBSan。20 个模板共 40 页另做原生内存测试；UIKit 验证 12 个桥接场景、4 个基础示例、20 个模板预览与三分区。macOS 专用测试在其他平台会跳过；模拟不是蓝牙、掉电或所有上游服务的实机验收。
+主机自测覆盖 API、设备隔离、并发、重复发布、超时、持久化、恶意包、JS 打包及 HTTP/MCP stdio。原生 C 测试使用 Clang 的 ASan/UBSan，验证协议解码、视图生命周期、四槽存储、命令与 LVGL 绑定，并运行 4 个基础示例和 20 个模板的全部页面。真机蓝牙、掉电恢复与第三方服务另行验收。
 
-原生协议、包解码与内存测试源码位于 `../official-addon/research/app-runtime-v1/`。公开参考模块不是完整可刷 OTA，不附带硬编码私人配置或修改官方固件的自动命令。本轮只改手机应用广场与主机 SDK，没有刷写或改变 AP。
+测试直接编译 [TAP1 固件 C 实现](../firmware-research/strix-1.0.4.12/tap1/source/official-addon/research/app-runtime-v1/)，配套的[原生测试驱动](tests/native/)位于 dashboard 测试目录。
 
 后续需完成 App 后端事件/字段回流、队列恢复，以及各用户自己服务器的授权与设备联合验收。`capabilities` 的物理标记不是设备探测结果，保持保守值；服务不能因代码存在就宣称手机在线。

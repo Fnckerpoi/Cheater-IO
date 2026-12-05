@@ -64,23 +64,7 @@ uv run --no-project --with-requirements requirements.txt python src/test-menu8-a
 
 ## 4. 手机实验版：从源码到自有签名
 
-从仓库根目录运行，默认日常构建不启用实验 OTA：
-
-```sh
-TIO_OTA_RESEARCH_ENABLED=1 bash official-addon/build.sh embedded
-node official-addon/package.mjs \
-  --app /absolute/authorized/Payload/Runner.app \
-  --addon /absolute/Turbo-IO/official-addon/build/ota-research/TurboIOPrivateAddon.dylib \
-  --profile /absolute/private/development.mobileprovision \
-  --identity YOUR_CERTIFICATE_SHA1 \
-  --device YOUR_DEVICE_ID \
-  --out /absolute/private/new-r3-output \
-  --experimental-ota R3
-```
-
-仅接受官方 **iOS 1.0.5（201）**、原始 Bundle ID 和精确 App.framework 哈希；使用仓库首页的兼容原厂输入或自己合法准备的副本。输入不能已嵌入扩展，不能含维护者配置；不会自动下载、解密、查找个人证书或安装到设备。证书/描述文件/设备参数必须由你填写，打包沿用仓库现有 profile 检查与嵌入工具。可选高德 SDK 仍按导航文档自行准备，与本次固件实验无关。
-
-打包得到你本机的签名 `.app` / IPA；**构建/签名成功不等于你的手机和眼镜已验收**。自行确认设备、备份和安装授权后，按 [V2 安装说明](../../../official-addon/README.md#本地合并签名安装) 使用自己的开发工具安装；仓库不提供作者的签名包。
+配套 iOS 1.0.5（201）的 R3 扩展及自有签名流程见 [iOS V2 构建说明](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/docs/BUILD.md)。
 
 发布前已从公开源码完成 arm64 编译，使用兼容的未加密原厂输入走通合并、个人签名、`codesign --verify --deep --strict` 和 IPA ZIP 完整性检查，结果为 `SIGNED_NOT_DEVICE_ACCEPTED`，`privateBootstrapIncluded=false`、`flashAuthorized=false`。该签名测试包仅留本机，未安装、未上传。带加密标志的旧缓存输入会被拒绝，不能仅凭文件夹名字认为输入可用。
 
@@ -88,6 +72,6 @@ node official-addon/package.mjs \
 
 只有具备调试/恢复准备且接受风险的开发者，才能在上述前提齐全后选择“允许一次 R3 实验试刷”，输入 `R3`。它会冻结已校验文件、绑定当前设备，并给开始动作 15 分钟有效期；随后官方“开始安装”才可能实际发送。**这一步可能损坏设备，不是推荐操作。** 开始后不要重启 App、解绑、断电或换包。看到进度 100% 仍需等待眼镜重启与实际功能验收，不能立刻拔电。
 
-[ios-reference](../ios-reference/README.md) 说明协议保护和 SOURCE 01 与私用前身的差异。公开集成已做本机编译/逻辑测试，**没有为了发布再次给用户眼镜刷写**，手机端完整现场验收仍需各开发者执行。
+[ios-reference](https://github.com/Fnckerpoi/Cheater-IO/blob/ios-v2/firmware-research/strix-1.0.4.12/ios-reference/README.md) 说明协议保护和 SOURCE 01 与私用前身的差异。公开集成已做本机编译/逻辑测试，**没有为了发布再次给用户眼镜刷写**，手机端完整现场验收仍需各开发者执行。
 
 本仓库不提供“运行即刷”的工具，不在技能快速安装里引导自动刷机。研究应优先让离线模型和小页面逻辑可测试，而不是让刷写更容易误触。

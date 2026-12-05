@@ -51,4 +51,4 @@ python3 build.py --stock stock/Strix-OS-1.0.6.11-original.zip --llvm-bin /path/t
 python3 build.py --stock stock/Strix-OS-1.0.6.11-original.zip --audit /tmp/turbo-r1-rebuild/TMIG2-VIDEO-R1-1.0.6.11-lab.zip
 ```
 
-源码重建所得完整 ZIP 与本次发布文件哈希相同。仓库原创扩展沿用仓库许可。原厂程序、固件载荷及第三方组件的权利和许可归各自权利人。手机端 AirPlay 接收模块的 GPLv3 说明见[接收模块目录](../../official-addon/tar2-airplay/README.md)。
+源码重建所得完整 ZIP 与本次发布文件哈希相同。仓库原创扩展沿用仓库许可。原厂程序、固件载荷及第三方组件的权利和许可归各自权利人。手机端 AirPlay 接收模块的 GPLv3 说明见[接收模块目录](https://github.com/Fnckerpoi/Cheater-IO/blob/4d18e2fdbfc1530f20ef22b2f0f019263dfb59da/official-addon/tar2-airplay/README.md)。
