@@ -1,0 +1,41 @@
+{
+  "capturedAt": "2026-12-05T21:05:20+08:00",
+  "deviceModel": "YAL-AL10",
+  "candidate": "CROWN2 · Strix OS 1.0.7.15",
+  "archive": "已核验 T10715-CROWN2 原样 ZIP 和 19 个载荷",
+  "directory": "已核验 T10715-CROWN2 全部 20 个成员",
+  "authorization": "1 · 结果保护：未开始",
+  "phase": "ARMED",
+  "preflight": "版本=true 电量=true 空间=false 空闲=true",
+  "readback": "OsVersion=Strix OS 1.0.7.15",
+  "transferredChunks": 0,
+  "transferredApBytes": 0,
+  "totalApBytes": 9397832,
+  "outboundRejected": "0",
+  "downloadRequests": "0 · 拒绝：0",
+  "type3": null,
+  "type4": null,
+  "type9": null,
+  "originalUpdaterControls": [
+    {
+      "label": "眼镜软件版本",
+      "clickable": false,
+      "enabled": true
+    },
+    {
+      "label": "Strix OS 1.0.7.15",
+      "clickable": false,
+      "enabled": true
+    },
+    {
+      "label": "了解更多",
+      "clickable": true,
+      "enabled": true
+    },
+    {
+      "label": "眼镜软件已是最新版本",
+      "clickable": false,
+      "enabled": true
+    }
+  ]
+}

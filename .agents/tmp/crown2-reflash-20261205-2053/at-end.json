@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-05T21:13:38+08:00",
+  "deviceModel": "YAL-AL10",
+  "candidate": "CROWN2 · Strix OS 1.0.7.15",
+  "archive": "已核验 T10715-CROWN2 原样 ZIP 和 19 个载荷",
+  "directory": "已核验 T10715-CROWN2 全部 20 个成员",
+  "authorization": "0 · 结果保护：未开始",
+  "phase": "LOCKED",
+  "preflight": "版本=false 电量=false 空间=false 空闲=true",
+  "readback": "OsVersion=Strix OS 1.0.7.15",
+  "transferredChunks": 0,
+  "transferredApBytes": 0,
+  "totalApBytes": 9397832,
+  "outboundRejected": "0",
+  "downloadRequests": null,
+  "type3": null,
+  "type4": null,
+  "type9": null
+}

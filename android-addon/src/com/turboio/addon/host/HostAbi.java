@@ -12,6 +12,7 @@ final class HostAbi {
             case "j4.h":return new HostAbi("1.0.7");
             case "vb.h":return new HostAbi("1.0.20");
             case "lc.h":return new HostAbi("1.0.30");
+            case "wb.h":return new HostAbi("1.0.36");
             default:throw new IllegalStateException("Unsupported host ABI");
         }
     }

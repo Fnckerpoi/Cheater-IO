@@ -6,6 +6,7 @@
 
 | 文档 | 说明 |
 |---|---|
+| [GUARD-07 / TAP1-TEST-01 OTA 架构与调用链](TURBO_GUARD07_OTA_ARCHITECTURE.md) | Android 1.0.5（201）发行版的固件来源、官方发送队列、单次授权与结果回查 |
 | [ANDROID_HOST_UPGRADE_107.md](ANDROID_HOST_UPGRADE_107.md) | Android 雷鸟宿主 1.0.7 适配与持续升级研究方案 |
 
 ## 关联计划与宿主维护文档

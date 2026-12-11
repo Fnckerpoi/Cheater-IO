@@ -1,6 +1,5 @@
 #include "bench_fast_crc.h"
 #include "bench_receiver.h"
-#include "../camera-v1/camera.h"
 #include <string.h>
 _Static_assert(sizeof(TBReceiver)<=128,"receive-only state RAM budget");
 static uint32_t update_crc(uint32_t crc,const uint8_t *p,size_t n){

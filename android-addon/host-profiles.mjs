@@ -3,6 +3,12 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 export const ADAPTERS = Object.freeze({
+  "rayneo-1.0.36-554": Object.freeze({
+    sha256: "57152458e4f8de32625c0ffaca351315238c6e09460c3729683a47425fc7793e",
+    version: "1.0.36",
+    code: 554,
+    baselineSha256: "646e25617ba75463161c868887274e864abc66959ea6aba1b11100e9da8ff76e",
+  }),
   "rayneo-1.0.30-523": Object.freeze({
     sha256: "95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9",
     version: "1.0.30",
@@ -94,7 +100,7 @@ export function validateProfileDocument(doc) {
       !/^[a-z0-9-]+$/.test(p.directory) ||
       !["draft", "approved", "revoked"].includes(p.status) ||
       !(p.adapterId === null || typeof p.adapterId === "string") ||
-      !["static-1.0.5", "static-1.0.7", "static-1.0.20", "static-1.0.30"].includes(p.baseline)
+      !["static-1.0.5", "static-1.0.7", "static-1.0.20", "static-1.0.30", "static-1.0.36"].includes(p.baseline)
     )
       throw new Error("Invalid profile schema");
     if (ids.has(p.id) || shas.has(p.sha256))
@@ -166,6 +172,7 @@ export function assertBuildProfile(profile) {
     { version: "1.0.7", code: 230 },
     { version: "1.0.20", code: 309 },
     { version: "1.0.30", code: 523 },
+    { version: "1.0.36", code: 554 },
   ];
   if (!allowedVersions.some(v => v.version === profile.version && v.code === profile.code))
     throw new Error("Historical host profiles are not buildable");
@@ -253,6 +260,22 @@ export function verifyHost(root, profile) {
     if (!f || f.length !== 1) throw new Error("Missing or ambiguous exact class: " + d);
     return f[0];
   };
+
+  if (profile.version === "1.0.36") {
+    return {
+      listener: file("Lam0/k$c;"),
+      activity: file("Lcom/rayneo/venus/MainActivity;"),
+      event: file("Lcom/rayneo/rayneo_venus_sdk_plugin/r4;"),
+      eventMethod: "F",
+      proactiveHintListener: file("Lzl0/x;"),
+      ota: {
+        queue: file("Lcom/ffalconxr/mercury/coreconnect/b1;"),
+        sender: file("Lcom/ffalconxr/mercury/coreconnect/y;"),
+      },
+      version: profile.version,
+      code: profile.code,
+    };
+  }
 
   if (profile.version === "1.0.30") {
     return {

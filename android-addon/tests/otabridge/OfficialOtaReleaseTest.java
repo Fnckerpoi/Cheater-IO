@@ -24,6 +24,7 @@ public final class OfficialOtaReleaseTest {
   // Fresh process after an interrupted official install: journal says pending for this peer.
   app=new Application();
   app.prefs.disk.put("pending",true);app.prefs.disk.put("peer",OtaPackage.hash("SHA-256","device-test".getBytes(StandardCharsets.UTF_8)));
+  app.prefs.disk.put("candidate",OtaProfile.TMIG1.sha);app.prefs.disk.put("profile",OtaProfile.TMIG1.token);
   OfficialOtaBridge.init(app);Handler.drain();ok(pending());ok(get("recovery")!=null);
   call("release");ok(pending()&&Boolean.TRUE.equals(app.prefs.disk.get("pending")));          // no protection window yet
   at(100+OtaRecoveryGuard.MANUAL_QUIET_MS+1);call("release");ok(pending());                    // window passed, no readback
@@ -41,7 +42,7 @@ public final class OfficialOtaReleaseTest {
   at(SystemClock.now+OtaRecoveryGuard.STABLE_MS+1);readback("Strix OS 1.0.5.5");NativeTransfer.current="";at(SystemClock.now+OtaRecoveryGuard.DOWN_MS+1);NativeTransfer.current="device-test";tick();call("release");ok(pending());
   at(SystemClock.now+OtaRecoveryGuard.STABLE_MS+1);
   // Fresh solicited 1.0.5.5 + idle from the same glasses, journal writable: released exactly once.
-  readback("Strix OS 1.0.5.5");call("release");ok(!pending()&&Boolean.FALSE.equals(app.prefs.disk.get("pending"))&&"USER_INSPECTED_TEST".equals(app.prefs.disk.get("phase")));
+  readback("Strix OS 1.0.5.5");call("release");ok(!pending()&&Boolean.FALSE.equals(app.prefs.disk.get("pending"))&&"USER_INSPECTED_TMIG1".equals(app.prefs.disk.get("phase")));
   ok(OfficialOtaBridge.status().contains("授权：0"));
   // Only read-only queries (type 1 / 11) ever left the phone in this whole recovery.
   for(int i=sent;i<NavReflect.sent.size();i++){int t=OtaFrame.decode(NavReflect.sent.get(i).e).type;ok(t==1||t==11);}

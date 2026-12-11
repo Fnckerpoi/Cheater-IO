@@ -90,13 +90,15 @@ def main():
                        "kind": kind, "oldTarget": f"0x{target:08x}",
                        "newTarget": f"0x{new_target:08x}", "oldAfter": edit["after"],
                        "newAfter": rebased.hex()})
-    if len(report) != 26:
-        raise ValueError(f"expected 26 verified branch relocations, got {len(report)}")
+    expected = 24 if spec.get("revision") == "CROWN2-R2" else 26
+    if len(report) != expected:
+        raise ValueError(f"expected {expected} verified branch relocations, got {len(report)}")
     spec["baselineArchiveSHA256"] = spec["archiveSHA256"]
     spec["archiveSHA256"] = None
     spec["apSHA256"] = None
     module = args.module.read_bytes()
     spec["moduleBytes"] = len(module)
+    spec["apBytes"] = (int(spec["moduleVA"], 16) - 0x10190000 + len(module) + 3) // 4 * 4 + 8
     spec["moduleSHA256"] = hashlib.sha256(module).hexdigest()
     spec["edits"] = edits
     args.manifest.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")

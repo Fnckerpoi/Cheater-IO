@@ -20,7 +20,7 @@ public final class HostSymbolsProbe {
         if (!("ANDROID " + expectedVersion).equals(label)) throw new AssertionError("Unexpected label " + label);
         String version = HostAbi.get().version;
         if (!expectedVersion.equals(version)) throw new AssertionError("Unexpected host version " + version);
-        if (version.equals("1.0.20") || version.equals("1.0.30")) {
+        if (version.equals("1.0.20") || version.equals("1.0.30") || version.equals("1.0.36")) {
             exerciseCoreconnect();
         } else {
             String manager = version.equals("1.0.7") ? "Y3.u" : "E3.u";

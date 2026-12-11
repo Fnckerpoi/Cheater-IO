@@ -1,0 +1,15 @@
+{
+  "runId": "mxim36py-cc0u0g",
+  "mode": "full",
+  "status": "done",
+  "startedAt": "2026-12-11T06:35:18.598Z",
+  "finishedAt": "2026-12-11T06:35:37.060Z",
+  "pages": 8,
+  "skipped": 0,
+  "failed": 0,
+  "citations": {
+    "total": 35,
+    "valid": 35
+  },
+  "durationMs": 18433
+}

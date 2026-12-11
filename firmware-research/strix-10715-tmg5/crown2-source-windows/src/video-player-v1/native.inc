@@ -1,4 +1,4 @@
-/* Included after camera helpers; distinct TVP1 namespace and full-screen owner. */
+/* TVP1 shares the launcher modal with the motion and throughput views. */
 _Static_assert(sizeof(TIONativeMessage)==24,"stock message size");
 _Static_assert(__builtin_offsetof(TIONativeMessage,mode)==20,"stock owner offset");
 static bool vp_native_message(const TIONativeMessage *m){
@@ -14,15 +14,15 @@ static bool vp_native_message(const TIONativeMessage *m){
  VPPacket q;if(!vp_decode(m->data,m->bytes,&q,false))return false;
  VPPacket a={.op=q.op,.sid=q.sid,.seq=q.seq,.result=VP_BUSY};uint32_t now=stream_tick();
  void *vm=manager(),*app=ptr(vm,TIO107_MANAGER_MENU);if(!app&&q.op==VP_HELLO&&home())app=nav_ensure_menu(vm);
- TCSlot *s=slot(app);TCControl *c=s?s->control:NULL;
+ MediaSlot *s=slot(app);MediaControl *c=s?s->control:NULL;
  if(q.op==VP_HELLO){if(s&&home()&&!other(app)&&(!c||!c->root)){a.result=VP_OK;a.a=VP_W;a.b=VP_H|(q.a==VP_HD_CAP?(VP_HD_FLAG<<16):0);a.c=now;}vp_emit(&a);return true;}
  if(q.op==VP_OPEN){
   if(c&&c->sid==q.sid&&q.seq<=c->seq){a.result=VP_STALE;vp_emit(&a);return true;}
   int32_t age=(int32_t)(now-q.a);
   if(age< -250||age>1500){a.result=VP_STALE;vp_emit(&a);return true;}
-  if(q.b||q.c||(c&&c->sid&&c->sid!=q.sid)||!s||!open_mode(s,false,VP_MODE)){vp_emit(&a);return true;}c=s->control;
+  if(q.b||q.c||(c&&c->sid&&c->sid!=q.sid)||!s||!open_mode(s,TW_VIDEO,0)){vp_emit(&a);return true;}c=s->control;
   if(!c->video->open){if(!vp_open(c->video,q.sid,c->video->stride,now)){close_page(c);a.result=VP_RENDER;vp_emit(&a);return true;}TNWidgets w=tn_lvgl_widgets();w.buffer(NULL,c->canvas,c->video->pixels[0],VP_W,VP_H);}
-  c->sid=q.sid;c->seen=now;c->seq=q.seq;c->phase=TC_LIVE;if(!c->hold)c->hold=nav_always_on("turbo_camera_v1");a.result=VP_OK;vp_emit(&a);return true;
+  c->sid=q.sid;c->seen=now;c->seq=q.seq;if(!c->hold)c->hold=nav_always_on(hold_owner);a.result=VP_OK;vp_emit(&a);return true;
  }
  if(!c||!c->video||!c->root||c->closing||!owns(c)||c->sid!=q.sid){a.result=VP_SESSION;vp_emit(&a);return true;}
  if(q.seq<=c->seq){a.result=VP_STALE;vp_emit(&a);return true;}c->seq=q.seq;c->seen=now;

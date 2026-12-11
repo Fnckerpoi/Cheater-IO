@@ -6,6 +6,8 @@ import java.nio.file.Paths;
 
 public final class Crown2OtaProfileTest {
     public static void main(String[] args) throws Exception {
+        if (!"T10722-CROWN2-R2-MENU-GEOMETRY".equals(OtaProfile.forOfficialHost("1.0.36").token))
+            throw new AssertionError("554 did not select the menu geometry candidate");
         byte[] archive = Files.readAllBytes(Paths.get(args[0]));
         String digest = OtaPackage.hash("SHA-256", archive);
         OtaProfile profile = OtaProfile.fromJournal(digest, "T10715-CROWN2");
@@ -22,8 +24,38 @@ public final class Crown2OtaProfileTest {
                 || OtaProfile.TMG5_10611.acceptsQuery("01.00.07.0015"))
             throw new AssertionError("10715 and 10611 query versions overlap");
         verifyFeed(archive, profile);
-        if (OtaProfile.OTA_ENTRY_CANDIDATE != OtaProfile.CROWN2_10715)
-            throw new AssertionError("Official OTA entry still selects the TMG5 candidate");
+        if (OtaProfile.forOfficialHost("1.0.30") != profile)
+            throw new AssertionError("523 did not select its CROWN2 profile");
+        OtaProfile exProfile = OtaProfile.forOfficialHost("1.0.36");
+        if (!"T10722-CROWN2-R2-MENU-GEOMETRY".equals(exProfile.token))
+            throw new AssertionError("554 did not select the menu geometry candidate");
+        if (OtaProfile.fromJournal(OtaProfile.CROWN2_R2_10722.sha, "T10722-CROWN2-R2") != OtaProfile.CROWN2_R2_10722)
+            throw new AssertionError("Historical EX candidate no longer recoverable");
+        if (!exProfile.acceptsSource("Strix OS 1.0.7.22") || exProfile.acceptsSource("Strix OS 1.0.7.15"))
+            throw new AssertionError("EX CROWN2-R2 device source check failed");
+        if (!exProfile.acceptsQuery("01.00.07.0022") || exProfile.acceptsQuery("01.00.07.0015") || exProfile.acceptsQuery("01.00.06.0011"))
+            throw new AssertionError("EX CROWN2-R2 query version isolation failed");
+        if (args.length >= 2) {
+            byte[] exArchive = Files.readAllBytes(Paths.get(args[1]));
+            OtaPackage.verify(exArchive, exProfile);
+            try (OfficialOtaFeed exFeed = new OfficialOtaFeed(() -> 1000L, () -> true, true, exProfile)) {
+                int port = exFeed.start(0);
+                exFeed.arm(exArchive);
+                String q = "?packageType=firmware&packageName=strix%20OS&glassesType=S3&deviceType=android&versionCode=";
+                String h = " HTTP/1.1\r\nHost: 127.0.0.1:" + port + "\r\n\r\n";
+                OfficialOtaFeed.Reply okR = exFeed.reply("GET " + OfficialOtaFeed.PATHS[0] + q + "01.00.07.0022" + h);
+                java.util.Map<String, Object> body = BoundedJson.map(BoundedJson.read(okR.body));
+                java.util.Map<String, Object> data = BoundedJson.map(body.get("data"));
+                if (okR.code != 200 || !"0100070022".equals(data.get("versionName")) || ((Number) data.get("versionCode")).longValue() != 100070022L)
+                    throw new AssertionError("EX CROWN2-R2 update response");
+                OfficialOtaFeed.Reply wrongR = exFeed.reply("GET " + OfficialOtaFeed.PATHS[0] + q + "01.00.07.0015" + h);
+                if (BoundedJson.map(BoundedJson.read(wrongR.body)).get("data") != null)
+                    throw new AssertionError("10715 query matched EX 10722");
+            }
+            exArchive[0] ^= 1;
+            try { OtaPackage.verify(exArchive, exProfile); throw new AssertionError("Tampered EX archive accepted"); } catch (IOException expected) {}
+            System.out.println("EX CROWN2-R2 (1.0.7.22) archive and all 19 payloads verified");
+        }
         java.nio.file.Path directory = Files.createTempDirectory("crown2-download-");
         java.nio.file.Path saved = directory.resolve(Crown2Release.FILE_NAME);
         try {

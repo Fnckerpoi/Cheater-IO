@@ -32,11 +32,16 @@ def fixture(root, modern):
 
 def coreconnect_fixture(root, version, mixed_methods=False):
     base = "com.ffalconxr.mercury.coreconnect"
-    if version == "1.0.30":
-        biz, files, device, send, send_file = "lc", "mc", "f0", "v", "w"
+    if version == "1.0.36":
+        mgr, pkt, queue, biz, files, device, send, send_file = "y", "y0", "b1", "wb", "xb", "i0", "v", "w"
+        put(root, base + ".w", "public final class w {}")
+        put(root, base + ".v0", "public final class v0 {}")
+        put(root, "lc.h", "public enum h { OTHER }")
+    elif version == "1.0.30":
+        mgr, pkt, queue, biz, files, device, send, send_file = "w", "v0", "y0", "lc", "mc", "f0", "v", "w"
         put(root, "vb.h", "public enum h { OTHER }")
     else:
-        biz, files, device, send, send_file = "vb", "wb", "g0", "u", "v"
+        mgr, pkt, queue, biz, files, device, send, send_file = "w", "v0", "y0", "vb", "wb", "g0", "u", "v"
         put(root, "lc.h", "public enum h { OTHER }")
     if mixed_methods:
         send, send_file = "u", "v"
@@ -47,27 +52,28 @@ def coreconnect_fixture(root, version, mixed_methods=False):
     put(root, files + ".p", "public interface p {}")
     put(root, base + ".b", "public enum b { NORMAL }")
     put(root, base + "." + device, f'public class {device} {{ public String a="peer"; public boolean b(){{return true;}} }}')
-    put(root, base + ".y0", "public class y0 { public static void s(v0 packet){} }")
-    put(root, base + ".v0", f"""public class v0 {{
+    put(root, base + "." + queue, f"public class {queue} {{ public static void s({pkt} packet){{}} }}")
+    put(root, base + "." + pkt, f"""public class {pkt} {{
         public String b; public {biz}.h c; public byte[] e; public kotlin.jvm.functions.Function2 k;
-        public v0(byte[] payload, String id, String device, {biz}.h biz, {biz}.r0 option,
+        public {pkt}(byte[] payload, String id, String device, {biz}.h biz, {biz}.r0 option,
                   b priority, boolean first, boolean second, {files}.p listener, kotlin.jvm.functions.Function2 cb) {{
             b=device; c=biz; e=payload; k=cb;
         }}
     }}""")
-    put(root, base + ".w", f"""public class w implements {files}.p {{
-        public static volatile w h = new w(); public v0 sent;
+    put(root, base + "." + mgr, f"""public class {mgr} implements {files}.p {{
+        public static volatile {mgr} h = new {mgr}(); public {pkt} sent;
         public static java.util.List i() {{return java.util.Collections.singletonList(new {device}());}}
-        public void {send}(v0 packet, kotlin.jvm.functions.Function2 cb) {{sent=packet;}}
+        public void {send}({pkt} packet, kotlin.jvm.functions.Function2 cb) {{sent=packet;}}
         public String {send_file}(java.io.File file, String peer, {files}.q mode, String id) {{return id;}}
     }}""")
 
 
 cases = [
     ("105", ["1.0.5"], True), ("107", ["1.0.7"], True),
-    ("120", ["1.0.20"], True), ("130", ["1.0.30"], True),
-    ("broken120", ["1.0.20"], False), ("broken130", ["1.0.30"], False),
-    ("mixed130", ["1.0.30"], False), ("ambiguous120", ["1.0.20", "1.0.5"], False),
+    ("120", ["1.0.20"], True), ("130", ["1.0.30"], True), ("136", ["1.0.36"], True),
+    ("broken120", ["1.0.20"], False), ("broken130", ["1.0.30"], False), ("broken136", ["1.0.36"], False),
+    ("mixed130", ["1.0.30"], False), ("mixed136", ["1.0.36"], False),
+    ("ambiguous120", ["1.0.20", "1.0.5"], False), ("ambiguous136", ["1.0.36", "1.0.5"], False),
     ("partial107-with105", ["1.0.5"], False), ("unknown", [], False),
     ("ambiguous", ["1.0.5", "1.0.7"], False), ("partial107", [], False),
     ("broken107", ["1.0.7"], False), ("107-legacy-collision", ["1.0.7"], True),
@@ -78,12 +84,12 @@ with tempfile.TemporaryDirectory(prefix="host-symbols-") as temp:
         root = pathlib.Path(temp) / label
         put(root, "kotlin.jvm.functions.Function2", "public interface Function2 {}")
         for version in versions:
-            if version in ("1.0.20", "1.0.30"):
-                coreconnect_fixture(root, version, label == "mixed130")
+            if version in ("1.0.20", "1.0.30", "1.0.36"):
+                coreconnect_fixture(root, version, label in ("mixed130", "mixed136"))
             else:
                 fixture(root, version == "1.0.7")
-        if label in ("broken120", "broken130"):
-            device = "f0" if label == "broken130" else "g0"
+        if label in ("broken120", "broken130", "broken136"):
+            device = "i0" if label == "broken136" else ("f0" if label == "broken130" else "g0")
             put(root, "com.ffalconxr.mercury.coreconnect." + device,
                 f"public class {device} {{ public int a; public boolean b(){{return false;}} }}")
         if label == "107-legacy-collision":

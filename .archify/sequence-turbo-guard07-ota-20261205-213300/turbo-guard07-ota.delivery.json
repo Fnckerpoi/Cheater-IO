@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5ab77bc5-a532-4722-9465-4b1f86a91533",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\duriea\\Documents\\GitHub\\Cheater-IO\\.archify\\sequence-turbo-guard07-ota-20261205-213300\\candidate.json",
+  "output": "C:\\Users\\duriea\\Documents\\GitHub\\Cheater-IO\\.archify\\sequence-turbo-guard07-ota-20261205-213300\\turbo-guard07-ota.html",
+  "specification": {
+    "sha256": "45de008c04f6928162b904a98de34ef374f29d84f8a4a5078ec139081618805b",
+    "bytes": 12975
+  },
+  "artifact": {
+    "sha256": "5f3ffb855e541f351084cc1227e0e92e59ecf2ef0618880145f8e2125e3f7293",
+    "bytes": 859803
+  }
+}

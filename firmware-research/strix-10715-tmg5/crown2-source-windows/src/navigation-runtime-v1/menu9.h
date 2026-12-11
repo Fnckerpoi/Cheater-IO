@@ -2,24 +2,16 @@
 #define TIO_MENU8_NATIVE_CAROUSEL_H
 #include <stdint.h>
 #include <stdbool.h>
-#include "../image-upload-test/native_page.h"
-#if TIO_DISPLAY_RUNTIME
-#include "../display-runtime-v1/native_display_page.h"
-typedef TDPNativePage M8Page;
-#else
-typedef TIONativePage M8Page;
-#endif
-/* Never append an element to the stock seven-element arrays. The eighth row,
- * label, dot and icon have explicit storage in the enlarged owner's tail.
- * Native selectedIndex at +0x88 is genuinely 0..7 in this profile. */
+/* The original launcher allocation has a 32-byte extension. Keep the
+ * navigation pointer at its established offset through the reserved fields. */
 typedef struct {
   void *row, *label, *icon, *dot;
-  M8Page *page;
+  void *reserved_page;
   uint32_t last_session, errors;
   void *navigation;
 } M8NativeTail;
 #if UINTPTR_MAX == 0xffffffff
-_Static_assert(sizeof(M8NativeTail)==32,"Expanded owner remains 252 bytes");
+_Static_assert(sizeof(M8NativeTail)==32,"native launcher extension size");
 #endif
 int m8_hook_frame_start(int index);
 int m8_hook_frame_index(int frame);

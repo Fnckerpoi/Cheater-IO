@@ -5,60 +5,50 @@
       "offset": "0x443624",
       "targetSymbol": "stream_register_shim",
       "kind": "BL",
-      "oldTarget": "0x10a76300",
-      "newTarget": "0x10a76338",
-      "oldAfter": "a2f06cf6",
-      "newAfter": "a2f088f6"
+      "oldTarget": "0x10a76338",
+      "newTarget": "0x10a64880",
+      "oldAfter": "a2f088f6",
+      "newAfter": "91f02cf1"
     },
     {
       "name": "ce_serial_destroy_entry",
       "offset": "0x4459e4",
       "targetSymbol": "ce_serial_destroy_entry",
       "kind": "B.W",
-      "oldTarget": "0x10a763b4",
-      "newTarget": "0x10a763ec",
-      "oldAfter": "a0f0e6b4",
-      "newAfter": "a0f002b5"
-    },
-    {
-      "name": "ce_head_notify_entry",
-      "offset": "0x446e30",
-      "targetSymbol": "ce_head_notify_entry",
-      "kind": "B.W",
       "oldTarget": "0x10a763ec",
-      "newTarget": "0x10a76424",
-      "oldAfter": "9ff0dcb2",
-      "newAfter": "9ff0f8b2"
+      "newTarget": "0x10a64934",
+      "oldAfter": "a0f002b5",
+      "newAfter": "8ef0a6b7"
     },
     {
       "name": "tdc_hook_source",
       "offset": "0x449b8e",
       "targetSymbol": "tdc_hook_source",
       "kind": "B.W",
-      "oldTarget": "0x10a7173c",
-      "newTarget": "0x10a71774",
-      "oldAfter": "97f0d5b5",
-      "newAfter": "97f0f1b5"
+      "oldTarget": "0x10a71774",
+      "newTarget": "0x10a609a8",
+      "oldAfter": "97f0f1b5",
+      "newAfter": "86f00bb7"
     },
     {
       "name": "tdc_hook_message",
       "offset": "0x44b25a",
       "targetSymbol": "tdc_hook_message",
       "kind": "B.W",
-      "oldTarget": "0x10a71f04",
-      "newTarget": "0x10a71f3c",
-      "oldAfter": "96f053b6",
-      "newAfter": "96f06fb6"
+      "oldTarget": "0x10a71f3c",
+      "newTarget": "0x10a61170",
+      "oldAfter": "96f06fb6",
+      "newAfter": "85f089b7"
     },
     {
       "name": "ce_serial_retire_entry",
       "offset": "0x4534f4",
       "targetSymbol": "ce_serial_retire_entry",
       "kind": "BL",
-      "oldTarget": "0x10a76380",
-      "newTarget": "0x10a763b8",
-      "oldAfter": "92f044f7",
-      "newAfter": "92f060f7"
+      "oldTarget": "0x10a763b8",
+      "newTarget": "0x10a64900",
+      "oldAfter": "92f060f7",
+      "newAfter": "81f004f2"
     },
     {
       "name": "ce_native_sys_construct",
@@ -66,189 +56,179 @@
       "targetSymbol": "ce_native_sys_construct",
       "kind": "BL",
       "oldTarget": "0x10a5c9f0",
-      "newTarget": "0x10a5c9f0",
+      "newTarget": "0x10a57b30",
       "oldAfter": "78f0e5f7",
-      "newAfter": "78f0e5f7"
+      "newAfter": "74f085f0"
     },
     {
       "name": "ce_serial_publish_entry",
       "offset": "0x453a26",
       "targetSymbol": "ce_serial_publish_entry",
       "kind": "BL",
-      "oldTarget": "0x10a7634c",
-      "newTarget": "0x10a76384",
-      "oldAfter": "92f091f400bf",
-      "newAfter": "92f0adf400bf"
-    },
-    {
-      "name": "dots_link_notify",
-      "offset": "0x456e9a",
-      "targetSymbol": "dots_link_notify",
-      "kind": "BL",
-      "oldTarget": "0x10a63736",
-      "newTarget": "0x10a63736",
-      "oldAfter": "7cf04cf4",
-      "newAfter": "7cf04cf4"
+      "oldTarget": "0x10a76384",
+      "newTarget": "0x10a648cc",
+      "oldAfter": "92f0adf400bf",
+      "newAfter": "80f051f700bf"
     },
     {
       "name": "m8_hook_message",
       "offset": "0x457aa0",
       "targetSymbol": "m8_hook_message",
       "kind": "B.W",
-      "oldTarget": "0x10a6a59e",
-      "newTarget": "0x10a6a5d6",
-      "oldAfter": "82f07db5",
-      "newAfter": "82f099b5"
+      "oldTarget": "0x10a6a5d6",
+      "newTarget": "0x10a5d7c2",
+      "oldAfter": "82f099b5",
+      "newAfter": "75f08fb6"
     },
     {
       "name": "ti_raw_sample_entry",
       "offset": "0x4fddc6",
       "targetSymbol": "ti_raw_sample_entry",
       "kind": "B.W",
-      "oldTarget": "0x10a764d8",
-      "newTarget": "0x10a76510",
-      "oldAfter": "e8f387bb",
-      "newAfter": "e8f3a3bb"
+      "oldTarget": "0x10a76510",
+      "newTarget": "0x10a64a24",
+      "oldAfter": "e8f3a3bb",
+      "newAfter": "d6f32dbe"
     },
     {
       "name": "ce_serial_start_entry",
       "offset": "0x4fe8f0",
       "targetSymbol": "ce_serial_start_entry",
       "kind": "B.W",
-      "oldTarget": "0x10a7631c",
-      "newTarget": "0x10a76354",
-      "oldAfter": "e7f314bd",
-      "newAfter": "e7f330bd"
+      "oldTarget": "0x10a76354",
+      "newTarget": "0x10a6489c",
+      "oldAfter": "e7f330bd",
+      "newAfter": "d5f3d4bf"
     },
     {
       "name": "ce_serial_stop_entry",
       "offset": "0x4fe994",
       "targetSymbol": "ce_serial_stop_entry",
       "kind": "B.W",
-      "oldTarget": "0x10a76328",
-      "newTarget": "0x10a76360",
-      "oldAfter": "e7f3c8bc",
-      "newAfter": "e7f3e4bc"
+      "oldTarget": "0x10a76360",
+      "newTarget": "0x10a648a8",
+      "oldAfter": "e7f3e4bc",
+      "newAfter": "d5f388bf"
     },
     {
       "name": "ti_foreign_start",
       "offset": "0x4fea58",
       "targetSymbol": "ti_foreign_start",
       "kind": "B.W",
-      "oldTarget": "0x10a7071c",
-      "newTarget": "0x10a70754",
-      "oldAfter": "e1f360be",
-      "newAfter": "e1f37cbe"
+      "oldTarget": "0x10a70754",
+      "newTarget": "0x10a5f988",
+      "oldAfter": "e1f37cbe",
+      "newAfter": "d0f396bf"
     },
     {
       "name": "ti_foreign_stop",
       "offset": "0x4feac4",
       "targetSymbol": "ti_foreign_stop",
       "kind": "B.W",
-      "oldTarget": "0x10a707b8",
-      "newTarget": "0x10a707f0",
-      "oldAfter": "e1f378be",
-      "newAfter": "e1f394be"
+      "oldTarget": "0x10a707f0",
+      "newTarget": "0x10a5fa24",
+      "oldAfter": "e1f394be",
+      "newAfter": "d0f3aebf"
     },
     {
       "name": "port_allocate_menu",
       "offset": "0x55399c",
       "targetSymbol": "port_allocate_menu",
       "kind": "BL",
-      "oldTarget": "0x10a762d8",
-      "newTarget": "0x10a76310",
-      "oldAfter": "92f39cfc00bf00bf",
-      "newAfter": "92f3b8fc00bf00bf"
+      "oldTarget": "0x10a76310",
+      "newTarget": "0x10a64858",
+      "oldAfter": "92f3b8fc00bf00bf",
+      "newAfter": "80f35cff00bf00bf"
     },
     {
       "name": "m8_hook_ctor",
       "offset": "0x5539c8",
       "targetSymbol": "m8_hook_ctor",
       "kind": "BL",
-      "oldTarget": "0x10a69f8c",
-      "newTarget": "0x10a69fc4",
-      "oldAfter": "86f3e0fa",
-      "newAfter": "86f3fcfa"
+      "oldTarget": "0x10a69fc4",
+      "newTarget": "0x10a5d5d8",
+      "oldAfter": "86f3fcfa",
+      "newAfter": "79f306fe"
     },
     {
       "name": "m8_hook_hide",
       "offset": "0x5541c8",
       "targetSymbol": "m8_hook_hide",
       "kind": "BL",
-      "oldTarget": "0x10a6a03c",
-      "newTarget": "0x10a6a074",
-      "oldAfter": "85f338ff",
-      "newAfter": "85f354ff"
+      "oldTarget": "0x10a6a074",
+      "newTarget": "0x10a5d628",
+      "oldAfter": "85f354ff",
+      "newAfter": "79f32efa"
     },
     {
       "name": "m8_hook_hide",
       "offset": "0x554b58",
       "targetSymbol": "m8_hook_hide",
       "kind": "BL",
-      "oldTarget": "0x10a6a03c",
-      "newTarget": "0x10a6a074",
-      "oldAfter": "85f370fa",
-      "newAfter": "85f38cfa"
+      "oldTarget": "0x10a6a074",
+      "newTarget": "0x10a5d628",
+      "oldAfter": "85f38cfa",
+      "newAfter": "78f366fd"
     },
     {
       "name": "m8_hook_show",
       "offset": "0x555dc6",
       "targetSymbol": "m8_hook_show",
       "kind": "BL",
-      "oldTarget": "0x10a6a016",
-      "newTarget": "0x10a6a04e",
-      "oldAfter": "84f326f9",
-      "newAfter": "84f342f9"
+      "oldTarget": "0x10a6a04e",
+      "newTarget": "0x10a5d614",
+      "oldAfter": "84f342f9",
+      "newAfter": "77f325fc"
     },
     {
       "name": "m8_hook_vm_event",
       "offset": "0x5561ec",
       "targetSymbol": "m8_hook_vm_event",
       "kind": "B.W",
-      "oldTarget": "0x10a6c324",
-      "newTarget": "0x10a6c35c",
-      "oldAfter": "86f39ab8",
-      "newAfter": "86f3b6b8"
+      "oldTarget": "0x10a6c35c",
+      "newTarget": "0x10a5da54",
+      "oldAfter": "86f3b6b8",
+      "newAfter": "77f332bc"
     },
     {
       "name": "m8_hook_wheel",
       "offset": "0x557f5a",
       "targetSymbol": "m8_hook_wheel",
       "kind": "BL",
-      "oldTarget": "0x10a6a1a8",
-      "newTarget": "0x10a6a1e0",
-      "oldAfter": "82f325f9",
-      "newAfter": "82f341f9"
+      "oldTarget": "0x10a6a1e0",
+      "newTarget": "0x10a5d69e",
+      "oldAfter": "82f341f9",
+      "newAfter": "75f3a0fb"
     },
     {
       "name": "m8_hook_confirm",
       "offset": "0x558222",
       "targetSymbol": "m8_hook_confirm",
       "kind": "BL",
-      "oldTarget": "0x10a6a2a8",
-      "newTarget": "0x10a6a2e0",
-      "oldAfter": "82f341f8",
-      "newAfter": "82f35df8"
+      "oldTarget": "0x10a6a2e0",
+      "newTarget": "0x10a5d6e4",
+      "oldAfter": "82f35df8",
+      "newAfter": "75f35ffa"
     },
     {
       "name": "m8_hook_destroy",
       "offset": "0x55824c",
       "targetSymbol": "m8_hook_destroy",
       "kind": "B.W",
-      "oldTarget": "0x10a6a0d4",
-      "newTarget": "0x10a6a10c",
-      "oldAfter": "81f342bf",
-      "newAfter": "81f35ebf"
+      "oldTarget": "0x10a6a10c",
+      "newTarget": "0x10a5d650",
+      "oldAfter": "81f35ebf",
+      "newAfter": "75f300ba"
     },
     {
       "name": "tdc107_query_widgets",
       "offset": "0x61196e",
       "targetSymbol": "tdc107_query_widgets",
       "kind": "BL",
-      "oldTarget": "0x10a762a8",
-      "newTarget": "0x10a762e0",
-      "oldAfter": "d4f29bfc",
-      "newAfter": "d4f2b7fc"
+      "oldTarget": "0x10a762e0",
+      "newTarget": "0x10a64828",
+      "oldAfter": "d4f2b7fc",
+      "newAfter": "c2f25bff"
     },
     {
       "name": "m8_hook_dc_text",
@@ -256,9 +236,9 @@
       "targetSymbol": "m8_hook_dc_text",
       "kind": "B.W",
       "oldTarget": "0x10a5eac0",
-      "newTarget": "0x10a5eac0",
+      "newTarget": "0x10a59658",
       "oldAfter": "eef1cabd",
-      "newAfter": "eef1cabd"
+      "newAfter": "e9f196bb"
     }
   ],
   "nonBranchEdits": [

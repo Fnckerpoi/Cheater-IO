@@ -295,4 +295,40 @@ try {
   fs.rmSync(dir130, { recursive: true, force: true });
 }
 
-console.log("Host profile and audit fixtures passed through 1.0.30 (523).");
+const sha136 = "57152458e4f8de32625c0ffaca351315238c6e09460c3729683a47425fc7793e";
+const profile136 = profileFor(sha136);
+assert.equal(profile136.id, "rayneo-1.0.36-554");
+assert.equal(profile136.adapterId, profile136.id);
+assert.equal(profile136.code, 554);
+assert.equal(profile136.directory, "host-136");
+assert.equal(assertBuildProfile(profile136), true);
+assert.throws(() => validateBaseline(profile136.baseline.slice(1), profile136.adapterId), /digest/);
+assert.throws(() => validateBaseline(profile130.baseline, profile136.adapterId), /digest/);
+
+const dir136 = fs.mkdtempSync(path.join(os.tmpdir(), "turbo-host-136-test-"));
+try {
+  fixture(dir136, profile136);
+  const audit = auditDirectory(dir136, profile136, { inputSha256: sha136 });
+  assert.equal(profile136.baseline.length, 25);
+  assert.equal(audit.baselineSummary.sha256, "646e25617ba75463161c868887274e864abc66959ea6aba1b11100e9da8ff76e");
+  assert.equal(audit.summary.match, 38);
+  assert.equal(audit.packagingAllowed, true);
+  assert.equal(auditDirectory(dir136, profile136, { inputSha256: sha130 }).packagingAllowed, false);
+  assert.throws(() => verifyHost(dir136, profile130), /ABI mismatch/);
+
+  const host = verifyHost(dir136, profile136);
+  assert.equal(host.eventMethod, "F");
+  assert.match(host.listener, /am0[\\/]k\$c\.smali$/);
+  assert.match(host.proactiveHintListener, /zl0[\\/]x\.smali$/);
+  assert.match(host.ota.queue, /coreconnect[\\/]b1\.smali$/);
+  assert.match(host.ota.sender, /coreconnect[\\/]y\.smali$/);
+  const badRegistry = structuredClone(doc);
+  badRegistry.profiles.find(p => p.id === profile136.id).baseline = "static-1.0.30";
+  const registryFile = path.join(dir136, "wrong-baseline.json");
+  fs.writeFileSync(registryFile, JSON.stringify(badRegistry));
+  assert.throws(() => loadProfiles(registryFile), /digest/);
+} finally {
+  fs.rmSync(dir136, { recursive: true, force: true });
+}
+
+console.log("Host profile and audit fixtures passed through 1.0.36 (554).");

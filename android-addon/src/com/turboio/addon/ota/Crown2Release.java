@@ -34,19 +34,27 @@ final class Crown2Release {
     }
 
     static void saveVerified(byte[] bytes, Path directory) throws IOException {
-        OtaPackage.verify(bytes, OtaProfile.CROWN2_10715);
+        saveVerified(bytes, directory, OtaProfile.CROWN2_10715);
+    }
+
+    static void saveVerified(byte[] bytes, Path directory, OtaProfile profile) throws IOException {
+        OtaPackage.verify(bytes, profile);
         Path partial = Files.createTempFile(directory, "crown2-", ".part");
         try {
             Files.write(partial, bytes);
-            Files.move(partial, directory.resolve(FILE_NAME), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(partial, directory.resolve(profile.archiveFileName()), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } finally {
             Files.deleteIfExists(partial);
         }
     }
 
     static void verifySaved(Path directory) throws IOException {
-        try (InputStream in = Files.newInputStream(directory.resolve(FILE_NAME))) {
-            OtaPackage.verify(BoundedHTTP.read(in, OtaProfile.CROWN2_10715.zipSize), OtaProfile.CROWN2_10715);
+        verifySaved(directory, OtaProfile.CROWN2_10715);
+    }
+
+    static void verifySaved(Path directory, OtaProfile profile) throws IOException {
+        try (InputStream in = Files.newInputStream(directory.resolve(profile.archiveFileName()))) {
+            OtaPackage.verify(BoundedHTTP.read(in, profile.zipSize), profile);
         }
     }
 

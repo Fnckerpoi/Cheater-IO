@@ -1,3 +1,5 @@
 /android-addon/assets/reader-demo-7392.txt text eol=lf
 /android-addon/THIRD_PARTY_MUSIC_LICENSE.txt text eol=lf
 /android-addon/assets/card.schema.json text eol=lf
+/firmware-research/strix-10715-tmg5/crown2-source-windows/**/*.c text eol=lf
+/firmware-research/strix-10715-tmg5/crown2-source-windows/**/*.S text eol=lf

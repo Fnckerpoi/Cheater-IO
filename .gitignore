@@ -17,6 +17,7 @@
 **/Generated/
 *.ipa
 *.apk
+!official-apps/android/**/*.apk
 *.p12
 *.pem
 *.key

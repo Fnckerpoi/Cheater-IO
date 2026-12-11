@@ -56,8 +56,18 @@ def main():
     for offset in STARTUP:
         assert image[offset:offset + 12] == stock_ap[offset:offset + 12]
     relocation = json.loads(args.relocations.read_text(encoding="utf-8"))
-    assert len(relocation["verifiedBranches"]) == 26
+    r2 = spec.get("revision") == "CROWN2-R2"
+    branches = relocation["verifiedBranches"]
+    assert len(branches) == (24 if r2 else 26)
+    assert len(spec["edits"]) == len(branches) + 1
     assert relocation["nonBranchEdits"] == ["ce_monitor_allocation"]
+    assert {(row["offset"], row["newAfter"], row["targetSymbol"]) for row in branches} == {
+        (row["offset"], row["after"], row["relocation"]["targetSymbol"])
+        for row in spec["edits"] if "relocation" in row
+    }
+    if r2:
+        for offset in (0x446e30, 0x456e9a):
+            assert image[offset:offset + 4] == stock_ap[offset:offset + 4]
     source = args.source
     catalog = (source / "src/menu_catalog.c").read_text(encoding="utf-8")
     focus = (source / "src/focus-v1/focus_menu.c").read_text(encoding="utf-8")
@@ -65,9 +75,11 @@ def main():
     assert "TIO107_STOCK_APPS; item < TIO107_WORKPAL" not in catalog
     assert '"录音","实时字幕","实时提示","待办","原厂导航","提词器","全天智记","勿扰模式"' in focus
     assert 'item == TIO_SLOT_APPS ? "我的应用"' in focus
-    assert 'api->text_static(api->ctx,v->brand,"Cheater IO")' in focus
+    brand = "CheaterIO" if r2 else "Cheater IO"
+    assert f'api->text_static(api->ctx,v->brand,"{brand}")' in focus
+    assert brand.encode() + b"\0" in module
     assert 'api->text_static(v->api.ctx,v->brand,"Turbo IO")' not in focus
-    print(json.dumps({"passed": True, "stockSHA256": sha(stock_bytes), "baselineCandidateSHA256": spec["inputCandidateSHA256"], "archiveSHA256": sha(candidate_bytes), "archiveBytes": len(candidate_bytes), "archiveEntries": len(new), "changedMembers": changed, "unchangedNonAPPayloads": 18, "apBytes": len(image), "apSHA256": sha(image), "moduleBytes": len(module), "moduleSHA256": sha(module), "checkedAPEdits": len(spec["edits"]), "verifiedBranches": 26, "preservedStartupRecords": len(STARTUP), "deviceIO": False}, indent=2))
+    print(json.dumps({"passed": True, "stockSHA256": sha(stock_bytes), "baselineCandidateSHA256": spec["inputCandidateSHA256"], "archiveSHA256": sha(candidate_bytes), "archiveBytes": len(candidate_bytes), "archiveEntries": len(new), "changedMembers": changed, "unchangedNonAPPayloads": 18, "apBytes": len(image), "apSHA256": sha(image), "moduleBytes": len(module), "moduleSHA256": sha(module), "checkedAPEdits": len(spec["edits"]), "verifiedBranches": len(branches), "preservedStartupRecords": len(STARTUP), "deviceIO": False}, indent=2))
 
 if __name__ == "__main__":
     main()

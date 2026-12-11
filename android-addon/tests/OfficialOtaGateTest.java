@@ -9,7 +9,11 @@ public final class OfficialOtaGateTest {
  static OfficialOtaGate gate(boolean durable){OfficialOtaGate g=new OfficialOtaGate(p->{commits++;return durable;});g.bind("peer");return g;}
  static void read(OfficialOtaGate g,int type,Object req,Object reply){yes(g.outbound("peer",f(type,req),now++,true,true));g.inbound("peer",f(type,reply),now++);}
  static void checks(OfficialOtaGate g){read(g,1,null,version());read(g,2,null,OtaFrame.object("BatteryLevel",80));read(g,3,OtaFrame.object("OtaSize",OtaPackage.ZIP_SIZE),OtaFrame.object("Result",true));read(g,11,null,OtaFrame.object("Result",true));}
- static void arm(OfficialOtaGate g){g.arm(pkg,"peer",OtaPackage.TOKEN,now++);}
+ static void arm(OfficialOtaGate g){g.arm(pkg,"peer",OtaProfile.TAP1.token,now++);}
+ static void requireArmDenied(OfficialOtaGate g){
+  try { arm(g); } catch (IllegalStateException expected) { yes(g.phase()==OfficialOtaGate.Phase.LOCKED); return; }
+  throw new AssertionError("Granted without current device evidence");
+ }
  static void start(OfficialOtaGate g){yes(g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));g.inbound("peer",f(4,OtaFrame.object("Result",true)),now++);}
  static void manifest(OfficialOtaGate g){g.inbound("peer",f(5,null),now++);yes(g.outbound("peer",f(5,OtaFrame.object("OtaVersion",OtaPackage.VERSION)),now++,true,true));g.inbound("peer",f(6,OtaFrame.object("OtaVersion",OtaPackage.VERSION)),now++);yes(g.outbound("peer",f(6,pkg.manifest()),now++,true,true));}
  static OfficialOtaGate transfer(){OfficialOtaGate g=gate(true);checks(g);arm(g);start(g);manifest(g);return g;}
@@ -41,12 +45,12 @@ public final class OfficialOtaGateTest {
   }
   OfficialOtaGate g=gate(true);checks(g);yes(!g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));yes(commits==0&&!g.pending());
   g=gate(false);checks(g);arm(g);yes(!g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));yes(!g.pending());
-  g=gate(true);arm(g);yes(!g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));
+  g=gate(true);requireArmDenied(g);yes(!g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));
   for(int variant=0;variant<6;variant++){
    g=gate(true);checks(g);arm(g);if(variant==0)now+=900001;if(variant==1)now+=120001;
    yes(!g.outbound(variant==2?"other":"peer",f(4,OtaFrame.object("Mode",variant==3?1:2)),now++,variant!=4,variant!=5));yes(!g.pending());
   }
-  g=gate(true);checks(g);read(g,2,null,OtaFrame.object("BatteryLevel",49));arm(g);yes(!g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));
+  g=gate(true);checks(g);read(g,2,null,OtaFrame.object("BatteryLevel",49));requireArmDenied(g);yes(!g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));
   g=gate(true);checks(g);arm(g);start(g);yes(!g.outbound("peer",f(4,OtaFrame.object("Mode",2)),now++,true,true));yes(g.pending()&&g.phase()==OfficialOtaGate.Phase.UNKNOWN);
   g=gate(true);checks(g);arm(g);start(g);g.inbound("peer",f(5,null),now++);yes(!g.outbound("peer",f(5,OtaFrame.object("OtaVersion","wrong")),now++,true,true));
   g=gate(true);checks(g);arm(g);start(g);g.inbound("peer",f(5,null),now++);yes(g.outbound("peer",f(5,OtaFrame.object("OtaVersion",OtaPackage.VERSION)),now++,true,true));g.inbound("peer",f(6,OtaFrame.object("OtaVersion",OtaPackage.VERSION)),now++);List<Object> bad=BoundedJson.list(pkg.manifest());BoundedJson.map(bad.get(0)).put("BurnAddr",1);yes(!g.outbound("peer",f(6,bad),now++,true,true));

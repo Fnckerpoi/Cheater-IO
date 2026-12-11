@@ -1,18 +1,13 @@
 #include "../wake_diag.h"
 #include "../camera-v1/camera_native.h"
-#include "../dots-v1/dots_native.h"
-#include "../context-english-v1/english_native.h"
 #include "../app-runtime-v1/app_service.h"
-#include "../didi-v1/ride_service.h"
 /* UI-thread-only launcher decoration. Allocation failure retains native menu.
  * Detach before app destruction, retire after renderer idle, no flash writes. */
 #include "focus_menu.h"
 #include "../menu-grid-v2/menu_config.h"
-#include "focus_service.h"
+#include "../navigation-runtime-v1/nav_service.h"
 #include "../navigation-runtime-v1/nav_lvgl.h"
 #include "../navigation-runtime-v1/menu9.h"
-#include "../music-runtime-v1/music_service.h"
-#include "../weread-v1/reader_service.h"
 #include "../menu8-renderer.h"
 #include <string.h>
 extern const M8RenderAPI m8_native_api;
@@ -34,17 +29,9 @@ _Static_assert(sizeof(TNNavSlot)==68,"quad extends only separately allocated slo
 static void *ptr(void *p,unsigned o){return p?*(void **)((uint8_t *)p+o):NULL;}
 static TNNavSlot *slot(void *a){return a?((M8NativeTail *)((uint8_t *)a+TIO_STOCK_MENU_BYTES))->navigation:NULL;}
 static unsigned active_detail(void *app){
- TNNavSlot *s=slot(app);
- if(tc_native_visible(app))return TIO_SLOT_CAMERA;
- if(dots_native_visible(app))return TIO_SLOT_DOTS;
- if(ce_native_visible(app))return TIO_SLOT_ENGLISH;
- if(tap_service_visible(app))return TIO_SLOT_APPS;
- if(s){if(dr_slot_visible(s->ride))return TIO_SLOT_RIDE;
- if(tm_slot_visible(s->music))return TIO_SLOT_MUSIC;
- if(wr_slot_visible(s->reader))return TIO_SLOT_READER;
- if(tf_slot_visible(s->focus))return TIO_SLOT_FOCUS;
- if(((M8NativeTail *)((uint8_t *)app+TIO_STOCK_MENU_BYTES))->page)return TIO_SLOT_DISPLAY;}
- return 0;
+ unsigned mode=media_visible_mode(app);
+ if(mode)return mode;
+ return tap_service_visible(app)?TIO_SLOT_APPS:0;
 }
 static bool detail(void *app){return active_detail(app)!=0;}
 extern const char *nav_top_app(void);

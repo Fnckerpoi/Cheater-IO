@@ -1,0 +1,303 @@
+{
+  "schema": 1,
+  "product": "T10715-CROWN2-R2",
+  "date": "2026-12-04",
+  "vendorBase": "1.0.7.15",
+  "upstreamSource": "884371d51156cff09d91410c28abf8b481cbe1b8",
+  "inputs": {
+    "stockSHA256": "6f5ca527bafa43d0322bc32fe9263c1c0374dec0c974fb2a153146a134c6dab0",
+    "previousPublishedCrown2SHA256": "30b3d061a165f9c5c2179c01638cc89e003c05b177fcc5b27d8ae9afad1a6684",
+    "previousMenuCandidateSHA256": "abb200c069dddd67ed1871c1aa46f7eb2c88624871da654bc2d98c0e3d3f2ad3"
+  },
+  "output": {
+    "file": "T10715-CROWN2-R2-1.0.7.15-lab.zip",
+    "bytes": 10597791,
+    "sha256": "b216adba37644a7ee952a3ffea412781a4557cafe872d665c74bd970465e5d88",
+    "apBytes": 9278316,
+    "apSHA256": "0e2608f84b4df7435e7379d97ae01d4e6b6208a80799513b68b5394fb21febdf",
+    "moduleBytes": 85156,
+    "moduleSHA256": "fd434c7d796039d20840c9e84ed719274e292941edee9198f36c94fc39e3da35",
+    "apBytesRemovedFromPreviousMenuCandidate": 119388
+  },
+  "menu": {
+    "title": "CheaterIO",
+    "removedBuiltInApplications": [
+      "显示测试",
+      "网易云音乐",
+      "微信读书",
+      "番茄时钟",
+      "滴滴出行",
+      "情境英语",
+      "Dots",
+      "遥控拍照"
+    ],
+    "retained": {
+      "gallery": "我的应用",
+      "galleryId": 13,
+      "stockIds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "workPalId": 17,
+      "dynamicPluginFirstId": 18
+    }
+  },
+  "offlineChecks": {
+    "toolchain": {
+      "python": "3.12.14",
+      "llvm": "15.0.4"
+    },
+    "compiledSources": 51,
+    "independentBuildsByteIdentical": true,
+    "archiveEntries": 20,
+    "verifiedManifestPayloads": 19,
+    "unchangedNonAPPayloads": 18,
+    "changedMembers": [
+      "OtaFileInfo.json",
+      "nuttx_ap.bin"
+    ],
+    "apEdits": 25,
+    "verifiedBranches": 24,
+    "preservedStartupRecords": 7,
+    "packagedModuleMatchedELF": true,
+    "removedAppEntryPointsAbsent": true,
+    "menuLayoutsVerified": {
+      "rows": [
+        2,
+        3
+      ],
+      "pluginCounts": [
+        0,
+        1,
+        8
+      ],
+      "casesPassed": 6
+    },
+    "retainedSharedServicesTestedWithHardwareStubs": [
+      "TIM1 session and commands",
+      "TVP1 playback handshake, pause and exit",
+      "TBV3 data verification and exit"
+    ],
+    "retiredPhotoCommandsIgnored": 13
+  },
+  "phone": {
+    "model": "Huawei YAL-AL10",
+    "host": {
+      "package": "com.rayneo.venus.pub",
+      "versionName": "1.0.30",
+      "versionCode": 523,
+      "edition": "CROWN2-R2-PASSIVE-GUARD",
+      "installedApkSHA256": "502421ecdd30fc327c46066ed6857656337baec29a23dc42f237781091505a5e",
+      "firstInstallTime": "2026-12-03 17:23:14",
+      "lastUpdateTime": "2026-12-05 07:33:29",
+      "variant": "prepare-review"
+    },
+    "stagedPath": "/sdcard/Download/T10715-CROWN2-R2-1.0.7.15-lab.zip",
+    "verifiedPhoneFileSHA256": "b216adba37644a7ee952a3ffea412781a4557cafe872d665c74bd970465e5d88"
+  },
+  "update": {
+    "target": "RayNeo iO-A798",
+    "status": "not_started",
+    "submittedToGlasses": false,
+    "offline523ArchiveVerification": {
+      "previousPublishedCrown2": "accepted",
+      "r2": "rejected",
+      "message": "仅接受已审核候选原样 ZIP，大小或 SHA-256 不符",
+      "testedHost": "Previously installed OFFICIAL-OTA-GUARD-02"
+    },
+    "pending": "The stock updater must prepare a directory matching the verified CROWN2-R2 distribution for this device.",
+    "devicePreflight": {
+      "result": "prepared_directory_mismatch",
+      "diagnostic": "SNAPSHOT/IO/MEMBER_HASH_MISMATCH",
+      "firstMismatchingMember": "OtaFileInfo.json",
+      "candidateZipPayloadsVerified": 19,
+      "authorizationCount": 0,
+      "phase": "LOCKED",
+      "receivedInstallationReceipt": false,
+      "validatedOutboundChunks": 0,
+      "apBytesCovered": 0,
+      "apBytesTotal": 9278316,
+      "screenshot": "r2-prepare-review-preflight-20261205.png"
+    },
+    "installationReceipt": null
+  },
+  "androidDedicatedAuthorization": {
+    "edition": "CROWN2-R2-PASSIVE-GUARD",
+    "package": "com.rayneo.venus.pub",
+    "versionName": "1.0.30",
+    "versionCode": 523,
+    "signedApk": "artifacts/rayneo-1.0.30-523-device/crown2-r2-20261204/CheaterIO-RayNeo-1.0.30-523-CROWN2-R2-guard-signed.apk",
+    "bytes": 494311750,
+    "sha256": "433a8e8f30242830cc20c79aede8528ce0e06c8b66deca3d3437949dd0834df8",
+    "sameSigningCertificateAsInstalled523": true,
+    "v3Verified": true,
+    "libPageAlignmentKiB": 16,
+    "productionDex": {
+      "slot": "classes8.dex",
+      "bytes": 1208196,
+      "sha256": "5f3736bb2ea33f60432d131e6da191ada74ae1d867537487c266b37cc3ee3128",
+      "testedOnHuaweiYALAL10": true,
+      "byteMatchToDexTestedOnPhone": true
+    },
+    "sourceApkSha256": "95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9",
+    "verification": {
+      "marker": "assets/turboio/official-ota-r2-guard.txt",
+      "nativeLibrariesPreserved": 82,
+      "ordinaryToDedicatedChangedPayloads": [
+        "classes8.dex"
+      ],
+      "ordinaryToDedicatedAddedPayloads": [
+        "assets/turboio/official-ota-r2-guard.txt"
+      ],
+      "authorizationFixture": "Production DEX on Android 29, both real ZIPs, simulated device readbacks",
+      "accepted": "Exact R2 on the matching 10715 peer with fresh eligible device readbacks",
+      "denied": [
+        "different candidate",
+        "changed peer",
+        "wrong token",
+        "low battery",
+        "busy device",
+        "wrong base",
+        "stale readbacks"
+      ],
+      "revocationAndHistoricalJournals": "passed"
+    },
+    "installation": {
+      "device": "Huawei YAL-AL10",
+      "method": "adb install -r --no-streaming",
+      "status": "installed",
+      "androidInstallerResult": "Success",
+      "installedApkSHA256": "433a8e8f30242830cc20c79aede8528ce0e06c8b66deca3d3437949dd0834df8",
+      "previousApkSHA256": "f16e80449e9fdd92d19da390c266c8c73f50a7910b50ff85dd86c5223b40916d",
+      "signerMatchesPrevious": true,
+      "firstInstallTimeBefore": "2026-12-03 17:23:14",
+      "firstInstallTimeAfter": "2026-12-03 17:23:14",
+      "previousLastUpdateTime": "2026-12-04 22:05:31",
+      "lastUpdateTime": "2026-12-05 05:40:22",
+      "mainActivityLaunch": "ok",
+      "verifiedViaInstalledUi": {
+        "entry": [
+          "Cheater IO",
+          "实验固件升级 · 默认锁定",
+          "CROWN2-R2 · 单次升级授权"
+        ],
+        "singleUseAuthorizationControl": "授权一次 CROWN2-R2 升级",
+        "selectedThroughAndroidDocumentPicker": true,
+        "candidateArchive": "T10715-CROWN2-R2-1.0.7.15-lab.zip",
+        "verifiedPayloads": 19,
+        "readOnlyPreflight": "SNAPSHOT/IO/MEMBER_CHANGED_OR_HASH",
+        "authorized": false,
+        "screenshot": "r2-guard-preflight-20261205.png"
+      }
+    }
+  },
+  "androidPreparedDirectoryRevision": {
+    "historicalReference": "ce79b214c33df169b0b157b269f074790e3125d2",
+    "installation": {
+      "device": "Huawei YAL-AL10",
+      "status": "installed",
+      "androidInstallerResult": "Success",
+      "method": "adb install -r --no-streaming",
+      "previousApkSHA256": "433a8e8f30242830cc20c79aede8528ce0e06c8b66deca3d3437949dd0834df8",
+      "installedApkSHA256": "502421ecdd30fc327c46066ed6857656337baec29a23dc42f237781091505a5e",
+      "signerMatchesPrevious": true,
+      "firstInstallTimeBefore": "2026-12-03 17:23:14",
+      "firstInstallTimeAfter": "2026-12-03 17:23:14",
+      "previousLastUpdateTime": "2026-12-05 05:40:22",
+      "lastUpdateTime": "2026-12-05 07:33:29",
+      "mainActivityLaunch": "ok",
+      "verifiedViaInstalledUi": {
+        "action": "校验本机 CROWN2-R2 ZIP",
+        "verifiedArchivePayloads": 19,
+        "firstMismatchingMember": "OtaFileInfo.json",
+        "directoryDiagnostic": "SNAPSHOT/IO/MEMBER_HASH_MISMATCH",
+        "screenshot": "r2-prepare-review-preflight-20261205.png"
+      }
+    },
+    "package": "com.rayneo.venus.pub",
+    "hostVersion": "1.0.30",
+    "versionCode": 523,
+    "signedApk": "artifacts/rayneo-1.0.30-523-device/crown2-r2-20261204/CheaterIO-RayNeo-1.0.30-523-CROWN2-R2-prepare-review-signed.apk",
+    "bytes": 494311750,
+    "sha256": "502421ecdd30fc327c46066ed6857656337baec29a23dc42f237781091505a5e",
+    "sameSigningCertificateAsPreviousGuard": true,
+    "v3Verified": true,
+    "libPageAlignmentKiB": 16,
+    "stockNativeLibrariesMatch": true,
+    "productionDex": {
+      "slot": "classes8.dex",
+      "bytes": 1209992,
+      "sha256": "03cf25017e0bf76a3213fc31e970af5ef48de66fbaa6d2a22570d6380cc3bd37"
+    },
+    "verification": {
+      "productionDexMatchesAndroidTest": true,
+      "installedAuthorizationTest": {
+        "test": "Crown2R2AuthorizationTest",
+        "codeSource": "Installed com.rayneo.venus.pub base APK",
+        "inputs": "Original CROWN2 and R2 ZIPs from phone Downloads, simulated device version, battery and idle responses",
+        "result": "passed",
+        "scope": "Single-use grant, rejection, revocation and historical journal lookup in an isolated test process"
+      },
+      "device": "Huawei YAL-AL10, Android API 29",
+      "fixtureScope": "Temporary directories separate from the installed updater",
+      "matchingHistorical10611": true,
+      "matchingR2": true,
+      "previousCrown2RejectedAt": "OtaFileInfo.json",
+      "errorsDistinguished": [
+        "missing directory",
+        "changed during read",
+        "wrong content hash",
+        "wrong size",
+        "missing member",
+        "unexpected member"
+      ]
+    }
+  },
+  "androidLocalArchiveValidation": {
+    "package": "com.rayneo.venus.pub",
+    "hostVersion": "1.0.30",
+    "versionCode": 523,
+    "device": "Huawei YAL-AL10",
+    "deviceApi": 29,
+    "testEnvironment": "Android Runtime, actual production DEX loaded on the phone, separate from the installed companion",
+    "productionDexSHA256": "0ecba14dbf31c89cfb0296e38f37c366bf09a97b505a83f7eba3dbfca5627157",
+    "verifiedOnComputerAndPhone": {
+      "publishedCrown2": "accepted",
+      "crown2R2": "accepted",
+      "verifiedManifestPayloadsPerArchive": 19,
+      "archivesSavedSeparately": true,
+      "alteredSameSizeR2": "rejected",
+      "truncatedR2": "rejected",
+      "savedArchivesIntactAfterRejection": true
+    },
+    "installedCompanionReplaced": false,
+    "signedApk": {
+      "path": "artifacts/rayneo-1.0.30-523-device/crown2-r2-20261204/CheaterIO-RayNeo-1.0.30-523-CROWN2-R2-normal-signed.apk",
+      "edition": "normal",
+      "package": "com.rayneo.venus.pub",
+      "versionName": "1.0.30",
+      "versionCode": 523,
+      "bytes": 494307568,
+      "sha256": "6a1cc498ef66d973f7a568d14cf23852d712f8887587e1490f2f6fb233a88a0c",
+      "embeddedDex": "classes8.dex",
+      "verifiedAgainstPhoneTestedDex": true,
+      "v3Verified": true,
+      "libPageAlignmentKiB": 16,
+      "signerCertificateSHA256": "6af87b2b5c78b5cdd54292253b9b88707714aea74a5716cdf5d26fb8089a16af",
+      "unsignedAudit": {
+        "admission": true,
+        "hostAbi": true,
+        "hookPlan": true,
+        "verifyApk": true
+      },
+      "stagedOnPhone": "/sdcard/Download/CheaterIO-RayNeo-1.0.30-523-CROWN2-R2-normal-signed.apk",
+      "verifiedPhoneFileSHA256": "6a1cc498ef66d973f7a568d14cf23852d712f8887587e1490f2f6fb233a88a0c"
+    }
+  }
+}

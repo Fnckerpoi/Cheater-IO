@@ -173,5 +173,32 @@ try {
  }
  for (const file of expectedHooks.keys()) assert.ok(Object.hasOwn(fixtures, file), file);
 
- console.log('Host build fixtures passed through 1.0.30 (523).');
+ const profile136 = profileFor('57152458e4f8de32625c0ffaca351315238c6e09460c3729683a47425fc7793e');
+ fixtures = fixture(profile136);
+ const expectedHooks136 = new Map([
+   ['am0/k$c.smali', ['dispatchAsr', 'dispatchNlp', 'dispatchComplete']],
+   ['com/rayneo/venus/MainActivity.smali', ['TurboAddon;->install']],
+   ['com/rayneo/rayneo_venus_sdk_plugin/r4.smali', ['turboioOriginal_F', 'GlassesLog;->consume']],
+   ['zl0/x.smali', ['dispatchProactiveHint']],
+   ['com/ffalconxr/mercury/coreconnect/b1.smali', ['turboioOriginal_s', 'OfficialOtaBridge;->allowQueue']],
+   ['com/ffalconxr/mercury/coreconnect/y.smali', ['turboioOriginal_w', 'OfficialOtaBridge;->allowFile']],
+ ]);
+ slotForFile = file => expectedHooks136.has(file) ? 'smali_classes5' : 'smali_classes3';
+ calls = [];
+ assert.throws(() => build(options, { ...api, profileFor: () => profile130 }), /ABI mismatch/);
+ assert.equal(calls.some(([, args]) => args[0] === 'b'), false);
+ const build136 = build(options, { ...api, profileFor: () => profile136 });
+ assert.equal(build136.report.adapter, profile136.id);
+ assert.deepEqual(build136.report.hookDex, ['classes5.dex']);
+ for (const [file, original] of Object.entries(fixtures)) {
+   const output = fs.readFileSync(path.join(build136.work, 'host', slotForFile(file), file), 'utf8');
+   if (!expectedHooks136.has(file)) {
+     assert.equal(output, original, file);
+     continue;
+   }
+   for (const method of expectedHooks136.get(file)) assert.ok(output.includes(method), file + ' ' + method);
+ }
+ for (const file of expectedHooks136.keys()) assert.ok(Object.hasOwn(fixtures, file), file);
+
+ console.log('Host build fixtures passed through 1.0.36 (554).');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}

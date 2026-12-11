@@ -5,49 +5,46 @@ import java.security.MessageDigest;
 import java.util.*;
 import java.util.zip.*;
 
-/** One reviewed TAP1 candidate, not an arbitrary firmware loader. No extracted paths. */
+/** Verifies complete archives and prepared directories against the selected firmware profile. */
 final class OtaPackage {
- static final String VERSION="Strix OS 1.0.4.12", NAME="TAP1-TEST-01 · 菜单显示TEST";
- static final int ZIP_SIZE=9320672, AP_SIZE=9590856;
- static final String ZIP_SHA="5ef21d8c18501d03fad6edee4fe039649cb567352e30dbd234081ecf97140afa";
- static final String AP_SHA="65e0a5312361ec785eb9ab1659badf182765f4054d4d95fef4c61ceb49dfa4b4";
- // Non-AP pins independently match the archived original 1.0.4.12 OTA payloads.
- private static final String[] PINS={
-  "OtaFileInfo.json 2515 6bad48f6b3ce289bbd104c8cdc9ee219d872ba6e0d331ea3f6843bf2aeaf53b5",
-  "cb_fw_venus.bin 114592 8799f12071bdac082218e3601c24ab0989275fc2f7db74e37b8314a225c2cf7d",
-  "fac_test_img.bin 1821552 18eb0901c3e0daeae48dd5f015252b6931ea7368f0160c2c985c4e74296d17eb",
-  "images.bin 324283 192fefaa70545856884c89a9186e3f86d8f99a0738b201e116a11bc63011c158",
-  "lotties.bin 651481 ad66d83a3394034f825a12769aad292fc03e59fa865fe06bc43536b918a0b32b",
-  "nuttx_ap.bin 9590856 "+AP_SHA,
-  "nuttx_apc1.bin 1420248 97d56ffc6dd575ad3d8bf7739d49e491ad7e4a959db8770b653f5302e171fb5c",
-  "nuttx_audio.bin 1461920 549a72c032595e3829da7d63b7e1fd13cceda1a55dfefa7a7cad02db5a9b42ab",
-  "nuttx_bth.bin 1160160 a8f4594868bffbd3bc08a38d1f3899571608e2d57869d147de3d06f3e4f7a12a",
-  "ota_installer_progress.bin 5616 6fd65d296a667e1a7d94ec129adfd26458a4008ef403b331f855192c36eb3e3f",
-  "pil_algo_up_demo_nand.dll 504388 e266726fe055ac6ec6f785a9440e8da7421402f2b4d3d7889039ad9b94e119c2",
-  "pil_algo_vad_demo.dll 433432 7ac5b5191202adea20c62642987fa0049024dde9c386ba6cd08a1f29ddd5c92c",
-  "pil_algo_wakeup_dll_nand.dll 287560 d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f",
-  "rives.bin 689431 836bc019f7152890b94cafafe2edaa024f317526318349f7833319e41158b104",
-  "smf.json 23510 2713dc3a302a65c101fa981500cd8b217766c526b6045bf02db5e9e6763d076d"};
- static final int PIN_COUNT=PINS.length;
+ static final String VERSION=OtaProfile.TAP1.version, NAME=OtaProfile.TAP1.name;
+ static final int ZIP_SIZE=OtaProfile.TAP1.zipSize, AP_SIZE=OtaProfile.TAP1.apSize;
+ static final String ZIP_SHA=OtaProfile.TAP1.sha, AP_SHA=OtaProfile.TAP1.apSha();
+ static final int PIN_COUNT=OtaProfile.TAP1.pins().length;
  final OtaProfile profile;
  private final Map<String,byte[]> members;
  private OtaPackage(Map<String,byte[]> members,OtaProfile profile){this.members=members;this.profile=profile;}
  static String hash(String algorithm,byte[] bytes){try{byte[] h=MessageDigest.getInstance(algorithm).digest(bytes);StringBuilder out=new StringBuilder();for(byte v:h)out.append(String.format(Locale.ROOT,"%02x",v&255));return out.toString();}catch(Exception e){throw new IllegalStateException("digest unavailable");}}
  static OtaPackage verify(byte[] zip)throws IOException{return verify(zip,OtaProfile.TAP1);}
  static OtaPackage verify(byte[] zip,OtaProfile profile)throws IOException{
-  String[] selected=profile==OtaProfile.TAP1?PINS:profile.pins();
+  String[] selected=profile.pins();
   if(zip==null||zip.length!=profile.zipSize||!profile.sha.equals(hash("SHA-256",zip)))throw new IOException("仅接受已审核候选原样 ZIP，大小或 SHA-256 不符");
   Map<String,String[]> pins=new HashMap<>();for(String line:selected){String[] p=line.split(" ");pins.put(p[0],p);}
-  int expandedLimit = profile == OtaProfile.CROWN2_10715 ? 20632401 : 19000000;
-  Map<String,byte[]> files=new HashMap<>();int total=0;
-  try(ZipInputStream in=new ZipInputStream(new ByteArrayInputStream(zip))){ZipEntry e;while((e=in.getNextEntry())!=null){String[] p=pins.get(e.getName());if(p==null||e.isDirectory()||files.containsKey(e.getName()))throw new IOException("ZIP member");int size=Integer.parseInt(p[1]);byte[] data=new byte[size];int at=0,n;while(at<size&&(n=in.read(data,at,size-at))!=-1)at+=n;if(at!=size||in.read()!=-1||!p[2].equals(hash("SHA-256",data)))throw new IOException("member size/hash");total+=size;if(total>expandedLimit)throw new IOException("expanded budget");files.put(e.getName(),data);in.closeEntry();}}
+  // Each pinned member is admitted once and read to its exact registered length.
+  Map<String,byte[]> files=new HashMap<>();
+  try(ZipInputStream in=new ZipInputStream(new ByteArrayInputStream(zip))){ZipEntry e;while((e=in.getNextEntry())!=null){String[] p=pins.get(e.getName());if(p==null||e.isDirectory()||files.containsKey(e.getName()))throw new IOException("ZIP member");int size=Integer.parseInt(p[1]);byte[] data=new byte[size];int at=0,n;while(at<size&&(n=in.read(data,at,size-at))!=-1)at+=n;if(at!=size||in.read()!=-1||!p[2].equals(hash("SHA-256",data)))throw new IOException("member size/hash");files.put(e.getName(),data);in.closeEntry();}}
   if(files.size()!=selected.length)throw new IOException("missing member");
-  try{List<Object> rows=BoundedJson.list(BoundedJson.read(files.get("OtaFileInfo.json")));if(rows.size()!=selected.length-1)throw new IllegalArgumentException();Set<String> found=new HashSet<>();
-   for(Object value:rows){Map<String,Object> row=BoundedJson.map(value);BoundedJson.keys(row,"Name","Size","Md5","BurnMode","BurnAddr","BurnPath");String name=BoundedJson.text(row.get("Name"),64);byte[] bytes=files.get(name);if(bytes==null||name.equals("OtaFileInfo.json")||!found.add(name)||BoundedJson.number(row.get("Size"),1,profile.apSize)!=bytes.length||!hash("MD5",bytes).equals(row.get("Md5")))throw new IllegalArgumentException();if(name.equals("nuttx_ap.bin")){if(profile==OtaProfile.TAP1){row.put("Size",9466560);row.put("Md5","9156b9419c3557e9bd72dc61692d0b4b");}else if(profile==OtaProfile.TVP2){row.put("Size",7208648);row.put("Md5","0246c12a118e8589593fdd053fddb292");}}}
-   // Restoring just AP size/MD5 must reproduce the original manifest exactly,
-   // including all original row order, burn paths, addresses and burn modes.
-   if(profile==OtaProfile.TVP2&&!"db67ff62cf58350ef3f781a502c0c20bc378bf6d01272b3cce38494386b374f0".equals(hash("SHA-256",BoundedJson.canonical(rows))))throw new IllegalArgumentException();
-   if(profile==OtaProfile.TAP1&&!"1619382c8f0b69f68ba9b8d346017a2e42dcf7518b5d29fc348659e5eaebed2c".equals(hash("SHA-256",BoundedJson.canonical(rows))))throw new IllegalArgumentException();
+  try {
+   List<Object> rows=BoundedJson.list(BoundedJson.read(files.get("OtaFileInfo.json")));
+   if(rows.size()!=selected.length-1)throw new IllegalArgumentException();
+   Set<String> found=new HashSet<>();
+   OtaProfile.ManifestBaseline baseline=profile.originalManifest;
+   for(Object value:rows){
+    Map<String,Object> row=BoundedJson.map(value);
+    BoundedJson.keys(row,"Name","Size","Md5","BurnMode","BurnAddr","BurnPath");
+    String name=BoundedJson.text(row.get("Name"),64);
+    byte[] bytes=files.get(name);
+    if(bytes==null||name.equals("OtaFileInfo.json")||!found.add(name)
+        ||BoundedJson.number(row.get("Size"),1,profile.apSize)!=bytes.length||!hash("MD5",bytes).equals(row.get("Md5")))
+     throw new IllegalArgumentException();
+    if(baseline!=null&&name.equals("nuttx_ap.bin")){
+     row.put("Size",baseline.apSize);
+     row.put("Md5",baseline.apMd5);
+    }
+   }
+   // Restore the original AP fields before comparing the full original manifest when required.
+   if(baseline!=null&&!baseline.sha.equals(hash("SHA-256",BoundedJson.canonical(rows))))
+    throw new IllegalArgumentException();
   }catch(RuntimeException e){throw new IOException("manifest/AP-only mismatch");}
   return new OtaPackage(files,profile);
  }
@@ -67,11 +64,23 @@ final class OtaPackage {
   return freezeDirectory(candidate,profile);
  }
  static final class DiagnosticFailure extends IOException {final String code;DiagnosticFailure(String stage,Throwable cause){super(stage,cause);code=stage+"/"+safeCategory(cause)+"/"+safeFailure(cause);}}
+ private static final class MemberFailure extends IOException {
+  final String member;
+  MemberFailure(String member, String code) {
+   super(code);
+   this.member = member;
+  }
+ }
+ static String failedMember(Throwable error) {
+  if (error instanceof DiagnosticFailure) return failedMember(error.getCause());
+  return error instanceof MemberFailure ? ((MemberFailure) error).member : "";
+ }
  static String safeCategory(Throwable error){
   return error instanceof IOException?"IO":error instanceof SecurityException?"SECURITY":error instanceof UnsupportedOperationException?"UNSUPPORTED":"VALIDATION";
  }
  static String safeFailure(Throwable error){
   if(error instanceof DiagnosticFailure)return ((DiagnosticFailure)error).code;
+  if(error instanceof MemberFailure)return error.getMessage();
   if(error instanceof java.nio.file.NoSuchFileException)return "PATH_MISSING";
   if(error instanceof java.nio.file.AccessDeniedException||error instanceof SecurityException)return "ACCESS_DENIED";
   if(error instanceof UnsupportedOperationException)return "PROVIDER_UNSUPPORTED";
@@ -93,7 +102,7 @@ final class OtaPackage {
  static OtaPackage freezeDirectory(java.nio.file.Path directory,OtaProfile profile)throws IOException{return freezeDirectory(directory,profile,stage->{});}
  static OtaPackage freezeDirectory(java.nio.file.Path directory,OtaProfile profile,SnapshotProbe probe)throws IOException{
   directory=directory.toAbsolutePath().normalize();
-  String[] selected=profile==OtaProfile.TAP1?PINS:profile.pins();
+  String[] selected=profile.pins();
   Map<java.nio.file.Path,java.nio.file.attribute.BasicFileAttributes> ancestry=new LinkedHashMap<>();
   for(java.nio.file.Path p=directory;p!=null;p=p.getParent())ancestry.put(p,directoryAttributes(p));
   checkAncestry(ancestry);
@@ -104,17 +113,27 @@ final class OtaPackage {
    for(String line:selected){String[] pin=line.split(" ");java.nio.file.Path relative=directory.getFileSystem().getPath(pin[0]),p=directory.resolve(relative);
     probe.checkpoint("before-read:"+pin[0]);checkAncestry(ancestry);
     java.nio.file.attribute.BasicFileAttributes before=memberAttributes(p,relative,secure);
-    int size=Integer.parseInt(pin[1]);if(!before.isRegularFile()||before.isSymbolicLink()||before.size()!=size)throw new IOException("member type/size/identity");
+    int size = Integer.parseInt(pin[1]);
+    if (!before.isRegularFile() || before.isSymbolicLink() || before.size() != size) {
+     throw new MemberFailure(pin[0], "MEMBER_TYPE_OR_SIZE");
+    }
     byte[] bytes=new byte[size];java.nio.ByteBuffer target=java.nio.ByteBuffer.wrap(bytes);
     Set<java.nio.file.OpenOption> options=new HashSet<>();options.add(java.nio.file.StandardOpenOption.READ);options.add(java.nio.file.LinkOption.NOFOLLOW_LINKS);
     try(java.nio.channels.SeekableByteChannel in=secure==null?java.nio.file.Files.newByteChannel(p,options):secure.newByteChannel(relative,options)){
      checkAncestry(ancestry);
-     while(target.hasRemaining())if(in.read(target)<0)throw new IOException("short file");
-     if(in.read(java.nio.ByteBuffer.allocate(1))!=-1)throw new IOException("file grew");
+     while (target.hasRemaining()) {
+      if (in.read(target) < 0) throw new MemberFailure(pin[0], "MEMBER_READ_CHANGED");
+     }
+     if (in.read(java.nio.ByteBuffer.allocate(1)) != -1) throw new MemberFailure(pin[0], "MEMBER_READ_CHANGED");
     }
+    probe.checkpoint("after-read:" + pin[0]);
     checkAncestry(ancestry);
-    java.nio.file.attribute.BasicFileAttributes after=memberAttributes(p,relative,secure);
-    if(!after.isRegularFile()||after.isSymbolicLink()||!sameIdentity(before,after)||!before.lastModifiedTime().equals(after.lastModifiedTime())||after.size()!=size||!pin[2].equals(hash("SHA-256",bytes)))throw new IOException("member changed/hash");
+    java.nio.file.attribute.BasicFileAttributes after = memberAttributes(p, relative, secure);
+    if (!after.isRegularFile() || after.isSymbolicLink() || !sameIdentity(before, after)
+        || !before.lastModifiedTime().equals(after.lastModifiedTime()) || after.size() != size) {
+     throw new MemberFailure(pin[0], "MEMBER_READ_CHANGED");
+    }
+    if (!pin[2].equals(hash("SHA-256", bytes))) throw new MemberFailure(pin[0], "MEMBER_HASH_MISMATCH");
     frozen.put(pin[0],bytes);
    }
   }
@@ -137,9 +156,10 @@ final class OtaPackage {
   }
  }
  private static void checkMembers(java.nio.file.DirectoryStream<java.nio.file.Path> list,String[] selected)throws IOException{
-  Set<String> expected=new HashSet<>();for(String pin:selected)expected.add(pin.split(" ")[0]);
-  for(java.nio.file.Path p:list)if(!expected.remove(p.getFileName().toString()))throw new IOException("unexpected member");
-  if(!expected.isEmpty())throw new IOException("missing member");
+  Set<String> expected = new LinkedHashSet<>();
+  for (String pin : selected) expected.add(pin.split(" ")[0]);
+  for (java.nio.file.Path p : list) if (!expected.remove(p.getFileName().toString())) throw new IOException("unexpected member");
+  if (!expected.isEmpty()) throw new MemberFailure(expected.iterator().next(), "MEMBER_MISSING");
  }
  private static java.nio.file.attribute.BasicFileAttributes memberAttributes(java.nio.file.Path path,java.nio.file.Path relative,java.nio.file.SecureDirectoryStream<java.nio.file.Path> secure)throws IOException{
   return secure==null?java.nio.file.Files.readAttributes(path,java.nio.file.attribute.BasicFileAttributes.class,java.nio.file.LinkOption.NOFOLLOW_LINKS):secure.getFileAttributeView(relative,java.nio.file.attribute.BasicFileAttributeView.class,java.nio.file.LinkOption.NOFOLLOW_LINKS).readAttributes();

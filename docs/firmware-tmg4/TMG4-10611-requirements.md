@@ -62,7 +62,11 @@ APP 首页调整为只显示保留功能，去除空卡片和失效入口。说�
 
 ### 5.2 现有流程保持
 
-继续使用现有官方更新页、下载器、校验、解压和传输流程。准备模式继续只执行下载与核对；正式升级继续沿用现有独立授权及结果确认流程。
+继续使用现有官方更新页、下载器、校验、解压和传输流程。准备模式只供下载与核对。安装需要独立授权，重启后仍需确认结果。
+
+Turbo 的 GUARD-07 首次在 Android 上记录了这个顺序。用户选定固定 ZIP，扩展开放 15 分钟下载，随后核对原厂实际解包目录以及同一副眼镜的状态，最后由用户确认一次安装。10611 的入口把候选解析与读取收束为 `feed.arm(readFixedArchive(app))`。完整归档、解包目录、设备回执分别提供不同的证据。[GUARD-07 初稿](https://github.com/Turbo1123/Turbo-IO/blob/d4259c2741eef62a3500ae408ef91f09813e8d57/android-addon/docs/INSTALL_AND_FLASH.md#L28-L61) · [10611 配套实现](https://github.com/Fnckerpoi/Cheater-IO/blob/ce79b214c33df169b0b157b269f074790e3125d2/android-addon/src/com/turboio/addon/OfficialOtaBridge.java#L241-L285)
+
+原厂更新器采用的候选以实际准备目录中的成员为准。309 的 TMG5-10611 流程与验证见 [配套记录](../firmware-tmg5/2026-11-28-tmg5-10611-delivery.md)。
 
 与本需求相关的调整位置：
 

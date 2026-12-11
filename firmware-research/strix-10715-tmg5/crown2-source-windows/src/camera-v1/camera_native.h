@@ -1,13 +1,13 @@
-#ifndef TURBO_CAMERA_NATIVE_H
-#define TURBO_CAMERA_NATIVE_H
+#ifndef TURBO_MEDIA_NATIVE_H
+#define TURBO_MEDIA_NATIVE_H
 #include "../image-upload-test/native_file_bridge.h"
-typedef struct {void *row,*label,*icon,*dot,*app,*control;} TCSlot;
-TCSlot *tc_slot_create(void *);
-void tc_slot_destroy(TCSlot *);
-void tc_slot_hidden(TCSlot *);
-bool tc_slot_open(TCSlot *);
-bool tc_native_visible(void *);
-bool tc_native_event(void *);
-void tc_native_wheel(void *,int);
-void tc_native_message(const TIONativeMessage *);
+/* Shared launcher modal for TVP1 video, TBV3 throughput and TIM1 motion. */
+typedef struct {void *app,*control;} MediaSlot;
+MediaSlot *media_slot_create(void *);
+void media_slot_destroy(MediaSlot *);
+void media_slot_hidden(MediaSlot *);
+unsigned media_visible_mode(void *);
+bool media_event(void *);
+void media_wheel(void *,int);
+void media_message(const TIONativeMessage *);
 #endif

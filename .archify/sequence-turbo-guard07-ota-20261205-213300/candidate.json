@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Turbo Android OTA 架构调用时序 · GUARD-07 / TAP1-TEST-01",
+    "locale": "zh-CN",
+    "output": ".archify/sequence-turbo-guard07-ota-20261205-213300/turbo-guard07-ota.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Turbo1123/Turbo-IO.git",
+      "provider": "github",
+      "revision": "67ac6e2d2d592985ef70ce4aac56bb122f0bdf19"
+    }
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "用户",
+      "sublabel": "MainActivity / 镜片菜单",
+      "sources": [
+        {
+          "path": "android-addon/src/com/turboio/addon/EditorialUI.java",
+          "line": 52,
+          "end_line": 57,
+          "label": "EditorialUI.home()"
+        }
+      ]
+    },
+    {
+      "id": "ui_bridge",
+      "type": "frontend",
+      "label": "插件入口与桥接",
+      "sublabel": "OtaUI · OfficialOtaBridge",
+      "sources": [
+        {
+          "path": "android-addon/src/com/turboio/addon/OtaUI.java",
+          "line": 5,
+          "end_line": 20,
+          "label": "OtaUI.show()"
+        },
+        {
+          "path": "android-addon/src/com/turboio/addon/OfficialOtaBridge.java",
+          "line": 113,
+          "end_line": 185,
+          "label": "inspect/authorize/readback/release"
+        },
+        {
+          "path": "android-addon/src/com/turboio/addon/OtaService.java",
+          "line": 5,
+          "end_line": 14,
+          "label": "OtaService 前台服务"
+        }
+      ]
+    },
+    {
+      "id": "feed_pkg",
+      "type": "database",
+      "label": "本机供包与校验",
+      "sublabel": "OfficialOtaFeed · OtaPackage",
+      "sources": [
+        {
+          "path": "android-addon/src/com/turboio/addon/OfficialOtaFeed.java",
+          "line": 22,
+          "end_line": 85,
+          "label": "OfficialOtaFeed.arm()/reply()"
+        },
+        {
+          "path": "android-addon/src/com/turboio/addon/OtaPackage.java",
+          "line": 34,
+          "end_line": 78,
+          "label": "OtaPackage.verify()/freezeDirectory()/slice()"
+        },
+        {
+          "path": "android-addon/official-ota-source.mjs",
+          "line": 15,
+          "end_line": 37,
+          "label": "patchAndroidSource()"
+        }
+      ]
+    },
+    {
+      "id": "host_sdk",
+      "type": "backend",
+      "label": "官方宿主与 SDK 钩子",
+      "sublabel": "ota-hooks · NativeTransfer",
+      "sources": [
+        {
+          "path": "android-addon/ota-hooks.mjs",
+          "line": 10,
+          "end_line": 68,
+          "label": "queueHook/fileHook/EVENT_GUARD"
+        },
+        {
+          "path": "android-addon/package.mjs",
+          "line": 56,
+          "end_line": 68,
+          "label": "turboioOriginal_z() 事件交接"
+        },
+        {
+          "path": "android-addon/src/com/turboio/addon/NativeTransfer.java",
+          "line": 31,
+          "end_line": 35,
+          "label": "NativeTransfer 连接与独占"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "OTA 门禁与恢复保护",
+      "sublabel": "OfficialOtaGate · OtaFrame",
+      "sources": [
+        {
+          "path": "android-addon/src/com/turboio/addon/OfficialOtaGate.java",
+          "line": 33,
+          "end_line": 125,
+          "label": "arm/outbound/inbound/cover"
+        },
+        {
+          "path": "android-addon/src/com/turboio/addon/OtaFrame.java",
+          "line": 10,
+          "end_line": 28,
+          "label": "OtaFrame.encode()/decode()"
+        },
+        {
+          "path": "android-addon/src/com/turboio/addon/OtaRecoveryGuard.java",
+          "line": 12,
+          "end_line": 35,
+          "label": "confirmHome()/allowed()"
+        }
+      ]
+    },
+    {
+      "id": "glasses",
+      "type": "external",
+      "label": "眼镜端 Strix OS",
+      "sublabel": "RNLink 业务 9 / 安装器"
+    }
+  ],
+  "segments": [
+    {
+      "from": 145,
+      "to": 420,
+      "label": "1. 插件入口与本机供包 (LOCKED)"
+    },
+    {
+      "from": 440,
+      "to": 885,
+      "label": "2. 只读预检与单次授权 (LOCKED → ARMED)"
+    },
+    {
+      "from": 905,
+      "to": 1120,
+      "label": "3. 官方发起与门禁放行 (ARMED → STARTING)"
+    },
+    {
+      "from": 1140,
+      "to": 1445,
+      "label": "4. 眼镜拉取分片与逐片校验 (VERSION → TRANSFER → INSTALLING)"
+    },
+    {
+      "from": 1465,
+      "to": 1795,
+      "label": "5. 眼镜重启回查与解除保护 (INSTALLING → LOCKED)"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1-entry",
+      "from": "user",
+      "to": "ui_bridge",
+      "y": 175,
+      "label": "EditorialUI.java: home() → OtaUI.java: show()",
+      "variant": "default",
+      "note": "命中 official-ota-guarded.txt → 进入 OfficialOtaBridge.show()"
+    },
+    {
+      "id": "m2-arm-feed",
+      "from": "ui_bridge",
+      "to": "feed_pkg",
+      "y": 245,
+      "label": "OfficialOtaFeed.java: arm() → OtaPackage.verify()",
+      "variant": "emphasis",
+      "note": "DocumentPicker.pick() 选包，校验 ZIP SHA-256 与 15 项清单，开 127.0.0.1:18794 (15m)"
+    },
+    {
+      "id": "m3-host-fetch",
+      "from": "host_sdk",
+      "to": "feed_pkg",
+      "y": 320,
+      "label": "official-ota-source.mjs → OfficialOtaFeed.reply()",
+      "variant": "default",
+      "note": "官方更新页查询元数据并 HTTP Range 下载，解压至 files/ota 或 app_flutter/ota"
+    },
+    {
+      "id": "m4-zip-ready",
+      "from": "feed_pkg",
+      "to": "host_sdk",
+      "y": 395,
+      "label": "200 JSON / ZIP 分片 → 落盘 15 个成员",
+      "variant": "return"
+    },
+    {
+      "id": "m5-inspect",
+      "from": "user",
+      "to": "ui_bridge",
+      "y": 470,
+      "label": "OfficialOtaBridge.java: inspect()",
+      "variant": "default",
+      "note": "后台线程 freeze() → OtaPackage.freezeDirectory() 核对官方目录 15/15"
+    },
+    {
+      "id": "m6-readonly-query",
+      "from": "ui_bridge",
+      "to": "glasses",
+      "y": 545,
+      "label": "OfficialOtaBridge.sendReadOnly(1/2/11)",
+      "variant": "default",
+      "note": "经 NativeTransfer 查询版本(1)、电量(2)、空闲(11)；此时仍为 LOCKED"
+    },
+    {
+      "id": "m7-event-in",
+      "from": "glasses",
+      "to": "host_sdk",
+      "y": 620,
+      "label": "messageReceived → ota-hooks.mjs: EVENT_GUARD",
+      "variant": "return"
+    },
+    {
+      "id": "m8-preflight-check",
+      "from": "host_sdk",
+      "to": "gate",
+      "y": 662,
+      "label": "OfficialOtaBridge.observe() → OfficialOtaGate.inbound()",
+      "variant": "security",
+      "note": "OtaFrame.decode() 核验：版本匹配、电量≥50%、空闲=true (15s 关联窗口)"
+    },
+    {
+      "id": "m9-authorize",
+      "from": "user",
+      "to": "ui_bridge",
+      "y": 738,
+      "label": "OfficialOtaBridge.java: authorize(\"TAP1-TEST-01\")",
+      "variant": "security",
+      "note": "启动 OtaService、二次 freezeDirectory()、NativeTransfer.acquireMessages() 独占通道"
+    },
+    {
+      "id": "m10-arm-gate",
+      "from": "ui_bridge",
+      "to": "gate",
+      "y": 812,
+      "label": "OfficialOtaGate.java: arm()",
+      "variant": "security",
+      "note": "进入 ARMED (15m，退后台 cancel() 撤销)；OfficialOtaPreflightPoll.due() 保活预检"
+    },
+    {
+      "id": "m11-user-start",
+      "from": "user",
+      "to": "host_sdk",
+      "y": 935,
+      "label": "官方更新页点击「开始安装」",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m12-queue-hook",
+      "from": "host_sdk",
+      "to": "gate",
+      "y": 977,
+      "label": "ota-hooks.mjs: queueHook → allowQueue() → outbound(3/4)",
+      "variant": "security",
+      "note": "放行空间查询(3)；type 4 要求 1/2/3/11 均≤120s，先写 pending=true 与 START_INTENT"
+    },
+    {
+      "id": "m13-allow-start",
+      "from": "gate",
+      "to": "host_sdk",
+      "y": 1052,
+      "label": "放行一次 Mode 2 开始帧 → phase = STARTING",
+      "variant": "return"
+    },
+    {
+      "id": "m14-send-start",
+      "from": "host_sdk",
+      "to": "glasses",
+      "y": 1094,
+      "label": "turboioOriginal_o() 发送业务 9 开始帧",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m15-glasses-pull",
+      "from": "glasses",
+      "to": "gate",
+      "y": 1170,
+      "label": "EVENT_GUARD → observe() → inbound(type 4/5/6/7)",
+      "variant": "return",
+      "note": "回执 Result=true 后依次索取版本(5)、清单(6)及负载分片(7，单片≤51,200B)"
+    },
+    {
+      "id": "m16-slice-verify",
+      "from": "host_sdk",
+      "to": "gate",
+      "y": 1245,
+      "label": "allowQueue() → outbound(5/6/7) → OtaPackage.slice()",
+      "variant": "security",
+      "note": "规范化 JSON 核对版本/清单；逐字节比对冻结快照并按区间并集统计 AP 覆盖"
+    },
+    {
+      "id": "m17-send-slice",
+      "from": "host_sdk",
+      "to": "glasses",
+      "y": 1320,
+      "label": "turboioOriginal_o() 下发已校验版本/清单/分片",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m18-install-signal",
+      "from": "glasses",
+      "to": "gate",
+      "y": 1362,
+      "label": "EVENT_GUARD → observe() → inbound(type 9 安装信号)",
+      "variant": "security",
+      "note": "无未响应分片且 AP 覆盖 9,590,856B → INSTALLING（异常/超时进 UNKNOWN）"
+    },
+    {
+      "id": "m19-readback",
+      "from": "user",
+      "to": "ui_bridge",
+      "y": 1495,
+      "label": "OfficialOtaBridge.java: readback()",
+      "variant": "default",
+      "note": "OtaRecoveryGuard.confirmHome()/allowed() 校验≥120s 保护期与≥2s 稳定重连"
+    },
+    {
+      "id": "m20-readback-send",
+      "from": "ui_bridge",
+      "to": "glasses",
+      "y": 1570,
+      "label": "OfficialOtaBridge.sendReadOnly(1/11)",
+      "variant": "default"
+    },
+    {
+      "id": "m21-readback-in",
+      "from": "glasses",
+      "to": "gate",
+      "y": 1612,
+      "label": "observe() → inbound(1/11) → freshBoot()",
+      "variant": "return",
+      "note": "OfficialOtaGate.freshBoot() 校验 60s 内同一眼镜的版本与空闲回执"
+    },
+    {
+      "id": "m22-release",
+      "from": "user",
+      "to": "ui_bridge",
+      "y": 1688,
+      "label": "OfficialOtaBridge.java: release()",
+      "variant": "security",
+      "note": "人工核对镜片「显示TEST」后写 pending=false，释放 NativeTransfer 独占并 OtaService.finish()"
+    },
+    {
+      "id": "m23-reset-gate",
+      "from": "ui_bridge",
+      "to": "gate",
+      "y": 1762,
+      "label": "newGate() → LOCKED / 授权 0 / 结果保护未开始",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "ui_bridge",
+      "from": 175,
+      "to": 260,
+      "type": "frontend"
+    },
+    {
+      "participant": "feed_pkg",
+      "from": 245,
+      "to": 405,
+      "type": "database"
+    },
+    {
+      "participant": "ui_bridge",
+      "from": 470,
+      "to": 830,
+      "type": "frontend"
+    },
+    {
+      "participant": "gate",
+      "from": 662,
+      "to": 1410,
+      "type": "security"
+    },
+    {
+      "participant": "host_sdk",
+      "from": 935,
+      "to": 1335,
+      "type": "backend"
+    },
+    {
+      "participant": "ui_bridge",
+      "from": 1495,
+      "to": 1775,
+      "type": "frontend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "构建分流与宿主钩子",
+      "items": [
+        "package-official-ota-preparation.py 写入 official-ota-guarded.txt，OtaUI.show() 分流至 OfficialOtaBridge.show()",
+        "official-ota-source.mjs: patchAndroidSource() 将宿主更新查询重定向至 127.0.0.1:18794",
+        "ota-hooks.mjs: queueHook / fileHook / EVENT_GUARD 分别包装原厂队列 E3/Q.o()、文件口 v() 与事件回调 z()"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三时点边界与双次冻结",
+      "items": [
+        "inspect() 仅做只读预检(1/2/11)；authorize() 二次调用 OtaPackage.freezeDirectory() 锁定内存快照，隔离磁盘后续变动",
+        "allowQueue() → outbound(type 4) 额外要求空间回执(3)且四项≤120s，先同步落盘 pending=true 再放行一次开始帧",
+        "ARMED 与 pending 期间，allowFile() 及 INTERACTIVE 冲突业务表拦截通用文件、语音、录音与字幕发送"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "状态机与进程恢复",
+      "items": [
+        "OfficialOtaGate.Phase：LOCKED → ARMED → STARTING → VERSION → MANIFEST → TRANSFER → INSTALLING",
+        "开始后断链、超时或分片不匹配进入 UNKNOWN；进程重启读到 pending=true 时 restore() 保持 UNKNOWN，不自动重发",
+        "readback() / release() 经 OtaRecoveryGuard 守住 120s/2s 稳定重连与 60s freshBoot()，验收后归位 LOCKED"
+      ]
+    }
+  ]
+}

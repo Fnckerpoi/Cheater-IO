@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\duriea\\Documents\\GitHub\\Cheater-IO\\.archify\\sequence-turbo-guard07-ota-20261205-213300\\candidate.json",
+    "sha256": "45de008c04f6928162b904a98de34ef374f29d84f8a4a5078ec139081618805b",
+    "bytes": 12975
+  },
+  "artifact": {
+    "path": "C:\\Users\\duriea\\Documents\\GitHub\\Cheater-IO\\.archify\\sequence-turbo-guard07-ota-20261205-213300\\turbo-guard07-ota.html",
+    "sha256": "5f3ffb855e541f351084cc1227e0e92e59ecf2ef0618880145f8e2125e3f7293",
+    "bytes": 859803
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\duriea\\Documents\\GitHub\\Cheater-IO\\.archify\\sequence-turbo-guard07-ota-20261205-213300\\turbo-guard07-ota.finalize.json",
+    "summaryReceipt": "C:\\Users\\duriea\\Documents\\GitHub\\Cheater-IO\\.archify\\sequence-turbo-guard07-ota-20261205-213300\\turbo-guard07-ota.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\duriea\\Documents\\GitHub\\Cheater-IO\\.archify\\sequence-turbo-guard07-ota-20261205-213300\\turbo-guard07-ota.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-29T06:50:08.177Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3747,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

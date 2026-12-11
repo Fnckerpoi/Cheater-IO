@@ -78,6 +78,7 @@ export function build({source,workParent,dex,java,apktool,python='python3',runne
   const supported = [
     {version:'1.0.5',code:201}, {version:'1.0.7',code:230},
     {version:'1.0.20',code:309}, {version:'1.0.30',code:523},
+    {version:'1.0.36',code:554},
   ];
   if(!supported.some(s=>s.version===profile.version&&s.code===profile.code))throw new Error('Unsupported host version or build code');
   fs.mkdirSync(workParent,{recursive:true});

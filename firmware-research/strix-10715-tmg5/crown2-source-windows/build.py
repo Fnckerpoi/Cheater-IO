@@ -1,4 +1,4 @@
-"""Rebuild or audit the pinned Strix OS 1.0.7.15 CROWN2 OTA offline."""
+"""Rebuild or audit the pinned Strix OS 10715 CROWN2-R2 OTA offline."""
 
 import argparse
 import hashlib
@@ -17,8 +17,7 @@ STARTUP_RECORDS = (0x408, 0x414, 0x574, 0x580, 0x58c, 0x5a0, 0x674)
 FLAGS = (
     '--target=arm-none-eabi', '-mcpu=cortex-m33', '-mthumb', '-mfloat-abi=hard',
     '-mfpu=fpv5-sp-d16', '-ffreestanding', '-fno-builtin', '-Os', '-Wall',
-    '-Wextra', '-Werror', '-DTIO_IMAGE_RX_WIDE=1', '-DTIO_DISPLAY_RUNTIME=1',
-    '-DTDP_FREESTANDING', '-DTIO_ANIMATION_EXPERIMENT=1', '-DTIO_MUSIC_RUNTIME=1',
+    '-Wextra', '-Werror', '-DTIO_IMAGE_RX_WIDE=1',
     '-DTD_DIAGNOSTICS_RUNTIME=1', '-DTD_FREESTANDING=1', '-DTD_STOCK_10412=0',
     '-DTD_STOCK_1055=1', '-ffunction-sections', '-fdata-sections',
 )
@@ -62,7 +61,7 @@ def apply_extension(stock, module, spec):
         assert len(module) == spec['moduleBytes'] and digest(module) == spec['moduleSHA256']
     ap = bytearray(stock[:-8])
     occupied = set()
-    assert len(spec['edits']) == 27
+    assert len(spec['edits']) == 25
     for edit in spec['edits']:
         start = int(edit['offset'], 16)
         before = bytes.fromhex(edit['before'])
@@ -112,19 +111,10 @@ def compile_module(llvm, out, sources):
     src = HERE / 'src'
     flags = (*FLAGS, '-I', src, '-I', src / 'app-runtime-v1/arm-include',
              '-I', HERE / 'include', '-include', src / 'firmware_profile.h')
-    frames = HERE / 'assets/animation-frames.l8'
-    assert digest(frames.read_bytes()) == 'f758dd6e3cdf5fc6550238df26e46111e9d45d098b9d95f649626ea58210ee1d'
-    animation = out / 'animation.S'
-    animation.write_text(
-        '.section .rodata.ta_asset,"a",%progbits\n.balign 64\n.global ta_asset\n'
-        '.type ta_asset,%object\nta_asset:\n'
-        f'.incbin "{frames.as_posix()}", 0, 33792\n.size ta_asset, .-ta_asset\n'
-    )
     objects = []
     for index, row in enumerate(sources):
-        file = animation if row['path'] == '@generated-animation' else HERE / row['path']
-        if row['sha256']:
-            assert digest(file.read_bytes()) == row['sha256'], f'Edited source: {row["path"]}'
+        file = HERE / row['path']
+        assert digest(file.read_bytes()) == row['sha256'], f'Edited source: {row["path"]}'
         obj = out / f'{index:02d}-{file.stem}.o'
         subprocess.run([llvm / 'clang', *flags, '-c', file, '-o', obj], check=True)
         objects.append(obj)

@@ -1,5 +1,8 @@
-# 原厂应用研究输入
+# Official application research inputs
 
-[iOS 原厂砸壳 IPA：1.0.21（1）、1.0.7（230）、1.0.6（218）与 1.0.5（201）](ios/README.md)
+Indexes and audit records for vendor applications retained for interoperability research.
 
-应用版权仍归官方及相关权利人。这里只提供明确标注的版本索引与审计，较大 IPA 放在 GitHub Releases；不是官方源码、Turbo IO 合并成品或预签名安装服务。
+- [Original Android APKs](android/README.md): verified RayNeo AI 1.0.20 (309), 1.0.30 (523) and 1.0.36 (554) packages.
+- [Original iOS IPA inputs](ios/README.md): versions 1.0.21, 1.0.7, 1.0.6 and 1.0.5.
+
+Copyright remains with RayNeo and other respective rights holders. These are vendor binaries, not official source code, Turbo IO derivatives, or a pre-signed distribution service.

@@ -1,0 +1,101 @@
+{
+  "plugin": "dsh-plugin-codemap",
+  "generator": {
+    "name": "dsh-plugin-codemap",
+    "version": "0.12.1"
+  },
+  "loadedAt": "2026-12-11T06:35:04.559Z",
+  "node": "v24.21.0",
+  "platform": "win32",
+  "harness": {
+    "sessionId": null,
+    "profile": "desktop",
+    "profileDir": "C:\\Users\\duriea\\.dsh\\profiles\\desktop",
+    "home": "C:\\Users\\duriea\\.dsh",
+    "cwd": "C:\\Users\\duriea\\.dsh\\profiles\\desktop"
+  },
+  "config": {
+    "outputDir": ".dsh/codemap",
+    "maxFiles": 8000,
+    "maxPages": 24,
+    "maxFileBytes": 524288,
+    "concurrency": 3,
+    "defaultLanguage": "zh",
+    "defaultTemplate": "architecture",
+    "autoUpdate": false,
+    "citationThreshold": 0.95,
+    "maxSearchPages": 40,
+    "cacheTtlMs": 5000,
+    "maxConcurrentReads": 3,
+    "clientBundleCheck": true,
+    "panelFallbackPage": true
+  },
+  "registered": {
+    "service": "codeMap",
+    "tools": [
+      "codemap_search",
+      "codemap_read",
+      "codemap_generate",
+      "codemap_status"
+    ],
+    "command": "wiki",
+    "promptSection": "codemap:policy",
+    "panel": true,
+    "routes": [
+      "/api/codemap/panel",
+      "/api/codemap/page",
+      "/api/codemap/search",
+      "/api/codemap/generate",
+      "/api/codemap/progress",
+      "/api/codemap/abort",
+      "/api/codemap/export",
+      "/api/codemap/import",
+      "/api/codemap/source",
+      "/api/codemap/graph",
+      "/api/codemap/impact",
+      "/api/codemap/app"
+    ]
+  },
+  "services": {
+    "tools": true,
+    "commands": true,
+    "systemPrompt": true,
+    "workingDirectory": true,
+    "connection": true,
+    "profileContext": true,
+    "clientModules": true,
+    "webServer": true,
+    "webApp": true
+  },
+  "lastRun": {
+    "runId": "mxim36py-cc0u0g",
+    "mode": "full",
+    "pages": 8,
+    "sessionId": null,
+    "at": "2026-12-11T06:35:37.022Z"
+  },
+  "client": {
+    "available": true,
+    "composed": true,
+    "served": true,
+    "rev": "116cfaefd0a1",
+    "bytes": 200436,
+    "url": "http://127.0.0.1:57912/plugins/??dsh-plugin-codemap/client.js&rev=116cfaefd0a1",
+    "error": null,
+    "origin": "http://127.0.0.1:57912",
+    "webUrl": "http://127.0.0.1:57912/?token=4KIsga71sUcWjEirq9OtugsgBF7VrvBrn8rQGpLl7gY",
+    "entry": {
+      "id": "dsh-plugin-codemap",
+      "url": "plugins/??dsh-plugin-codemap/client.js&rev=116cfaefd0a1",
+      "rev": "116cfaefd0a1",
+      "immediately": true
+    },
+    "urls": [
+      "http://127.0.0.1:57912/plugins/??dsh-plugin-codemap/client.js&rev=116cfaefd0a1",
+      "http://127.0.0.1:57912/plugins/??@deepseek-ai/dsh-client-ui-settings-plugins/client.js,@deepseek-ai/dsh-client-ui-settings-shell/client.js,@deepseek-ai/dsh-client-ui-settings-agent-loop/client.js,@deepseek-ai/dsh-client-ui-settings-subagent/client.js,@deepseek-ai/dsh-client-ui-settings-web-search/client.js,@deepseek-ai/dsh-client-ui-plan/client.js,@deepseek-ai/dsh-client-ui-user-questions/client.js,@deepseek-ai/dsh-client-ui-trajectory/client.js,dsh-mermaid/client.js,@weibaohui/skills-management/client.js,@liustack/modlens/client.js,@liustack/modsearch/client.js,@linxin666/dsh-liangshen/client.js,@deepseek-ai/dsh-experimental-client-ui-voice-input/client.js,dsh-task-progress/client.js,@deepseek-ai/dsh-client-ui-action-cards/client.js,@deepseek-ai/dsh-client-ui-creation-recommendations/client.js,@deepseek-ai/dsh-client-ui-plugin-recommendations/client.js,dsh-structured/client.js,@deepseek-ai/dsh-client-ui-plugin-market/client.js,@next-ai-drawio/dsh/client.js,@deepseek-ai/dsh-experimental-inspector/client.js,@deepseek-ai/dsh-experimental-session-inspector/client.js,@deepseek-ai/dsh-experimental-client-ui-stats/client.js,@deepseek-ai/dsh-api-remote-access/client.js,@deepseek-ai/dsh-session-log-export/client.js,@deepseek-ai/dsh-client-file-upload/client.js,@deepseek-ai/dsh-api-remotes/client.js,@deepseek-ai/dsh-client-ui-deliverables/client.js,dsh-taskboard/client.js,@deepseek-ai/dsh-experimental-liveshare/client.js,dsh-recall-plugin/client.js,@deepseek-ai/dsh-experimental-client-ui-cot-translation/client.js,@deepseek-ai/dsh-typert-registry/client.js,@deepseek-ai/dsh-client-connection/client.js,@deepseek-ai/dsh-api-session-controller/client.js,@deepseek-ai/dsh-api-workspace-controller/client.js,dsh-better-sidebar/client.js,dsh-mcp-connector/client.js,@deepseek-ai/dsh-deepseek-chat-import/client.js,@deepseek-ai/dsh-experimental-client-ui-forge/client.js,billion-context/client.js,@michengai/dsh-archive-manager/client.js,@xmanrui/dsh-im/client.js,@agents-anywhere/dsh-bridge-next/client.js,dshmarket/client.js,dsh-desktop-next/client.js,dsh-mnemon/client.js,dsh-mnemon-source-runtime/client.js,dsh-mnemon-source-documents/client.js,dsh-mnemon-source-memory-spaces/client.js,dsh-mnemon-source-skills/client.js,@deepseek-ai/dsh-client-ui-directory-picker-browse/client.js,dsh-plugin-codemap/client.js&rev=bc9caa12e0e7",
+      "http://127.0.0.1:57912/plugins/dsh-plugin-codemap/client.js?rev=116cfaefd0a1"
+    ]
+  },
+  "outputDir": ".dsh/codemap",
+  "language": "zh"
+}

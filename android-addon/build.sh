@@ -45,7 +45,7 @@ javac -encoding UTF-8 -source 8 -target 8 -d build/test src/com/turboio/addon/co
 java -cp build/test AppCodecTest ../app-gallery build/test/app-golden
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test tests/CustomEnvelopeTest.java
 java -cp build/test CustomEnvelopeTest
-javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/ota/{OtaFrame,OtaPackage,OtaRecoveryGuard,OtaSession}.java tests/OtaTest.java tests/OtaRecoveryGuardTest.java
+javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/ota/{OtaFrame,OtaPackage,OtaProfile,OtaFirmwareCatalog,OtaRecoveryGuard,OtaSession}.java tests/OtaTest.java tests/OtaRecoveryGuardTest.java
 java -cp build/test com.turboio.addon.OtaRecoveryGuardTest
 java -cp build/test com.turboio.addon.OtaTest "$ota_candidate"
 javac -encoding UTF-8 -source 8 -target 8 -cp build/test -d build/test src/com/turboio/addon/ota/OfficialOtaFeed.java tests/OfficialOtaFeedTest.java

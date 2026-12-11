@@ -17,6 +17,12 @@ public final class HostSymbols {
         METHOD_GET_DEVICES=s[12]; FIELD_ERROR_SEND_FAILED=s[13]; FIELD_SMALL_CORE=s[14]; METHOD_OTA_QUEUE=s[15];
     }
     private static String[] names(int version) {
+        if (version == 136) return new String[]{
+            "com.ffalconxr.mercury.coreconnect.y", "com.ffalconxr.mercury.coreconnect.y0", "wb.h",
+            "com.ffalconxr.mercury.coreconnect.b", "wb.a0", "xb.q", "v", "w", "wb.r0", "xb.p",
+            "com.ffalconxr.mercury.coreconnect.i0", "com.ffalconxr.mercury.coreconnect.b1",
+            "i", "MESSAGE_SEND_FAILED", "SmallCore", "s"
+        };
         if (version == 130) return new String[]{
             "com.ffalconxr.mercury.coreconnect.w", "com.ffalconxr.mercury.coreconnect.v0", "lc.h",
             "com.ffalconxr.mercury.coreconnect.b", "lc.a0", "mc.q", "v", "w", "lc.r0", "mc.p",
@@ -48,19 +54,32 @@ public final class HostSymbols {
         field(error,n[13],error,true);field(small,n[14],small,true);field(device,"a",String.class,false);method(device,"b",boolean.class,false);
         method(cls(n[11],l),n[15],void.class,true,packet);
     }
+    private static String packetBusiness(String packetClass, ClassLoader loader) {
+        try {
+            return cls(packetClass, loader).getField("c").getType().getName();
+        } catch (ReflectiveOperationException | LinkageError absent) {
+            return null;
+        }
+    }
     static String[] resolve(ClassLoader loader) {
         try {
-            String[] v120 = names(120), v107 = names(107), v105 = names(105);
-            boolean coreconnect = present(v120, loader), modern = present(v107, loader), legacy = present(v105, loader);
+            String[] v136 = names(136), v130 = names(130), v120 = names(120), v107 = names(107), v105 = names(105);
+            boolean coreconnect = present(v136, loader) || present(v120, loader), modern = present(v107, loader), legacy = present(v105, loader);
             if ((coreconnect ? 1 : 0) + (modern ? 1 : 0) + (legacy ? 1 : 0) != 1) {
                 throw new IllegalStateException("Unknown or ambiguous host ABI");
             }
             String[] selected;
             if (coreconnect) {
-                // Builds 309 and 523 share the manager and packet classes. The packet's business field identifies the ABI.
-                String business = cls(v120[1], loader).getField("c").getType().getName();
-                String[] v130 = names(130);
-                selected = business.equals(v130[2]) ? v130 : v120;
+                // Builds 309/523 use coreconnect.w/v0 while 554 uses coreconnect.y/y0 (with unrelated w/v0 still present).
+                String biz136 = packetBusiness(v136[1], loader);
+                String biz120 = packetBusiness(v120[1], loader);
+                boolean m136 = v136[2].equals(biz136);
+                boolean m130 = v130[2].equals(biz120);
+                boolean m120 = v120[2].equals(biz120);
+                if ((m136 ? 1 : 0) + (m130 ? 1 : 0) + (m120 ? 1 : 0) != 1) {
+                    throw new IllegalStateException("Unknown or ambiguous host ABI");
+                }
+                selected = m136 ? v136 : (m130 ? v130 : v120);
             } else {
                 selected = modern ? v107 : v105;
             }

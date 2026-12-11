@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "dsh-plugin-codemap",
+    "version": "0.12.1"
+  },
+  "node": "v24.21.0",
+  "language": "zh",
+  "lastRun": {
+    "runId": "mxim36py-cc0u0g",
+    "mode": "full",
+    "generatedAt": "2026-12-11T06:35:36.748Z",
+    "pages": 8
+  }
+}
