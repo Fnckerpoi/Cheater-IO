@@ -1,14 +1,14 @@
 {
   "baseline": "1.0.7.22",
-  "archiveName": "T10715-CROWN2-R2-public-ip-exyptigy-lab.zip",
+  "archiveName": "T10722-CROWN2-R2-menu-geometry-lab.zip",
   "stockSHA256": "2f040d67f7d66283fe5495af52b1f2dde40a02529a77025e60d6e1ad5d66b78b",
   "stockAPSHA256": "65a125b69a6cc8dd72a9e63fb5ca2933db82ec0e29a735fe2bfdead382f836ed",
   "moduleVA": "0x10a64780",
   "moduleBytes": 86124,
-  "moduleSHA256": "9c5b3bf8abf08127e5a95d14394a759c1888d311cd1bbe25abfab0c429cfaadb",
+  "moduleSHA256": "4b1e127e550cd352315870ffe4f0a2cf78b2df352308dbc8c05bf1a6fb7ddc7b",
   "moduleLayout": {
     "bytes": 86124,
-    "sha256": "9c5b3bf8abf08127e5a95d14394a759c1888d311cd1bbe25abfab0c429cfaadb",
+    "sha256": "4b1e127e550cd352315870ffe4f0a2cf78b2df352308dbc8c05bf1a6fb7ddc7b",
     "entrypoints": {
       "stream_register_shim": "0x10a74a28",
       "ce_serial_destroy_entry": "0x10a74adc",
@@ -36,7 +36,7 @@
     }
   },
   "apBytes": 9345012,
-  "apSHA256": "acecff971d08046c5f28f63314c04d549496680ae4e2a1a6550d9eb64c24b526",
+  "apSHA256": "88beadabf3a520cc1b6d07ba88122fe214da2fbc43fa7949032a5a9dae9acc95",
   "edits": [
     {
       "name": "stream_register_shim",
@@ -372,7 +372,7 @@
     },
     {
       "path": "src/focus-v1/focus_menu.c",
-      "sha256": "6d0a906b905aff9240394ae6588ac138e7c11149c3fd51b8d1ee11d28465bdb2"
+      "sha256": "2ae36b9e7b832410b18eb479cebf425a0ceaea7596faf2ea720021387633c8de"
     },
     {
       "path": "src/focus-v1/focus_menu_native.c",
@@ -491,5 +491,5 @@
       "sha256": "29bffb7babad8c3976b1718f53a4fc3453440a8cd4a6dc5d1a865229622406a2"
     }
   ],
-  "archiveSHA256": "f33d1bdfba11a43f55d0cdcacf6f6bae029a122086b8e4f5788bf8948c1a30d5"
+  "archiveSHA256": "b0809540cc8911e603e2148cc5d384eefbcef4d8dcb468885ef3d95ee6f3353a"
 }

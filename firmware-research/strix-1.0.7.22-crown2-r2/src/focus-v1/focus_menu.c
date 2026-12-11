@@ -9,9 +9,9 @@ static const char *const names[]={"录音","实时字幕","实时提示","待办
 _Static_assert(sizeof names/sizeof *names==TIO107_STOCK_APPS,"labels match stock item count");
 _Static_assert(sizeof fm_icon4==9*1152,"packed menu artwork");
 static unsigned per(const FMView *v){return v->rows*3;}
-static unsigned icon_size(const FMView *v){return v->rows==3?32:40;}
+static unsigned icon_size(const FMView *v){return v->rows==3?26:40;}
 static int center(unsigned cell){return 92+178*(int)(cell%3);}
-static int top(const FMView *v,unsigned cell){return (v->rows==3?27:44)+(int)(cell/3)*(v->rows==3?64:86);}
+static int top(const FMView *v,unsigned cell){return (v->rows==3?25:34)+(int)(cell/3)*(v->rows==3?48:65);}
 static unsigned ease(uint32_t elapsed,unsigned duration){if(elapsed>=duration)return 256;unsigned t=(unsigned)(elapsed*256/duration),r=256-t;return 256-r*r*r/65536;}
 static int mix(int a,int b,unsigned q){return a+(b-a)*(int)q/256;}
 static void sample(FMView *v,uint32_t now){
@@ -45,7 +45,7 @@ static void render(FMView *v,uint32_t now){
   icon(v->pixels[bank][i],item,v->weights[i],fade,size);
   v->api.buffer(v->api.ctx,v->icons[i],v->pixels[bank][i],size,size);
   v->api.place(v->api.ctx,v->icons[i],center(i)-(int)size/2+offset,top(v,i),size,size);
-  v->api.place(v->api.ctx,v->labels[i],center(i)-80+offset,top(v,i)+(int)size+3,160,20);
+  v->api.place(v->api.ctx,v->labels[i],center(i)-80+offset,top(v,i)+(int)size+3,160,18);
   const char *name = item < TIO107_STOCK_APPS ? names[item] :
       item == TIO_SLOT_APPS ? "我的应用" :
       item == TIO107_WORKPAL ? "WorkPal" :
@@ -65,12 +65,12 @@ bool fm_view_open(FMView *v,const TNWidgets *api,void *parent,bool (*attach)(voi
  if(!v||!api||!attach||!api->idle(api->ctx))return false;memset(v,0,sizeof *v);v->api=*api;v->selected=-1;
  v->root=api->root(api->ctx,parent);if(!v->root)return false;
  if(!attach(v->root,owner)){api->destroy(api->ctx,v->root);v->root=NULL;return false;}
- api->place(api->ctx,v->root,0,0,540,220);v->rows=3;
+ api->place(api->ctx,v->root,0,0,540,180);v->rows=3;
  v->frame=api->canvas(api->ctx,v->root);v->status=api->label(api->ctx,v->root,18);v->brand=api->label(api->ctx,v->root,18);v->page=api->canvas(api->ctx,v->root);
  if(!v->frame||!v->status||!v->brand||!v->page)goto failed;
  api->place(api->ctx,v->status,14,0,300,24);
- api->place(api->ctx,v->brand,426,0,100,24);api->text_static(api->ctx,v->brand,"CheaterIO");api->place(api->ctx,v->page,252,214,36,4);
- for(unsigned i=0;i<FM_CELLS;i++){v->icons[i]=api->canvas(api->ctx,v->root);v->labels[i]=api->label(api->ctx,v->root,18);if(!v->icons[i]||!v->labels[i])goto failed;}
+ api->place(api->ctx,v->brand,426,0,100,24);api->text_static(api->ctx,v->brand,"CheaterIO");api->place(api->ctx,v->page,252,174,36,4);
+ for(unsigned i=0;i<FM_CELLS;i++){v->icons[i]=api->canvas(api->ctx,v->root);v->labels[i]=api->label(api->ctx,v->root,16);if(!v->icons[i]||!v->labels[i])goto failed;}
  v->rows=0;if(!fm_view_rows(v,3))goto failed;
  api->visible(api->ctx,v->root,false);return true;
 failed:api->destroy(api->ctx,v->root);v->root=NULL;return false;
