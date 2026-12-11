@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "baseline": "1.0.7.22",
+  "archiveEntries": 20,
+  "unchangedPayloads": 18,
+  "apBytes": 9345012,
+  "apLimit": 9600000,
+  "apSHA256": "acecff971d08046c5f28f63314c04d549496680ae4e2a1a6550d9eb64c24b526",
+  "moduleSHA256": "9c5b3bf8abf08127e5a95d14394a759c1888d311cd1bbe25abfab0c429cfaadb",
+  "archiveSHA256": "f33d1bdfba11a43f55d0cdcacf6f6bae029a122086b8e4f5788bf8948c1a30d5",
+  "checkedEdits": 25,
+  "startupRecordsPreserved": 7,
+  "deviceIO": false,
+  "verificationScope": "Offline archive and AP binary audit."
+}
