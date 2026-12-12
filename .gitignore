@@ -29,8 +29,5 @@
 *.p7b
 *.cer
 **/.cxx/
-**/.hvigor/
-**/oh_modules/
 **/.idea/
 **/local.properties
-/harmony-sdk/build-profile.json5

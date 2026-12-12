@@ -1,4 +1,4 @@
 interface:
-  display_name: "Turbo IO · 雷鸟 iO"
-  short_description: "安装和启动雷鸟 iO 非官方客户端，检查依赖并配置语音与电脑桥接"
-  default_prompt: "使用 $turbo-io 帮我安装并启动 Turbo IO，先检查环境并跑通不需要眼镜的 Web 预览。"
+  display_name: "Turbo IO · 雷鸟 iOS V2"
+  short_description: "选择宿主版本并构建、测试雷鸟 AI iOS 扩展"
+  default_prompt: "使用 $turbo-io 核对我的雷鸟 AI iOS 版本，并构建和验证对应的 Turbo IO 扩展。"

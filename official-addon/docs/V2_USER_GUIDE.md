@@ -694,19 +694,6 @@ TIO_AMAP_ENABLED=1 bash official-addon/build.sh embedded
 4. 前 3 秒完整显示，之后小提示，约 10 秒释放亮屏保持；不是常亮，到时空闲才提醒，重启眼镜会中断本轮。
 5. **手机本机** 模式只本地计时，切后台返回不重置，但没有手机后台提醒，也不发眼镜命令，不能与眼镜独立模式混为一谈。
 
-### 12.3 Android 不套用 iOS 教程
-
-Android 路线见 [android-addon/README.md](../../android-addon/README.md) 与 [逐步安装 / 刷写教程](../../android-addon/docs/INSTALL_AND_FLASH.md)。依赖、构建输出、宿主兼容和安装方式独立；本手册的 IPA、Mach-O、dylib、Apple 签名、Sideloadly 不适用。不要把 iOS 功能验收外推为 Android 已实现。
-
-1. 从 Android README 指定 Release 核对 APK 与摘要；公开 APK 已含扩展，不必再合并 iOS 插件。
-2. 先备份旧 App 数据。签名与官方不同，不能保证覆盖安装；遇冲突不承诺无损迁移。
-3. 按 Android 专用教程安装、登录、连接，并检查对应菜单和自己配置的模型 / 服务。
-4. 先验收 APK 与官方连接，不将安装成功视为音乐、阅读、导航或固件已匹配。
-5. GUARD-07 / TAP1 是独立高风险分支，不是 APK 安装必做项。升级后需按专用教程完成自然返回首页、只读回查、显示 TEST 与 `LOCKED / 授权0 / 结果保护未开始` 核对，再进行日常功能测试；状态不明不释放保护。
-6. 源码构建需 JDK、Android SDK platform 36 / build-tools 36.0.0、apktool 等，产物仍需自己的 `zipalign` / `apksigner` 签名；保持同一签名密钥才可能覆盖自己旧版本。
-
-公开 Android 移除了微信读书网页正文适配及专属字幕地址；不要照私用演示期待这些入口。详细源码命令和精确输入摘要在 Android README / 参考附录，不复用历史 1.0.4 的流程。
-
 ---
 
 <a id="s13"></a>
@@ -799,7 +786,7 @@ Key 存钥匙串不代表服务端没有日志；清空扩展上下文不清除�
 | 知识库 | [knowledge-bridge README](../knowledge-bridge/README.md)、[可选模块参考](V2_OPTIONAL_MODULES_REFERENCE.md) |
 | 导航 | [NAVIGATION](NAVIGATION.md)、[NAVIGATION_BACKGROUND](NAVIGATION_BACKGROUND.md) |
 | 本地翻译 | [local-translation README](../local-translation/README.md) |
-| 固件分支 / FOCUS / Android | [可选模块参考](V2_OPTIONAL_MODULES_REFERENCE.md)、[FOCUS README](../focus-edition/README.md)、[Android README](../../android-addon/README.md) |
+| 固件分支 / FOCUS | [可选模块参考](V2_OPTIONAL_MODULES_REFERENCE.md)、[FOCUS README](../focus-edition/README.md)、[Android README](https://github.com/Fnckerpoi/Cheater-IO/blob/android/android-addon/README.md) |
 | 安全、验证与许可 | [SECURITY](SECURITY.md)、[VALIDATION](VALIDATION.md)、[项目许可](../../LICENSE) |
 
 旧版发布说明可能仅列 1.0.2 或保留旧 UI 提示；以当前源码、兼容表、各分支最新说明为准，遇到矛盾先停止，不默认放宽门禁。

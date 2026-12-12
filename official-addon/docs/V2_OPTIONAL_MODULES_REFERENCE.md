@@ -4,10 +4,9 @@
 
 ## 先看平台与固件边界
 
-- **iOS 与 Android 是两套不同集成。** iOS 使用 `official-addon/` 的 Objective-C 动态库和 `official-addon/package.mjs`；Android 使用仓库根目录的 `android-addon/` APK 工具链。这里所说的 Android README 实际路径是 [`android-addon/README.md`](../../android-addon/README.md)，仓库不存在 `official-addon/android-addon/README.md`。不要把 Android APK 步骤、宿主版本或固件门禁套到 iOS，反之亦然。[iOS 总说明](../README.md) · [Android README](../../android-addon/README.md)
-- **普通构建不启用固件实验入口，也不自动刷固件。** TNV1、TMU1、TFP1 都要求显式编译门禁及打包目标；Android GUARD-07/TAP1 也有独立保护流程。知识库、本地翻译和 iOS 导航后台生命周期修复本身不要求刷眼镜固件。[iOS build.sh](../build.sh) · [FOCUS build.sh](../focus-edition/build.sh) · [Android README](../../android-addon/README.md) · [导航后台说明](NAVIGATION_BACKGROUND.md)
+- **普通构建不启用固件实验入口，也不自动刷固件。** TNV1、TMU1、TFP1 都要求显式编译门禁及打包目标；Android GUARD-07/TAP1 也有独立保护流程。知识库、本地翻译和 iOS 导航后台生命周期修复本身不要求刷眼镜固件。[iOS build.sh](../build.sh) · [FOCUS build.sh](../focus-edition/build.sh) · [Android README](https://github.com/Fnckerpoi/Cheater-IO/blob/android/android-addon/README.md) · [导航后台说明](NAVIGATION_BACKGROUND.md)
 - **固件包不可混用。** TNV1、TMU1、TWR1、TFP1/FOCUS-04、TAP1-TEST-01 是不同候选及门禁；不得用另一个版本的宏、包参数、授权码或 ZIP 替代。仅 AP 内容有变化不代表 OTA 只写 AP，也不代表可救砖。下载后只按各自 README 的固定发布文件和摘要核验；校验通过不等于已获准安装。[TNV1](../../firmware-research/strix-1.0.4.12/native-navigation/README.md) · [TMU1](../../firmware-research/strix-1.0.4.12/native-navigation/music/README.md) · [TWR1](../../firmware-research/strix-1.0.4.12/native-navigation/weread/README.md) · [FOCUS-04/TFP1 配套说明](../focus-edition/README.md) · [TFP1 精确包校验](../package.mjs)
-- **精确配对先于功能预期。** 当前资料明确给出的 iOS 研究组合主要是官方雷鸟 AI iOS 1.0.5（201）与 Strix OS 1.0.4.12；TNV1 还明确限定雷鸟 iO / RayNeo iO。TMU1/TWR1 README 给出固件基线和功能包名，但没有写出精确眼镜型号；FOCUS-04 配套 README 固定 iOS 宿主与 TFP1 固件，但没有给出精确眼镜型号；Android README 固定 Android 官方 App 1.0.5（201），但没有给出 TAP1 的精确眼镜型号。不能据此推断任意 RayNeo 设备可刷。未满足对应 README 的精确宿主、固件和设备条件时，停在只读源码或离线校验阶段。[iOS 版本门槛](../README.md) · [TNV1 适配范围](../../firmware-research/strix-1.0.4.12/native-navigation/README.md) · [FOCUS-04 配套范围](../focus-edition/README.md) · [Android 版本门槛](../../android-addon/README.md)
+- **精确配对先于功能预期。** 当前资料明确给出的 iOS 研究组合主要是官方雷鸟 AI iOS 1.0.5（201）与 Strix OS 1.0.4.12；TNV1 还明确限定雷鸟 iO / RayNeo iO。TMU1/TWR1 README 给出固件基线和功能包名，但没有写出精确眼镜型号；FOCUS-04 配套 README 固定 iOS 宿主与 TFP1 固件，但没有给出精确眼镜型号；Android README 固定 Android 官方 App 1.0.5（201），但没有给出 TAP1 的精确眼镜型号。不能据此推断任意 RayNeo 设备可刷。未满足对应 README 的精确宿主、固件和设备条件时，停在只读源码或离线校验阶段。[iOS 版本门槛](../README.md) · [TNV1 适配范围](../../firmware-research/strix-1.0.4.12/native-navigation/README.md) · [FOCUS-04 配套范围](../focus-edition/README.md) · [Android 版本门槛](https://github.com/Fnckerpoi/Cheater-IO/blob/android/android-addon/README.md)
 
 ## Codex 只读知识库参考服务
 
@@ -70,16 +69,6 @@
 **操作及成功判据。** 先按 `focus-edition/README.md` 核验 `StrixOS-1.0.4.12-TurboFocus-TFP1-FOCUS04-EXPERIMENTAL.zip`，再构建独立目录 dylib，并按 README 参数由使用者本地打包。TFP1 哈希由打包源码固定校验：`ad5054e3d7bda90e94d293bea882bd8dd5a125bcc8f42c13a59b2e149313c9e3`；构建宏不等于刷写授权。功能验收按 README 核对首页、四张功能卡、底栏、音乐/阅读/新闻/模型/TTS/导航/诊断及番茄入口；公开版整包没有再次安装到用户设备做回归。[FOCUS-04 操作与边界](../focus-edition/README.md) · [TFP1 精确哈希校验](../package.mjs)
 
 **边界。** 不和 TWR1、TMU1、TNV1 的固件包或手机门禁互换。默认 Key/Cookie/个人配置为空。功能模拟回归不等于多设备、长时续航、所有休眠/提醒条件或公开整包真机验收。[FOCUS-04 限制](../focus-edition/README.md) · [TFP1 配对验证](../package.mjs)
-
-## Android V2 插件与 TAP1-TEST-01
-
-**平台与入口。** Android 方案独立在仓库根目录 `android-addon/`，适配官方 Android App 1.0.5（201），不是 iOS 的 `.dylib`/签名合并流程。README 说明公开 APK 已包含扩展；APK 的应用签名不同，不能保证覆盖安装。音乐、阅读、导航等能力仍依赖各自匹配设备固件与使用者配置。[Android README](../../android-addon/README.md) · [主机版本校验](../../android-addon/package.mjs)
-
-**依赖与参数。** 源码构建需要 JDK、Node、Python 3、apktool、Android SDK platform 36 / build-tools 36.0.0、C 编译器及 README 指定的 Python SDK 依赖；输入 APK 必须是 1.0.5（201），README 给出输入 SHA-256 `770ba0793d31609aa1e4477db2f8a7aec2c8acc4d9c6ab43d57b0dfc720d3ab3`。流程使用 `ANDROID_SDK_ROOT`、可选 `TURBO_SDK_PYTHON`，先由 apktool 解包，再运行 `android-addon/build.sh`、`android-addon/package.mjs <官方 APK>`。生成物仍需使用自己的 `zipalign`/`apksigner` 签名；签名冲突前先自行备份数据。`package.mjs` 的返回状态标明 `installed:false`、`nonRootValidated:false`，所以打包报告不是设备验收。[Android 构建说明](../../android-addon/README.md) · [APK 打包实现](../../android-addon/package.mjs)
-
-**TAP1/门禁路线及成功判据。** README 另列 TAP1-TEST-01 固件候选、GUARD-07 OTA 流程；它不是普通 APK 安装的必然步骤。若使用者另行研究该 OTA，只能按 Android 文档引用的精确候选名与校验流程，不能用 iOS 的 TNV1/TMU1/TFP1 门禁。GUARD-07 更新后必须自然回首页、完成只读回查和显示 TEST 检查，确认 `LOCKED / 授权0 / 结果保护未开始` 后才可测日常功能；状态不明或更新未结束不得释放保护。Android README 本身没有给出 TAP1 对应的精确眼镜型号，需先以其专门安装文档和固件范围材料核对，不能从 Fold3 / Android 15 的手机反馈推断眼镜兼容性。[Android README](../../android-addon/README.md) · [源码 OTA 路由范围](../../android-addon/official-ota-source.mjs) · [GUARD-07 保护状态实现](../../android-addon/package-official-ota-preparation.py)
-
-**验收边界。** 文档记录 Fold3 / Android 15 对音乐、阅读测试文本、应用示例、导航和番茄的分别验收，并明确原厂天气、云端服务、长时后台、物理按键全覆盖、故障恢复未全量通过。用户实测刷写成功的是 GUARD-07 私用构建；公开 APK 删除网页正文适配和专属字幕地址，重新编译不等于重新真机刷写。公开 Android 路线不包含微信读书网页正文或 Cookie 入口。[Android 实测与不包含项](../../android-addon/README.md)
 
 ## 本次资料核查范围
 

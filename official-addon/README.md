@@ -34,7 +34,7 @@
 
 ## V2 增加了什么
 
-**iOS 必须准备合法兼容的未加密应用副本；可核对首页明确列出的原厂 IPA 输入或自行准备，不提供代砸壳服务。** 商店安装不等于取得可合并的未加密 Runner.app。准备好兼容副本后，可将本仓库和[首页提示词](../README.md#让-claude-code--codex-帮你接入)交给 Claude Code / Codex，按[分平台接入说明](../docs/AI_SETUP.md)检查和构建；缺少输入时先做预览，不跳过门槛。首页 Android 官方下载页不能替代 iOS 输入。
+**iOS 必须准备合法兼容的未加密应用副本；可核对首页明确列出的原厂 IPA 输入或自行准备，不提供代砸壳服务。** 商店安装不等于取得可合并的未加密 Runner.app。准备好兼容副本后，可将本仓库和[首页提示词](../README.md#让-claude-code--codex-帮你接入)交给 Claude Code / Codex，按[iOS V2 接入说明](../docs/AI_SETUP.md)检查和构建；缺少输入时先做预览，不跳过门槛。首页 Android 官方下载页不能替代 iOS 输入。
 
 ### 最新适配：官方 1.0.5（201）+ Strix OS 1.0.4.12
 
@@ -104,7 +104,7 @@ xcrun simctl launch booted io.turboio.research.preview
 
 ### 1. 兼容性门槛
 
-**本目录适配对象：iOS「雷鸟 AI 眼镜」1.0.5（Build 201）、1.0.4（Build 195）、1.0.2（Build 67）。其他iOS官方版本尚未适配；Android使用独立的 [android-addon](../android-addon/README.md)，不能套用此工具。** 这里的版本指官方 App，不是眼镜固件，也不是 Turbo IO V2 的版本号。
+**本目录适配对象：iOS「雷鸟 AI 眼镜」1.0.5（Build 201）、1.0.4（Build 195）、1.0.2（Build 67）。其他iOS官方版本尚未适配；Android使用独立的 [android-addon](https://github.com/Fnckerpoi/Cheater-IO/blob/android/android-addon/README.md)，不能套用此工具。** 这里的版本指官方 App，不是眼镜固件，也不是 Turbo IO V2 的版本号。
 
 - Bundle ID 为 `com.rayneo.venus.pub`；`1.0.5 / 201` 对应 Runner UUID `748fd301da603095a2449bd0558faca5`，`1.0.4 / 195` 对应 `261c8e78f9553d7d85f713b9082972cf`，`1.0.2 / 67` 对应 `eeea85e54114313cb65173c90a6b5d3c`。
 - 合并前核对源 App 的 `Info.plist` 中版本 / Build 组合。相同版本号仍需匹配对应 UUID；其他官方版本需要重新适配，不要修改版本号或跳过检查强行合并。

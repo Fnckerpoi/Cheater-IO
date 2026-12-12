@@ -3,7 +3,7 @@
 **试验用品，非开发者请勿刷。** 断电、中断、不兼容或程序缺陷都可能造成无法启动、失去OTA或需要返厂。仅改 AP 不能保证安全；原厂回滚不是救砖保证。
 
 - [APK、固件与校验文件](https://github.com/Turbo1123/Turbo-IO/releases/tag/android-105-guard07-tap1-test01)
-- [从安装 APK 到刷写、验收的完整教程](../../../android-addon/docs/INSTALL_AND_FLASH.md)
+- [从安装 APK 到刷写、验收的完整教程](https://github.com/Fnckerpoi/Cheater-IO/blob/android/android-addon/docs/INSTALL_AND_FLASH.md)
 - [仪表盘 / 四槽小应用 SDK 与20个模板](../../../docs/DEVELOPER_ECOSYSTEM.md)
 
 本次公开用户在2026-09-27以 Fold3 / Android 15、官方1.0.5（201）+ GUARD-07 实测成功的原样完整OTA。包含此前的 TAP1 有界小应用运行时及仪表盘能力；相对已使用的 TAP1 spacefix-c，只将菜单“显示测试”原位改为“显示TEST”，便于检查本轮刷入结果。
