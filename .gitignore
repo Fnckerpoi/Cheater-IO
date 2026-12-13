@@ -43,3 +43,17 @@
 # Accidental literal %SystemDrive% expansion artifacts
 %SystemDrive%/
 .memsearch/
+
+# Local RayNeo captures, manual extracts and firmware analysis
+/analysis-rayneo/current-screen.png
+/work/extract_manual.py
+/work/manual-extract.txt
+/work/probe-strings.py
+/work/probe-strings2.py
+/work/static-1.1.0.py
+/work/gqeiolgn/
+
+# Keep the independent verifier and its reference data under version control
+/work/port-10813/*
+!/work/port-10813/verify_10813_independent.py
+!/work/port-10813/verified_170_symbols.json
