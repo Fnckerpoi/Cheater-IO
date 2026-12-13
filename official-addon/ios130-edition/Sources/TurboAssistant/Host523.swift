@@ -2,9 +2,10 @@ import Foundation
 
 struct Host523Identity {
     static func matches(_ info: [String: Any]) -> Bool {
-        info["CFBundleIdentifier"] as? String == "com.rayneo.venus.pub"
-            && info["CFBundleShortVersionString"] as? String == "1.0.30"
-            && info["CFBundleVersion"] as? String == "523"
+        guard info["CFBundleIdentifier"] as? String == "com.rayneo.venus.pub",
+              let version = info["CFBundleShortVersionString"] as? String,
+              let build = info["CFBundleVersion"] as? String else { return false }
+        return (version == "1.1.1" && build == "586") || (version == "1.0.30" && build == "523")
     }
 }
 
@@ -31,6 +32,7 @@ struct Host523Identity {
     private var owner: UUID?
     private var sink: ((String?) -> Void)?
     private var visible = false
+    func owns(_ id: UUID) -> Bool { owner == id }
 
     func bind(_ receive: @escaping (String?) -> Void) -> UUID {
         let previous = visible ? sink : nil
@@ -76,7 +78,6 @@ import UIKit
     init(module: AssistantModule) {
         self.module = module
         super.init()
-        module.setCaptionHandler { [weak self] text in self?.captions.emit(text) }
         NotificationCenter.default.addObserver(self, selector: #selector(suspend),
             name: UIApplication.willResignActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(resume),
@@ -106,19 +107,42 @@ import UIKit
     @objc public func endChat() { answers.cancel() }
     @objc public func endHints() { module.cancelHint() }
 
-    @objc public func bindCaptions(_ receive: @escaping (String?) -> Void) -> NSUUID? {
-        guard active else { return nil }
-        return captions.bind(receive) as NSUUID
+    @objc public func finalVoice(_ text: String, session: String) {
+        if active { module.finalVoice(text, session: session) }
     }
 
-    @objc public func unbindCaptions(_ token: NSUUID) { captions.unbind(token as UUID) }
+    @objc public func endVoice() { module.voice.stop() }
 
-    @objc private func resume() { foreground = true }
+    @objc public func bindCaptions(_ receive: @escaping (String?) -> Void) -> NSUUID? {
+        guard active else { return nil }
+        module.setCaptionHandler(nil)
+        let token = captions.bind(receive)
+        module.setCaptionHandler { [weak self] text in self?.captions.emit(text) }
+        return token as NSUUID
+    }
+
+    @objc public func unbindCaptions(_ token: NSUUID) {
+        guard captions.owns(token as UUID) else { return }
+        module.setCaptionHandler(nil)
+        captions.unbind(token as UUID)
+    }
+
+    @objc public var pendingSensorClearID: NSUUID? { module.pendingClearID as NSUUID? }
+
+    @objc public func confirmSensorClear(_ requestID: NSUUID) -> Bool {
+        connected && module.confirmClear(requestID as UUID)
+    }
+
+    @objc private func resume() {
+        guard connected else { return }
+        foreground = true
+        module.resume()
+    }
 
     @objc private func suspend() {
         foreground = false
         endChat(); endHints()
-        module.stopSensor(); captions.close()
+        module.suspend(); module.setCaptionHandler(nil); captions.close()
     }
 
     @objc public func disconnect() {

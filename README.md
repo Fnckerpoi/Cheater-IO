@@ -6,6 +6,7 @@
 
 | 雷鸟 AI iOS | 开发入口 | 进度 |
 | --- | --- | --- |
+| **1.1.1（586）** | [iOS V2 三模块与构建说明](official-addon/ios130-edition/README.md) · [输入摘要](official-apps/ios/1.1.1/audit.json) | AA 工作台、Cortrix 知识库、SCADA 前台监控。集成包需重新签名，实机待验收。 |
 | **1.0.30（523）** | [523 迁移源码](official-addon/ios130-edition/README.md) · [原厂 IPA 与 10715/CROWN2 发布](https://github.com/Turbo1123/Turbo-IO/releases/tag/strix-10715-crown2) | 业务库与源码适配层已构建并通过模拟器测试。523 可安装集成包及真机闭环待验收。 |
 | **1.0.7（230）** | [APP107 构建](official-addon/ios107-edition/README.md) · [TMG2 实验 OTA](official-addon/ios107-edition/OTA.md) | 上游曾在匹配设备上确认 TMG2 升级。 |
 | **1.0.6（218）** | [TMIG1](official-addon/tmig1-edition/README.md) · [NAVS3](official-addon/navs3-edition/README.md) | 按所选扩展的固件配对与版本校验构建。 |

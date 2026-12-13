@@ -1,0 +1,26 @@
+{
+  "version": "1.1.1",
+  "build": "586",
+  "bundleID": "com.rayneo.venus.pub",
+  "minimumOSVersion": "16.0",
+  "architectures": [
+    "arm64"
+  ],
+  "encryptedMachOImages": 0,
+  "machOImages": 107,
+  "codeSignaturesRemaining": 107,
+  "codeResourcesFiles": 107,
+  "embeddedProvisioningProfiles": 0,
+  "appFrameworkSHA256": "d75b8a0da4f7c26035395ed7d3bb91a4d19364ce3f21be7dcc693603098ba34b",
+  "appFrameworkUUID": "b4248291ee103849812313369e079e68",
+  "runnerSHA256": "67bf3f5c42777d29acbd8035d59e561894fb3a897dfa667847a3f9122f937b3e",
+  "runnerUUID": "6edad5931b33358795040faa4e793cc4",
+  "archive": {
+    "name": "雷鸟 AI 眼镜_1.1.1.ipa",
+    "bytes": 448106372,
+    "sha256": "66bc2f3acfc93b11eccf91a37debbc31bbc3f6b9e9ee1182cb2d41e300dc6724"
+  },
+  "zipCRCVerified": true,
+  "archiveMembersVerified": 10399,
+  "scope": "User-provided IPA. All 107 arm64 images declare cryptid 0. Code signature data is present. Signature validity, provenance and device compatibility have not been verified."
+}
