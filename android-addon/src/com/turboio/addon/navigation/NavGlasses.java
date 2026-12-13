@@ -29,10 +29,10 @@ public final class NavGlasses {
     public static String status(){return note+(previousOutcome.isEmpty()?"":" · "+previousOutcome)+" · "+phase+" · 文字提交 "+textSubmitted+" / SDK完成 "+textCompleted;}
     public static String phase(){return phase;}
     public static boolean active(){return !phase.equals("idle");}
-    private static Object manager()throws Exception{return NavReflect.field(NavReflect.type(HostSymbols.MANAGER_CLASS),"h");}
+    private static Object manager()throws Exception{return NavReflect.field(NavReflect.type(HostSymbols.MANAGER_CLASS),HostSymbols.FIELD_MANAGER_SINGLETON);}
     private static String connected()throws Exception{
         List<?> list=(List<?>)NavReflect.call(NavReflect.type(HostSymbols.MANAGER_CLASS),HostSymbols.METHOD_GET_DEVICES);String found="";
-        for(Object d:list)if(Boolean.TRUE.equals(NavReflect.call(d,"b"))){if(!found.isEmpty())throw new IllegalStateException("multiple");found=(String)NavReflect.field(d,"a");}return found;
+        for(Object d:list)if(Boolean.TRUE.equals(NavReflect.call(d,HostSymbols.METHOD_DEVICE_CONNECTED))){if(!found.isEmpty())throw new IllegalStateException("multiple");found=(String)NavReflect.field(d,"a");}return found;
     }
     public static String connection(){try{return connected().isEmpty()?"眼镜未连接":"已找到官方连接";}catch(Exception e){return "连接信息不可用";}}
     public static final class Handle {

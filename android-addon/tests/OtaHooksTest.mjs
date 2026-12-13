@@ -57,4 +57,25 @@ assert.match(fResult136,/\.method public final turboioOriginal_w/);
 assert.match(fResult136,/invoke-virtual\/range \{p0 \.\. p4\}, Lcom\/ffalconxr\/mercury\/coreconnect\/y;->turboioOriginal_w\(Ljava\/io\/File;Ljava\/lang\/String;Lxb\/q;Ljava\/lang\/String;\)Ljava\/lang\/String;/);
 assert.equal(fileHookFor({version:'1.0.36'},fResult136).split('.method public final turboioOriginal_w').length,2);
 assert.throws(()=>fileHookFor({version:'1.0.36'},f136.replace('Lxb/q;','Lmc/q;')),/ABI mismatch/);
-console.log('OTA wrapper tests passed (including 1.0.36); exact ABI checked again before package mutation.');
+
+// 1.1.0 (579): queue a1.s(x0), file y.C(File,String,kc/q,String)
+const q110='.class public Lcom/ffalconxr/mercury/coreconnect/a1;\n.method public static s(Lcom/ffalconxr/mercury/coreconnect/x0;)V\n .locals 0\n return-void\n.end method\n';
+const qResult110=queueHookFor({version:'1.1.0'},q110);
+assert.match(qResult110,/\.method public static turboioOriginal_s/);
+assert.match(qResult110,/invoke-static \{p0\}, Lcom\/ffalconxr\/mercury\/coreconnect\/a1;->turboioOriginal_s\(Lcom\/ffalconxr\/mercury\/coreconnect\/x0;\)V/);
+assert.equal(queueHookFor({version:'1.1.0'},qResult110).split('.method public static turboioOriginal_s').length,2);
+assert.ok(qResult110.indexOf('QueueTap;->allow')<qResult110.indexOf('OfficialOtaBridge;->allowQueue'));
+assert.ok(qResult110.indexOf('OfficialOtaPreparation;->allowQueue')<qResult110.indexOf('OtaController;->allowQueue'));
+assert.throws(()=>queueHookFor({version:'1.1.0'},q110.replace('x0;','y0;')),/ABI mismatch/);
+assert.throws(()=>queueHookFor({version:'1.1.0'},q136),/ABI mismatch/);
+assert.throws(()=>queueHookFor({version:'1.0.36'},q110),/ABI mismatch/);
+const f110='.class public Lcom/ffalconxr/mercury/coreconnect/y;\n.method public final C(Ljava/io/File;Ljava/lang/String;Lkc/q;Ljava/lang/String;)Ljava/lang/String;\n .locals 0\n return-object p1\n.end method\n';
+const fResult110=fileHookFor({version:'1.1.0'},f110);
+assert.match(fResult110,/\.method public final turboioOriginal_C/);
+assert.match(fResult110,/invoke-virtual\/range \{p0 \.\. p4\}, Lcom\/ffalconxr\/mercury\/coreconnect\/y;->turboioOriginal_C\(Ljava\/io\/File;Ljava\/lang\/String;Lkc\/q;Ljava\/lang\/String;\)Ljava\/lang\/String;/);
+assert.equal(fileHookFor({version:'1.1.0'},fResult110).split('.method public final turboioOriginal_C').length,2);
+assert.equal(fileHookFor({version:'1.1.0'},fResult110).split('allowFile').length,3);
+assert.throws(()=>fileHookFor({version:'1.1.0'},f110.replace('Lkc/q;','Lxb/q;')),/ABI mismatch/);
+assert.throws(()=>fileHookFor({version:'1.1.0'},f136),/ABI mismatch/);
+assert.throws(()=>fileHookFor({version:'1.0.36'},f110),/ABI mismatch/);
+console.log('OTA wrapper tests passed (including 1.0.36 and 1.1.0/579); exact ABI checked again before package mutation.');

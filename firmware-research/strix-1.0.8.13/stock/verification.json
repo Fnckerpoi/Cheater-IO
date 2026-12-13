@@ -1,0 +1,291 @@
+{
+  "target": "1.0.8.13",
+  "verifiedAtUtc": "2026-12-13T01:50:34+00:00",
+  "method": "anonymous TCL1-HMAC-SHA256 signed GET, no account headers, no device modification",
+  "channel": {
+    "name": "xrlauncherhwapi",
+    "host": "https://hwxr-o.api.leiniao.com",
+    "path": "/xrlauncherhwapi/v1/signApi/gray/upgrade",
+    "xtclApp": "xr-launcher-hw-api"
+  },
+  "query": "packageType=firmware&packageName=strix+OS&versionCode=01.00.07.0022&deviceType=android&appType=RayNeoAI&appVersion=01.01.00.0579&glassesType=S3&glassesOsVersion=01.00.07.0022",
+  "glassesCurrentCodename": "1.0.7.22",
+  "glassesCurrentVersionDotted": "01.00.07.0022",
+  "hostApp": {
+    "package": "com.rayneo.venus.pub",
+    "versionName": "1.1.0",
+    "versionCode": 579,
+    "build": "official release, not re-signed"
+  },
+  "phone": {
+    "model": "HUAWEI YAL-AL10",
+    "rooted": false
+  },
+  "card": {
+    "taskId": 316,
+    "taskName": "ROM OTA6 1.0.8.13",
+    "versionName": "0100080013",
+    "versionCode": 100080013,
+    "upgradeType": 1,
+    "userScope": 1,
+    "apkSize": 11344686,
+    "apkMd5": "41bae08e06232d2872abb68ba5d10d17",
+    "downloadUrl": "https://file-tdp-ffalcon-asia-o.api.leiniao.com/res/528dade0/thirdapk_41bae08e06232d2872abb68ba5d10d17.zip",
+    "dependList": [
+      {
+        "appName": "雷鸟 AI 眼镜",
+        "packageName": "com.rayneo.venus.pub",
+        "resourceType": "APK",
+        "startVersion": 101000579
+      },
+      {
+        "appName": "IOS-雷鸟 AI 眼镜",
+        "packageName": "com.rayneo.venus.pub",
+        "resourceType": "IPA",
+        "startVersion": 101000579
+      },
+      {
+        "appName": "homs_雷鸟AI眼镜",
+        "packageName": "com.rayneo.venus.hmos",
+        "resourceType": "APP",
+        "startVersion": 101000579
+      }
+    ]
+  },
+  "archive": {
+    "file": "Strix-OS-public-ip-gqeiolgn-original-10813.zip",
+    "bytes": 11344686,
+    "md5": "41bae08e06232d2872abb68ba5d10d17",
+    "sha256": "a5ec3bfdae446fdb7bdcdae1c1def7e13c3b76e903258297c02e8510741dccce"
+  },
+  "checks": {
+    "sizeEqualsApkSize": true,
+    "md5EqualsApkMd5": true,
+    "cdnFilenameCarriesMd5": true,
+    "payloadManifestTotal": 23,
+    "payloadManifestPassed": 23,
+    "extraEntriesBeyondManifest": [],
+    "allPassed": true
+  },
+  "payloads": [
+    {
+      "name": "nuttx_ap.bin",
+      "burnPath": "",
+      "size": 9381736,
+      "expectSize": 9381736,
+      "md5": "fe56ddc50a5df265bc03c24941243e75",
+      "expectMd5": "fe56ddc50a5df265bc03c24941243e75",
+      "ok": true
+    },
+    {
+      "name": "nuttx_bth.bin",
+      "burnPath": "",
+      "size": 1279712,
+      "expectSize": 1279712,
+      "md5": "f4170ed30a4d8fae5e835826737e5891",
+      "expectMd5": "f4170ed30a4d8fae5e835826737e5891",
+      "ok": true
+    },
+    {
+      "name": "nuttx_apc1.bin",
+      "burnPath": "",
+      "size": 1457120,
+      "expectSize": 1457120,
+      "md5": "e4faa8ae41b07bcc719de1c67b75c14b",
+      "expectMd5": "e4faa8ae41b07bcc719de1c67b75c14b",
+      "ok": true
+    },
+    {
+      "name": "nuttx_ota.bin",
+      "burnPath": "",
+      "size": 544324,
+      "expectSize": 544324,
+      "md5": "699d45257722aa3f40e5645ade4af15a",
+      "expectMd5": "699d45257722aa3f40e5645ade4af15a",
+      "ok": true
+    },
+    {
+      "name": "pil_algo_vad_demo.dll",
+      "burnPath": "",
+      "size": 433452,
+      "expectSize": 433452,
+      "md5": "559d54951e24fda1bbd37ca07f33cd6e",
+      "expectMd5": "559d54951e24fda1bbd37ca07f33cd6e",
+      "ok": true
+    },
+    {
+      "name": "nand_10cdf999907596622ddb53b0a3d4ac23.txt",
+      "burnPath": "/mnt/nand_ota/place_holder.txt",
+      "size": 1,
+      "expectSize": 1,
+      "md5": "c4ca4238a0b923820dcc509a6f75849b",
+      "expectMd5": "c4ca4238a0b923820dcc509a6f75849b",
+      "ok": true
+    },
+    {
+      "name": "nand_d7d52b8942f46328550b0da95c9b9ce8.bin",
+      "burnPath": "/mnt/nand_resource/bt_controller.bin",
+      "size": 613996,
+      "expectSize": 613996,
+      "md5": "370781c3b85831c97890dc6806f90954",
+      "expectMd5": "370781c3b85831c97890dc6806f90954",
+      "ok": true
+    },
+    {
+      "name": "nand_2329a1ef7706aaadeaeeab20e9bea1af.bin",
+      "burnPath": "/mnt/nand_resource/cb_fw_venus.bin",
+      "size": 114592,
+      "expectSize": 114592,
+      "md5": "5055bfbe6f47f730714b8e308baf7dfc",
+      "expectMd5": "5055bfbe6f47f730714b8e308baf7dfc",
+      "ok": true
+    },
+    {
+      "name": "nand_532af0e73048eb5692b1c7397c692b00.bin",
+      "burnPath": "/mnt/nand_resource/fac_test_img.bin",
+      "size": 1,
+      "expectSize": 1,
+      "md5": "93b885adfe0da089cdf634904fd59f71",
+      "expectMd5": "93b885adfe0da089cdf634904fd59f71",
+      "ok": true
+    },
+    {
+      "name": "nand_41a5d806395d34c97b8f6d76ba7a22a7.bin",
+      "burnPath": "/mnt/nand_resource/harfbuzz_ucd.bin",
+      "size": 34872,
+      "expectSize": 34872,
+      "md5": "d96c71db91d6a34a0bc8992a7f981374",
+      "expectMd5": "d96c71db91d6a34a0bc8992a7f981374",
+      "ok": true
+    },
+    {
+      "name": "hifi.bin",
+      "burnPath": "/mnt/nand_resource/hifi.bin",
+      "size": 1461920,
+      "expectSize": 1461920,
+      "md5": "48875f980a99b02cc4604e7713f43a52",
+      "expectMd5": "48875f980a99b02cc4604e7713f43a52",
+      "ok": true
+    },
+    {
+      "name": "nand_58b5de32ba93fed1b6c38a2813cd905a.bin",
+      "burnPath": "/mnt/nand_resource/images.bin",
+      "size": 480151,
+      "expectSize": 480151,
+      "md5": "0bd1d92246dc84ec98717bda7369c965",
+      "expectMd5": "0bd1d92246dc84ec98717bda7369c965",
+      "ok": true
+    },
+    {
+      "name": "nand_59e1d8e365ac2c29a834876edf9ada62.bin",
+      "burnPath": "/mnt/nand_resource/libunibreak_props.bin",
+      "size": 81988,
+      "expectSize": 81988,
+      "md5": "750f06e0ec9c6182c8cc7162023aa1f0",
+      "expectMd5": "750f06e0ec9c6182c8cc7162023aa1f0",
+      "ok": true
+    },
+    {
+      "name": "nand_cd8b9eebc2fbdafba2d8e12e8441d977",
+      "burnPath": "/mnt/nand_resource/loadable/libs/amap_rtos_sdk",
+      "size": 775556,
+      "expectSize": 775556,
+      "md5": "31c30fb355b61f8f202c887442a46a93",
+      "expectMd5": "31c30fb355b61f8f202c887442a46a93",
+      "ok": true
+    },
+    {
+      "name": "nand_d70beb59d2e7da99e89418be2d14f13e.bin",
+      "burnPath": "/mnt/nand_resource/lotties.bin",
+      "size": 700738,
+      "expectSize": 700738,
+      "md5": "d56aaadd6f43806df57aeacace20a86a",
+      "expectMd5": "d56aaadd6f43806df57aeacace20a86a",
+      "ok": true
+    },
+    {
+      "name": "nand_b27a354ee4ff7e29aff6fdb3bdd0e8ba.bin",
+      "burnPath": "/mnt/nand_resource/ota/ota_installer_progress.bin",
+      "size": 5616,
+      "expectSize": 5616,
+      "md5": "979b84179d9a1b3f41144f35c985c07d",
+      "expectMd5": "979b84179d9a1b3f41144f35c985c07d",
+      "ok": true
+    },
+    {
+      "name": "nand_4e5ad17dec523bd13d48e0063c7f1781.dll",
+      "burnPath": "/mnt/nand_resource/pil_algo_up_demo_nand.dll",
+      "size": 513132,
+      "expectSize": 513132,
+      "md5": "b15acb388f5cf531b334488801e2a16a",
+      "expectMd5": "b15acb388f5cf531b334488801e2a16a",
+      "ok": true
+    },
+    {
+      "name": "nand_09850848f765a178aeaed0dc7ecb6e12.dll",
+      "burnPath": "/mnt/nand_resource/pil_algo_wakeup_dll_nand.dll",
+      "size": 287560,
+      "expectSize": 287560,
+      "md5": "2604a139127eee21e742e1360cbcde98",
+      "expectMd5": "2604a139127eee21e742e1360cbcde98",
+      "ok": true
+    },
+    {
+      "name": "smf.json",
+      "burnPath": "/mnt/nand_resource/smf.json",
+      "size": 24021,
+      "expectSize": 24021,
+      "md5": "8d81b3498915752811fdd20ee51bc81f",
+      "expectMd5": "8d81b3498915752811fdd20ee51bc81f",
+      "ok": true
+    },
+    {
+      "name": "nand_38cca9f1138bbd5a523d1516888e673e.rnp",
+      "burnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.gold_miner.rnp",
+      "size": 311360,
+      "expectSize": 311360,
+      "md5": "a2ed080319add85edf792263943a60a8",
+      "expectMd5": "a2ed080319add85edf792263943a60a8",
+      "ok": true
+    },
+    {
+      "name": "nand_586104c4065c07b45d80331facc56a3a.rnp",
+      "burnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.liteos.musechat.rnp",
+      "size": 903232,
+      "expectSize": 903232,
+      "md5": "292678aa81de21e935c04692bee1fb2d",
+      "expectMd5": "292678aa81de21e935c04692bee1fb2d",
+      "ok": true
+    },
+    {
+      "name": "nand_997e0f8d64fbc5e465c72dc637f6eb53.rnp",
+      "burnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.mini_block.rnp",
+      "size": 224832,
+      "expectSize": 224832,
+      "md5": "542d718caa97c50df2a4cce189b738b3",
+      "expectMd5": "542d718caa97c50df2a4cce189b738b3",
+      "ok": true
+    },
+    {
+      "name": "nand_bc9b0d0f8119e868d7ccb239827b31fb.rnp",
+      "burnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.virtual_pet.rnp",
+      "size": 334400,
+      "expectSize": 334400,
+      "md5": "2a7fd5053d4e8ab10a4374fedfb6c1c4",
+      "expectMd5": "2a7fd5053d4e8ab10a4374fedfb6c1c4",
+      "ok": true
+    }
+  ],
+  "apPayloadBytes": 9381736,
+  "regionVariant": {
+    "tested": "region=cn, locale=zh-CN headers on same hw channel",
+    "taskIdSame": true,
+    "apkMd5Same": true,
+    "downloadUrlSame": true,
+    "difference": "updateDesc text only (Chinese vs English); CN main channel xrlauncherapi returned nginx 401 anonymously this round"
+  },
+  "notVerified": [
+    "CN main channel (xrlauncher-o.api.leiniao.com/xrlauncherapi) card not independently obtained: nginx 401 with manual credentials",
+    "no flash / no device write / no on-glasses boot test of this package"
+  ]
+}

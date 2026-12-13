@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "dual-sdk-acceptance",
+  "date": "",
+  "identity": {
+    "firmwareCodename": "",
+    "hostVersion": "",
+    "hostCode": 0,
+    "hostApkSha256": "",
+    "buildType": "",
+    "rpkAppId": "com.cheaterio.park",
+    "rpkVersion": "",
+    "sdk": { "coreVersion": "", "apiLevel": 0, "minRuntimeVersion": "" },
+    "signingCertFingerprint": "",
+    "transportMode": ""
+  },
+  "checks": { "mode1_official": [], "mode2_gateway": [], "mode3_fusion": [], "android_host": [] },
+  "evidence": {
+    "staticBaselineMatch": null,
+    "packagingAllowed": null,
+    "installed": false,
+    "flashed": false,
+    "runtimeValidated": false,
+    "receiptPaths": [],
+    "outputSha256": ""
+  },
+  "report": { "verified": [], "unverified": [], "failed": [] },
+  "notes": "exit 0 = static baseline only; not device acceptance. installed/flashed/runtimeValidated stay false until actually performed."
+}

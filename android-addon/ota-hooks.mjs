@@ -17,17 +17,22 @@ export function wrapExact(text, header, original, body) {
 }
 
 export function queueHookFor(profile, text) {
+  const is110 = profile?.version === "1.1.0";
   const is136 = profile?.version === "1.0.36";
   const is120 = profile?.version === "1.0.20" || profile?.version === "1.0.30";
   const is107 = profile?.version === "1.0.7";
-  const header = is136
+  const header = is110
+    ? ".method public static s(Lcom/ffalconxr/mercury/coreconnect/x0;)V"
+    : is136
     ? ".method public static s(Lcom/ffalconxr/mercury/coreconnect/y0;)V"
     : is120
     ? ".method public static s(Lcom/ffalconxr/mercury/coreconnect/v0;)V"
     : is107
     ? ".method public static o(LY3/S;)V"
     : ".method public static o(LE3/Q;)V";
-  const originalCall = is136
+  const originalCall = is110
+    ? "invoke-static {p0}, Lcom/ffalconxr/mercury/coreconnect/a1;->turboioOriginal_s(Lcom/ffalconxr/mercury/coreconnect/x0;)V"
+    : is136
     ? "invoke-static {p0}, Lcom/ffalconxr/mercury/coreconnect/b1;->turboioOriginal_s(Lcom/ffalconxr/mercury/coreconnect/y0;)V"
     : is120
     ? "invoke-static {p0}, Lcom/ffalconxr/mercury/coreconnect/y0;->turboioOriginal_s(Lcom/ffalconxr/mercury/coreconnect/v0;)V"
@@ -38,7 +43,7 @@ export function queueHookFor(profile, text) {
   return wrapExact(
     text,
     header,
-    (is136 || is120) ? "turboioOriginal_s" : "turboioOriginal_o",
+    (is110 || is136 || is120) ? "turboioOriginal_s" : "turboioOriginal_o",
     `    .locals 1
     :ota_try
     invoke-static {p0}, Lcom/turboio/addon/QueueTap;->allow(Ljava/lang/Object;)Z
@@ -78,11 +83,14 @@ export function queueHookFor(profile, text) {
 }
 
 export function fileHookFor(profile, text) {
+  const is110 = profile?.version === "1.1.0";
   const is136 = profile?.version === "1.0.36";
   const is130 = profile?.version === "1.0.30";
   const is120 = profile?.version === "1.0.20";
   const is107 = profile?.version === "1.0.7";
-  const header = is136
+  const header = is110
+    ? ".method public final C(Ljava/io/File;Ljava/lang/String;Lkc/q;Ljava/lang/String;)Ljava/lang/String;"
+    : is136
     ? ".method public final w(Ljava/io/File;Ljava/lang/String;Lxb/q;Ljava/lang/String;)Ljava/lang/String;"
     : is130
     ? ".method public final w(Ljava/io/File;Ljava/lang/String;Lmc/q;Ljava/lang/String;)Ljava/lang/String;"
@@ -91,8 +99,10 @@ export function fileHookFor(profile, text) {
     : is107
     ? ".method public final u(Ljava/io/File;Ljava/lang/String;Lk4/q;Ljava/lang/String;)Ljava/lang/String;"
     : ".method public final v(Ljava/io/File;Ljava/lang/String;LQ3/q;Ljava/lang/String;)Ljava/lang/String;";
-  const originalName = (is136 || is130) ? "turboioOriginal_w" : is107 ? "turboioOriginal_u" : "turboioOriginal_v";
-  const originalCall = is136
+  const originalName = is110 ? "turboioOriginal_C" : (is136 || is130) ? "turboioOriginal_w" : is107 ? "turboioOriginal_u" : "turboioOriginal_v";
+  const originalCall = is110
+    ? "invoke-virtual/range {p0 .. p4}, Lcom/ffalconxr/mercury/coreconnect/y;->turboioOriginal_C(Ljava/io/File;Ljava/lang/String;Lkc/q;Ljava/lang/String;)Ljava/lang/String;"
+    : is136
     ? "invoke-virtual/range {p0 .. p4}, Lcom/ffalconxr/mercury/coreconnect/y;->turboioOriginal_w(Ljava/io/File;Ljava/lang/String;Lxb/q;Ljava/lang/String;)Ljava/lang/String;"
     : is130
     ? "invoke-virtual/range {p0 .. p4}, Lcom/ffalconxr/mercury/coreconnect/w;->turboioOriginal_w(Ljava/io/File;Ljava/lang/String;Lmc/q;Ljava/lang/String;)Ljava/lang/String;"

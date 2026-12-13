@@ -85,7 +85,7 @@ public final class GlassesLog {
         Map<String,Object> json=new LinkedHashMap<>();json.put("cmd","start_log_task");json.put("payload",payload);byte[] packet=A2uiFrame.packet(16,seq,json);
         if(packet==null){changed("未发送：官方传输ABI不可用");return;}
         // Resolve the whole host send path before arming ownership, so an ABI failure never leaves a stuck round.
-        try{manager=NavReflect.field(NavReflect.type(HostAbi.manager()),"h");Object business=NavReflect.call(NavReflect.type(HostAbi.business()),"valueOf","LOG_REPORT"),priority=NavReflect.call(NavReflect.type(HostAbi.priority()),"valueOf","NORMAL");
+        try{manager=NavReflect.field(NavReflect.type(HostAbi.manager()),HostAbi.managerField());Object business=NavReflect.call(NavReflect.type(HostAbi.business()),"valueOf","LOG_REPORT"),priority=NavReflect.call(NavReflect.type(HostAbi.priority()),"valueOf","NORMAL");
             message=NavReflect.make(HostAbi.message(),packet,UUID.randomUUID().toString(),device,business,null,priority,false,false,null,null);}
         catch(Exception e){changed("未发送：官方传输ABI不可用");return;}
         // Verify the previous archive (32 MiB SHA-256) before taking the lock that host-thread consume() needs.

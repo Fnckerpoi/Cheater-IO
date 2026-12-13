@@ -1,0 +1,14 @@
+[
+  {
+    "channel": "hw",
+    "status": 200,
+    "query": "packageType=firmware&packageName=strix+OS&versionCode=01.00.07.0022&deviceType=android&appType=RayNeoAI&appVersion=01.01.00.0579&glassesType=S3&glassesOsVersion=01.00.07.0022",
+    "body": "{\"error_code\":1000,\"error_msg\":\"OK\",\"data\":{\"taskId\":316,\"taskName\":\"ROM OTA6 1.0.8.13\",\"appName\":\"Strix OS\",\"packageName\":\"Strix OS\",\"versionName\":\"0100080013\",\"versionCode\":100080013,\"upgradeType\":1,\"userScope\":1,\"updateDesc\":\"【重点功能】\\n1. 提词器支持更大字号、更窄文本宽度，适应不同阅读习惯；\\n2. 导航：支持跨境服务自动切换；\\n3. 看板：股票看板新增 ETF 行情，天气与世界时钟支持添加多个城市；\\n【体验优化与修复】\\n1. 通知与蓝牙：来源分组展示，规则说明更清晰；配对、回连与通知接收更稳定；\\n2. 提词器：滚动更稳定，弱网断连提示更及时；\\n3. 健康看板：优化后台刷新，数据更新更及时（仅 iOS 版本）。\",\"appIcon\":\"https://file-xr-launcher-asia-o.api.leiniao.com/97/xr-launcher-hw/018751179469000021058086619.PNG\",\"apkSize\":11344686,\"downloadUrl\":\"https://file-tdp-ffalcon-asia-o.api.leiniao.com/res/528dade0/thirdapk_41bae08e06232d2872abb68ba5d10d17.zip\",\"apkMd5\":\"41bae08e06232d2872abb68ba5d10d17\",\"appDesc\":\"<p><br></p>\",\"appImages\":null,\"dependList\":[{\"appName\":\"雷鸟 AI 眼镜\",\"packageName\":\"com.rayneo.venus.pub\",\"resourceType\":\"APK\",\"startVersion\":101000579},{\"appName\":\"IOS-雷鸟 AI 眼镜\",\"packageName\":\"com.rayneo.venus.pub\",\"resourceType\":\"IPA\",\"startVersion\":101000579},{\"appName\":\"homs_雷鸟AI眼镜\",\"packageName\":\"com.rayneo.venus.hmos\",\"resourceType\":\"APP\",\"startVersion\":101000579}],\"phoneFactoryUrl\":null}}"
+  },
+  {
+    "channel": "main",
+    "status": 401,
+    "query": "packageType=firmware&packageName=strix+OS&versionCode=01.00.07.0022&deviceType=android&appType=RayNeoAI&appVersion=01.01.00.0579&glassesType=S3&glassesOsVersion=01.00.07.0022",
+    "body": "<html>\r\n<head><title>401 Authorization Required</title></head>\r\n<body>\r\n<center><h1>401 Authorization Required</h1></center>\r\n</body>\r\n</html>\r\n"
+  }
+]

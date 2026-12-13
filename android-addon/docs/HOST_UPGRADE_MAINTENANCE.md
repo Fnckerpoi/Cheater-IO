@@ -9,6 +9,8 @@
 | 1.0.7 | 230 | `30239f65d910cf7008cfdf6cfacd5c068c5877068b4a637027786377a9ce4f91` | 已批准静态构建基线 | 已提取官方原始 APK，完成符号重定位、Java反射多版本解耦与 36/36 静态审计匹配；未进行新真机刷机验收 |
 | 1.0.20 | 309 | `05089c96fff1117a0fb9fe8bdc170ba5067bae3c91f8005bbc713440eac09673` | 原包静态审计与构建准入通过 | 新版 Mercury Coreconnect、事件 `o4.F` 与 OTA 队列 `y0.s` 已映射；Hook 位于 `classes3.dex`/`classes5.dex`，不代表 1.0.6.11 固件迁移或真机验收 |
 | 1.0.30 | 523 | `95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9` | 普通扩展宿主 | 固件页支持从 GitHub 下载或从本地选择 CROWN2 发布包，校验清单和 19 个载荷。[523 固件准备](CROWN2_OTA_DESIGN.md) |
+| 1.0.36 | 554 | `57152458e4f8de32625c0ffaca351315238c6e09460c3729683a47425fc7793e` | 普通扩展宿主 | T10722 CROWN2-R2（含菜单几何候选）离线 OTA，20 成员/19 载荷；未新增真机验收 |
+| 1.1.0 | 579 | `2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75` | 已批准静态构建基线（2026-12-13 新增） | 单例字段 `h`→`i`、设备已连接 `b()Z`→`c()Z`、业务枚举 `wb.h`→`jc.h`、包类 `y0`→`x0`、队列 `b1`→`a1`、事件 `r4.F`→`x4.F`、回调 `Lam0/k$c`→`Ltm0/d$c`、主动提示 `zl0/x`→`sm0/h0`；Hook 位于 `classes3.dex`/`classes5.dex`；配套 Strix OS 1.0.8.13 候选见 [CROWN2_OTA_DESIGN.md](CROWN2_OTA_DESIGN.md)；未签名、未安装、未刷机、未真机验收 |
 
 ## 日常命令
 
@@ -76,3 +78,39 @@ fixture 测试覆盖 schema、静态差异、失败关闭、未知 SHA、两入�
 新旧 guarded 的容器差异仅 marker DOS timestamp 共 4 字节，全部 payload 和 raw compressed streams 一致；这不是 bit-reproducible 构建，receipt 分别绑定各产物。若未来承诺字节可复现，须另行固定 marker 时间并验收，本轮不改产物。完整 PS 5.1 未签名链已测；PS 7、签名分支仍未测，真实 1.0.5 官方原件正例缺料，设备/Android 107 OTA 仍未验收。
 
 上传续轮最终诊断为 CONNECT 代理 RemoteDisconnected、0 字节发送；远端仍三个已核验小附件、缺 APK，所有上传任务停止，Release 保持私有草稿/prerelease 未公开。四文件发布资产未改。
+
+## 2026-12-13 迭代补充（1.1.0 / 579 与 Strix OS 1.0.8.13）
+
+### 本轮输入与产物
+
+- 官方输入：`analysis-rayneo/rayneo-1.1.0.apk`，474,008,031 字节，SHA-256 `2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75`；`aapt2 dump badging`：`com.rayneo.venus.pub`，versionCode 579、versionName 1.1.0、minSdk 29、targetSdk 36。
+- 扩展 dex：`tmg4_sources.py` 选出 166 个源文件 → JDK 17 `javac`（classpath `android-35.jar`）→ `jar` → `d8 --min-api 29`；`classes.dex` 1,213,408 字节，SHA-256 `11ebce2e61e6e01024267583c8b6a3d0e45f9b537329f002338cacb97e6ace7b`。
+- 未签名候选：`work/port-10813/apk-final/TurboIO-RayNeo-1.1.0-unsigned.apk`，503,727,713 字节，SHA-256 `b4a36142381b74e7f45b78dd204f8a74edaa9bea371023118b86c71d00dc2682`；收据 `package-report-1.1.0.json` 与独立复核 `independent-apk-verification.json` 同目录。隔离构建目录 `work\port-10813\apkwork-final\turbo-build-kWGPP5`。
+- 本轮实际驱动：`node work/port-10813/build-110.mjs final`（调用 `host-build.mjs` 的 `build()` + `publish()`）。等价的通用 CLI 形式：
+
+```powershell
+node android-addon/package.mjs C:\path\rayneo-1.1.0.apk --dex C:\path\classes.dex --java C:\path\java.exe --apktool C:\path\apktool_3.0.3.jar --python C:\path\python.exe --output-dir C:\reports\new-dir
+```
+
+两次独立完整构建（trial 与 final）产出同一 SHA-256，打包可复现。
+
+### 门禁与独立复核
+
+- `host-build.mjs` 四项检查全通过：admission / hostAbi / hookPlan / verifyApk；adapter `rayneo-1.1.0-579`，profile 摘要 SHA-256 `dfd78ba4986c48ddf13a193f3cf193bc0523c3a804ae96a0f62b165a90243bf2`；hook 槽位 `classes3.dex`、`classes5.dex`。
+- 独立复核脚本 `work/port-10813/verify_apk_independent.py`（不复用打包器判定）20 项全通过：官方 10,552 条目中 10,549 条字节不变、无条目删除；改动仅 `classes3.dex`/`classes5.dex`/`AndroidManifest.xml`；新增 34 条（`classes8.dex` 与 33 个白名单资产，逐条与仓库源字节一致）；`resources.arsc` 与 `lib/arm64-v8a/libapp.so` 字节不变；无残留官方签名文件；收据中 `installed`/`flashed`/`runtimeValidated`/`nonRootValidated`/`credentialsBundled`/`originalSignaturePreserved` 均为 false。
+- 清单语义差量（`aapt2 dump xmltree` 对比，全文 `work/port-10813/manifest-semantic-diff.txt`）只包含既有 reviewed 补丁：`ACCESS_BACKGROUND_LOCATION` 增加 `maxSdkVersion=30`、`BLUETOOTH_SCAN` 去掉 `neverForLocation` 标志、`com.huawei.works` 查询增加 `TTS_SERVICE` intent、`usesCleartextTraffic=true`，以及新增 `BackgroundWork`、`OtaService`、`DshAuthCallbackActivity`（`agents-anywhere://oauth/callback`）、`AaEmbeddedActivity`。候选清单与 `addon_assets.manifest_patch(True)` 输出逐字节相等（82,476 字节）。
+- 本轮打包**没有**改动 `libapp.so`：OTA 路由原生补丁仍是上一节的独立步骤。已按该节要求从**本次**隔离 `work/host` 提取 `lib/arm64-v8a/libapp.so`（67,437,488 字节，SHA-256 `1288efec374f77bf7740c36de1652d18d4e9ed57d3bbe8478af139120bf3d786`）作为 `TURBO_OFFICIAL_LIBAPP` 重跑原生来源测试。
+
+### 测试证据
+
+- Node（`android-addon` 目录，6/6 通过）：`HostProfilesTest`、`HostBuildTest`、`OtaHooksTest`（含 1.0.36 与 1.1.0/579）、`PackageCliTest`、`OfficialOtaInputTest`、`OfficialOtaSourceTest`（定长/哈希/字节白名单/错误输入/重复补丁）。日志 `work/port-10813/node-final.log`。
+- Java（JDK 17 + `android-35.jar`，全量 188 个源文件编译 exit 0）：`HostSymbolsTest.py` 25 个场景（110 正例、5 个负例、五个发包点常量扫描、单例与已连接方法版本化）、`HostBusinessTest` 37、`VoiceExitTest` 29、`AlwaysOnAudioTest` 13、`HostEventTest` 24、`OtaRecoveryGuardTest` 22、`OfficialOtaPreflightPollTest` 132、`OtaProfileHistoryTest`、`OfficialOtaVersionEvidenceTest`、`Crown2R210813OtaProfileTest`（24 成员/23 载荷、跨版本隔离、字节翻转拒绝、旧版回归）。`HostSymbolsProbe` 只编译，未上设备。结果汇总 `work/port-10813/java-test-results.json` 与 `java-test-results-2.json`。
+- Python：`ApkAssemblyTest`、`Tmg4AssetsTest`、`Tmg4SourceSelectionTest`、`TtsManifestTest`、`BackgroundManifestTest` 通过。
+- 既有红灯（已归因，非本轮回归）：`NewsRemovalTest` 自 8d51c9d 目录重组后仍用扁平路径；`Tvp2CandidateTest` 引用 HEAD 也不存在的 `OtaPackage.TOKEN`；`ProactiveHintAugmentorTest` 需要真实 `org.json`（`android-35.jar` 内是 Stub）；`OtaControllerTest` 的 unused-recovery 分支在 A/B 还原字面量后同样失败。`MenuGeometryOtaProfileTest`、`Crown2OtaProfileTest` 与依赖 TAP1 候选的 `OtaTest`/`OfficialOtaFeedTest`/`OfficialOtaDirectoryTest`/`OfficialOtaGateTest`/`OtaInstallGuardTest` 因夹具缺失无法运行，标记未核对。
+
+### 未验证与待人工
+
+- 未签名：本机不存在 `Documents\AndroidSigning`，无可用 keystore；候选为 unsigned，覆盖安装前必须按签名环境比对证书。
+- 未安装、未刷机、未真机验收：`HostSymbolsProbe` 与 1.1.0 反射链路、18794 本地路由的设备侧行为、眼镜端 OTA 刷写与回读均未验证。
+- 固件候选 `strix-1.0.8.13-crown2-r2/T10813-CROWN2-R2-lab.zip`（11,379,489 字节，SHA-256 `61caa1ba296079c35a6244429dd6bfaacd531b5b3f6767fad451313368bacbf0`，AP 9,465,368 字节、25 处补丁、7 条启动拷贝记录保留）已通过 123 项独立复核，同样未刷机。详见 [固件移植说明](../../firmware-research/strix-1.0.8.13-crown2-r2/README.md)。
+- 本轮未提交、未推送；profile 状态改动与设备验收仍需人工审阅。

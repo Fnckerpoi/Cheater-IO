@@ -1,0 +1,13 @@
+{
+  "name": "@cheater-io/pairing-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cheater-IO WSS Pairing Gateway v1",
+  "scripts": {
+    "start": "node server.mjs",
+    "selftest": "node selftest.mjs",
+    "test": "node selftest.mjs && node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

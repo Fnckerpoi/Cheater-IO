@@ -1,0 +1,186 @@
+[
+  {
+    "Name": "nuttx_ap.bin",
+    "Size": 9381736,
+    "Md5": "fe56ddc50a5df265bc03c24941243e75",
+    "BurnMode": 1,
+    "BurnAddr": "0",
+    "BurnPath": ""
+  },
+  {
+    "Name": "nuttx_bth.bin",
+    "Size": 1279712,
+    "Md5": "f4170ed30a4d8fae5e835826737e5891",
+    "BurnMode": 1,
+    "BurnAddr": "0",
+    "BurnPath": ""
+  },
+  {
+    "Name": "nuttx_apc1.bin",
+    "Size": 1457120,
+    "Md5": "e4faa8ae41b07bcc719de1c67b75c14b",
+    "BurnMode": 1,
+    "BurnAddr": "0",
+    "BurnPath": ""
+  },
+  {
+    "Name": "nuttx_ota.bin",
+    "Size": 544324,
+    "Md5": "699d45257722aa3f40e5645ade4af15a",
+    "BurnMode": 1,
+    "BurnAddr": "0",
+    "BurnPath": ""
+  },
+  {
+    "Name": "pil_algo_vad_demo.dll",
+    "Size": 433452,
+    "Md5": "559d54951e24fda1bbd37ca07f33cd6e",
+    "BurnMode": 2,
+    "BurnAddr": "0x2830B000",
+    "BurnPath": ""
+  },
+  {
+    "Name": "nand_10cdf999907596622ddb53b0a3d4ac23.txt",
+    "Size": 1,
+    "Md5": "c4ca4238a0b923820dcc509a6f75849b",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_ota/place_holder.txt"
+  },
+  {
+    "Name": "nand_d7d52b8942f46328550b0da95c9b9ce8.bin",
+    "Size": 613996,
+    "Md5": "370781c3b85831c97890dc6806f90954",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/bt_controller.bin"
+  },
+  {
+    "Name": "nand_2329a1ef7706aaadeaeeab20e9bea1af.bin",
+    "Size": 114592,
+    "Md5": "5055bfbe6f47f730714b8e308baf7dfc",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/cb_fw_venus.bin"
+  },
+  {
+    "Name": "nand_532af0e73048eb5692b1c7397c692b00.bin",
+    "Size": 1,
+    "Md5": "93b885adfe0da089cdf634904fd59f71",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/fac_test_img.bin"
+  },
+  {
+    "Name": "nand_41a5d806395d34c97b8f6d76ba7a22a7.bin",
+    "Size": 34872,
+    "Md5": "d96c71db91d6a34a0bc8992a7f981374",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/harfbuzz_ucd.bin"
+  },
+  {
+    "Name": "hifi.bin",
+    "Size": 1461920,
+    "Md5": "48875f980a99b02cc4604e7713f43a52",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/hifi.bin"
+  },
+  {
+    "Name": "nand_58b5de32ba93fed1b6c38a2813cd905a.bin",
+    "Size": 480151,
+    "Md5": "0bd1d92246dc84ec98717bda7369c965",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/images.bin"
+  },
+  {
+    "Name": "nand_59e1d8e365ac2c29a834876edf9ada62.bin",
+    "Size": 81988,
+    "Md5": "750f06e0ec9c6182c8cc7162023aa1f0",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/libunibreak_props.bin"
+  },
+  {
+    "Name": "nand_cd8b9eebc2fbdafba2d8e12e8441d977",
+    "Size": 775556,
+    "Md5": "31c30fb355b61f8f202c887442a46a93",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/loadable/libs/amap_rtos_sdk"
+  },
+  {
+    "Name": "nand_d70beb59d2e7da99e89418be2d14f13e.bin",
+    "Size": 700738,
+    "Md5": "d56aaadd6f43806df57aeacace20a86a",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/lotties.bin"
+  },
+  {
+    "Name": "nand_b27a354ee4ff7e29aff6fdb3bdd0e8ba.bin",
+    "Size": 5616,
+    "Md5": "979b84179d9a1b3f41144f35c985c07d",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/ota/ota_installer_progress.bin"
+  },
+  {
+    "Name": "nand_4e5ad17dec523bd13d48e0063c7f1781.dll",
+    "Size": 513132,
+    "Md5": "b15acb388f5cf531b334488801e2a16a",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/pil_algo_up_demo_nand.dll"
+  },
+  {
+    "Name": "nand_09850848f765a178aeaed0dc7ecb6e12.dll",
+    "Size": 287560,
+    "Md5": "2604a139127eee21e742e1360cbcde98",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/pil_algo_wakeup_dll_nand.dll"
+  },
+  {
+    "Name": "smf.json",
+    "Size": 24021,
+    "Md5": "8d81b3498915752811fdd20ee51bc81f",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource/smf.json"
+  },
+  {
+    "Name": "nand_38cca9f1138bbd5a523d1516888e673e.rnp",
+    "Size": 311360,
+    "Md5": "a2ed080319add85edf792263943a60a8",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.gold_miner.rnp"
+  },
+  {
+    "Name": "nand_586104c4065c07b45d80331facc56a3a.rnp",
+    "Size": 903232,
+    "Md5": "292678aa81de21e935c04692bee1fb2d",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.liteos.musechat.rnp"
+  },
+  {
+    "Name": "nand_997e0f8d64fbc5e465c72dc637f6eb53.rnp",
+    "Size": 224832,
+    "Md5": "542d718caa97c50df2a4cce189b738b3",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.mini_block.rnp"
+  },
+  {
+    "Name": "nand_bc9b0d0f8119e868d7ccb239827b31fb.rnp",
+    "Size": 334400,
+    "Md5": "2a7fd5053d4e8ab10a4374fedfb6c1c4",
+    "BurnMode": 3,
+    "BurnAddr": "M",
+    "BurnPath": "/mnt/nand_resource_backup/plugin_apps/com.rayneo.virtual_pet.rnp"
+  }
+]

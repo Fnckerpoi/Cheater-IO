@@ -8,12 +8,14 @@ final class OtaFirmwareCatalog {
     private static final String[] READBACK_10611 = {"Strix OS 1.0.6.11"};
     private static final String[] READBACK_10715 = {"Strix OS 1.0.7.15"};
     private static final String[] READBACK_10722 = {"Strix OS 1.0.7.22"};
+    private static final String[] READBACK_10813 = {"Strix OS 1.0.8.13"};
 
     private static final OtaProfile.Discovery DISCOVERY_10412 = new OtaProfile.Discovery("0100040012", 100040012, "01.00.04.0012");
     private static final OtaProfile.Discovery DISCOVERY_10505 = new OtaProfile.Discovery("0100050005", 100050005, "01.00.04.0012", "01.00.05.0005");
     private static final OtaProfile.Discovery DISCOVERY_10611 = new OtaProfile.Discovery("0100060011", 100060011, "01.00.06.0011");
     private static final OtaProfile.Discovery DISCOVERY_10715 = new OtaProfile.Discovery("0100070015", 100070015, "01.00.07.0015");
     private static final OtaProfile.Discovery DISCOVERY_10722 = new OtaProfile.Discovery("0100070022", 100070022, "01.00.07.0022");
+    private static final OtaProfile.Discovery DISCOVERY_10813 = new OtaProfile.Discovery("0100080013", 100080013, "01.00.08.0013");
 
     private static final OtaProfile.ManifestBaseline TAP1_ORIGINAL_MANIFEST = new OtaProfile.ManifestBaseline(
             9466560, "9156b9419c3557e9bd72dc61692d0b4b", "1619382c8f0b69f68ba9b8d346017a2e42dcf7518b5d29fc348659e5eaebed2c");
@@ -176,6 +178,37 @@ final class OtaFirmwareCatalog {
                 READBACK_10722, DISCOVERY_10722, null,
                 "T10722-CROWN2-R2-MENU-GEOMETRY", "Strix OS 1.0.7.22", "CROWN2-R2 · 菜单布局实验",
                 10753876, 9345012, "b0809540cc8911e603e2148cc5d384eefbcef4d8dcb468885ef3d95ee6f3353a", menuPins);
+
+        OtaProfile CROWN2_R2_10813 = new OtaProfile(
+                        "T10813-CROWN2-R2-lab.zip", null, "Strix_OS_1.0.8.13",
+                        READBACK_10813, DISCOVERY_10813, null,
+                        "T10813-CROWN2-R2", "Strix OS 1.0.8.13", "CROWN2-R2 · Strix OS 1.0.8.13",
+                        11379489, 9465368, "61caa1ba296079c35a6244429dd6bfaacd531b5b3f6767fad451313368bacbf0", new String[]{
+                        "OtaFileInfo.json 4982 005fc82eabe6e2ce883efeb0db56f8d844b56e0e84961491cc2dfce6cb170d38",
+                        "hifi.bin 1461920 549a72c032595e3829da7d63b7e1fd13cceda1a55dfefa7a7cad02db5a9b42ab",
+                        "nand_09850848f765a178aeaed0dc7ecb6e12.dll 287560 d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f",
+                        "nand_10cdf999907596622ddb53b0a3d4ac23.txt 1 6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+                        "nand_2329a1ef7706aaadeaeeab20e9bea1af.bin 114592 8799f12071bdac082218e3601c24ab0989275fc2f7db74e37b8314a225c2cf7d",
+                        "nand_38cca9f1138bbd5a523d1516888e673e.rnp 311360 36904f5d9bc6e56a67651a29581d2d7fe26c2c080d4f64ff0822c1a405291d15",
+                        "nand_41a5d806395d34c97b8f6d76ba7a22a7.bin 34872 484993b9c36d3efcdcc4ce673c62e9e4f6b403d62dbaba07ae6a5caec390b552",
+                        "nand_4e5ad17dec523bd13d48e0063c7f1781.dll 513132 8c375d5681c9e69a27306de614372adfd82ba502c0cb7b535261caa40e52bad9",
+                        "nand_532af0e73048eb5692b1c7397c692b00.bin 1 6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+                        "nand_586104c4065c07b45d80331facc56a3a.rnp 903232 6bde225e5a2079fb34f0202688ea4776bb2f327108919f16028e8ff675dbf3e7",
+                        "nand_58b5de32ba93fed1b6c38a2813cd905a.bin 480151 2364b4bd4c844f07a498d5b5398c113c7529e9fc04670fceb0cd635b602c299b",
+                        "nand_59e1d8e365ac2c29a834876edf9ada62.bin 81988 d0b0e100299f9e88cba571cdc5c8924b4f5530f04d48c8740cf71cd5f2deb578",
+                        "nand_997e0f8d64fbc5e465c72dc637f6eb53.rnp 224832 12aa09696b18fdf5c150e7ef2d6a561ab850faf17c06115c1e8912d1d46d2a23",
+                        "nand_b27a354ee4ff7e29aff6fdb3bdd0e8ba.bin 5616 6fd65d296a667e1a7d94ec129adfd26458a4008ef403b331f855192c36eb3e3f",
+                        "nand_bc9b0d0f8119e868d7ccb239827b31fb.rnp 334400 8fb04667e263610e6bd6184f87fca63ad67de49c1e4a2a40942492f29f0387a0",
+                        "nand_cd8b9eebc2fbdafba2d8e12e8441d977 775556 1765d21ff32beafda370606932193ec23efc68f501acf47bb35333ea39e5185f",
+                        "nand_d70beb59d2e7da99e89418be2d14f13e.bin 700738 cad37fb96886cdfeffa6ea95e5e2837844e8274efd6870b2ce1995686d4ebf1b",
+                        "nand_d7d52b8942f46328550b0da95c9b9ce8.bin 613996 180613fd6999479576e11fe30fba8e40b753c07fe14e641b7b643223cfadcf8b",
+                        "nuttx_ap.bin 9465368 2a7183397ee4bdfe016af4e94b5685be27816dab6f6b84e8f24ca989683f363e",
+                        "nuttx_apc1.bin 1457120 df00f6751dbb3b9f79fd45c874c0800f6e3cb4650885f55da1af6f67f0878a75",
+                        "nuttx_bth.bin 1279712 c05513dc1b7045567ff583f261fcd01acc3d3d86c4534a2a3df55173c9dceed6",
+                        "nuttx_ota.bin 544324 ec44994f4fba4a29650aef68bcf3e9b3ca47a75475aa52f6b2b4843406359857",
+                        "pil_algo_vad_demo.dll 433452 62501c1ccee2f9987e8e98963835ae131d3604e9b3e8e1f9d443f69084dc1d63",
+                        "smf.json 24021 ab7bb134ccda3b1ae9463956feb4f4af0157cee9fc56863787660e47d86301c4"
+                        });
 
         return new OtaProfile[]{
                 localApVariant("StrixOS-1.0.4.12-TurboPhoto-menu8-EXPERIMENTAL-UNFLASHED.zip", null, "Strix_OS_1.0.4.12", TAP1, "TurboPhoto-R3",
@@ -377,6 +410,7 @@ final class OtaFirmwareCatalog {
                         }),
                 CROWN2_R2_10722,
                 CROWN2_R2_MENU_GEOMETRY,
+                CROWN2_R2_10813,
                 new OtaProfile(
                         null, null, "Strix_OS_1.0.6.11",
                         NO_DEVICE_EVIDENCE, null, null,

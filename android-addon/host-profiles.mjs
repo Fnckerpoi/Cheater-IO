@@ -3,6 +3,13 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 export const ADAPTERS = Object.freeze({
+  "rayneo-1.1.0-579": Object.freeze({
+    sha256: "2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75",
+    version: "1.1.0",
+    code: 579,
+    baselineSha256:
+      "8f8b67ef9d64ce6cc62f70f36d2447b609651dca622d5d8e55691cdd4ded61ab",
+  }),
   "rayneo-1.0.36-554": Object.freeze({
     sha256: "57152458e4f8de32625c0ffaca351315238c6e09460c3729683a47425fc7793e",
     version: "1.0.36",
@@ -100,7 +107,7 @@ export function validateProfileDocument(doc) {
       !/^[a-z0-9-]+$/.test(p.directory) ||
       !["draft", "approved", "revoked"].includes(p.status) ||
       !(p.adapterId === null || typeof p.adapterId === "string") ||
-      !["static-1.0.5", "static-1.0.7", "static-1.0.20", "static-1.0.30", "static-1.0.36"].includes(p.baseline)
+      !["static-1.0.5", "static-1.0.7", "static-1.0.20", "static-1.0.30", "static-1.0.36", "static-1.1.0"].includes(p.baseline)
     )
       throw new Error("Invalid profile schema");
     if (ids.has(p.id) || shas.has(p.sha256))
@@ -173,6 +180,7 @@ export function assertBuildProfile(profile) {
     { version: "1.0.20", code: 309 },
     { version: "1.0.30", code: 523 },
     { version: "1.0.36", code: 554 },
+    { version: "1.1.0", code: 579 },
   ];
   if (!allowedVersions.some(v => v.version === profile.version && v.code === profile.code))
     throw new Error("Historical host profiles are not buildable");
@@ -260,6 +268,22 @@ export function verifyHost(root, profile) {
     if (!f || f.length !== 1) throw new Error("Missing or ambiguous exact class: " + d);
     return f[0];
   };
+
+  if (profile.version === "1.1.0") {
+    return {
+      listener: file("Ltm0/d$c;"),
+      activity: file("Lcom/rayneo/venus/MainActivity;"),
+      event: file("Lcom/rayneo/rayneo_venus_sdk_plugin/x4;"),
+      eventMethod: "F",
+      proactiveHintListener: file("Lsm0/h0;"),
+      ota: {
+        queue: file("Lcom/ffalconxr/mercury/coreconnect/a1;"),
+        sender: file("Lcom/ffalconxr/mercury/coreconnect/y;"),
+      },
+      version: profile.version,
+      code: profile.code,
+    };
+  }
 
   if (profile.version === "1.0.36") {
     return {

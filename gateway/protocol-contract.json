@@ -1,0 +1,72 @@
+{
+  "protocolVersion": 1,
+  "maxFrameBytes": 131072,
+  "namespaces": [
+    "dsh",
+    "llm",
+    "cortrix",
+    "codex_kb",
+    "local_tts",
+    "proactive_history"
+  ],
+  "errorCodes": {
+    "PARSE_ERROR": -32700,
+    "INVALID_REQUEST": -32600,
+    "METHOD_NOT_FOUND": -32601,
+    "INVALID_PARAMS": -32602,
+    "INTERNAL_ERROR": -32603,
+    "FRAME_TOO_LARGE": -32001,
+    "UNAUTHORIZED": -32002,
+    "PAIRING_INVALID": -32003,
+    "NOT_IMPLEMENTED": -32004
+  },
+  "pairingFields": [
+    "v",
+    "url",
+    "certificateSha256",
+    "pairToken",
+    "scope"
+  ],
+  "scopes": [
+    "lan",
+    "loopback",
+    "wan"
+  ],
+  "methods": {
+    "gateway": [
+      "sys.ping",
+      "sys.capabilities",
+      "auth.exchange",
+      "dsh.list_targets",
+      "dsh.dispatch",
+      "dsh.status",
+      "kb.namespaces",
+      "kb.query",
+      "llm.chat.stream",
+      "tts.synthesize"
+    ],
+    "mode3Only": [
+      "local_tts.speak",
+      "proactive_history.query",
+      "dsh.aliases.sync"
+    ],
+    "bridgeExtra": [
+      "codex_kb.query"
+    ]
+  },
+  "reuse": {
+    "dsh.list_targets": "dsh/DshClient.java",
+    "dsh.dispatch": "dsh/DshClient.java",
+    "dsh.status": "dsh/DshClient.java",
+    "dsh.aliases.sync": "dsh/DshAliasRegistry.java (mode3)",
+    "kb.namespaces": "assistant/CortrixClient.java + knowledge-bridge/server.mjs",
+    "kb.query": "assistant/CortrixClient.java + knowledge-bridge/server.mjs",
+    "llm.chat.stream": "assistant/ModelCall.java",
+    "tts.synthesize": "captions/CloudTts.java",
+    "local_tts.speak": "voice/VoiceSpeech.java (mode3)",
+    "proactive_history.query": "ce/CeLifelog.java (mode3)"
+  },
+  "compatAliases": {
+    "tts.speak": "local_tts.speak"
+  }
+}

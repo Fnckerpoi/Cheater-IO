@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "kind": "dual-sdk-acceptance",
+  "date": "2026-12-13",
+  "identity": {
+    "firmwareCodename": "",
+    "hostVersion": "1.1.0",
+    "hostCode": 579,
+    "hostApkSha256": "2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75",
+    "buildType": "local-node-jvm-tests",
+    "rpkAppId": "",
+    "rpkVersion": "",
+    "sdk": {
+      "coreVersion": "",
+      "apiLevel": 0,
+      "minRuntimeVersion": ""
+    },
+    "signingCertFingerprint": "",
+    "transportMode": "2 (Node loopback), 3 (JVM loopback)"
+  },
+  "checks": {
+    "mode1_official": [],
+    "mode2_gateway": [
+      "gateway selftest PASS (A: auth/capabilities/stub/one-time-token/pre-auth-guard/frame-limit; B: dsh.list_targets/dsh.dispatch/kb.namespaces/kb.query/llm.chat.stream+tts.synthesize end-to-end via mock backends)",
+      "cortrix-contract.test.mjs: ALL PASS (44 scenarios, 156 checks)",
+      "PASS 282 dsh-contract checks (fixtures: android-addon/tests/DshClientTest.java)",
+      "WSS PASS: TLS 1.3 DER pin, pairing, capabilities, DSH, KB, LLM delta/done, WAV, mode3 fallback, 100 KiB PCM rejected, 131072 accepted / 131073 rejected",
+      "Node transport PASS: DSH 409 + 1MiB guard, MCP SSE before EOF + reuse + abort, LLM CRLF + 503, WS binary + cancellation",
+      "TTS contract fixture PASS (R06 header.event; task-failed throws; incomplete detected; wrong-field ignored; key/endpoint guards; segmentation bounds)",
+      "ℹ pass 5",
+      "ℹ fail 0",
+      "ℹ skipped 0"
+    ],
+    "mode3_fusion": [
+      "PASS loopback WSS, negotiated leaf DER, TTL, replay, rotation, connection isolation",
+      "PASS contract capabilities, all six mock ports, alias, ordered delta/done and taskId",
+      "PASS stream overflow without done, concurrent Ping/Close, backend IO error isolation",
+      "PASS RPC errors, exact/fragmented 128KiB, oversized UTF-8 input and serialized output, 1009",
+      "PASS missing ports, cleanup, LocalWssServerTest",
+      "LocalWssBridge contract test PASS (8 groups: scalars, namespaces, error-codes, pairing-schema, mode3-methods, routing-coverage, pairing-session, gateway-cross-check)"
+    ],
+    "android_host": [
+      "Host profile and audit fixtures passed through 1.1.0 (579).",
+      "PASS 240 DshClient checks",
+      "CloudTtsTest: 35 checks; chunker, endpoint, duplex flow, key privacy, late audio, caps",
+      "CortrixClientTest: ALL PASS"
+    ]
+  },
+  "evidence": {
+    "staticBaselineMatch": null,
+    "packagingAllowed": null,
+    "installed": false,
+    "flashed": false,
+    "runtimeValidated": false,
+    "receiptPaths": [
+      "docs/park-migration/DUAL_SDK_ACCEPTANCE_REPORT.md"
+    ],
+    "outputSha256": "",
+    "localOnly": true,
+    "commands": [
+      {
+        "command": "npm.cmd --prefix gateway test",
+        "exitCode": 0
+      },
+      {
+        "command": "./android-addon/tests/RunLocalWssTests.ps1 -JavaHome $jdk -AndroidJar $androidJar -JsonJar $jsonJar",
+        "exitCode": 0
+      }
+    ],
+    "unchangedDuringRun": true,
+    "sourceFiles": [
+      {
+        "path": "android-addon/src/com/turboio/addon/bridge/BridgeProtocol.java",
+        "bytes": 3370,
+        "sha256": "797bc3d57782ca17f3417d2a3eddebc8a6bb8af868b8899a82973437c039d92d"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/bridge/LocalWssBridge.java",
+        "bytes": 8264,
+        "sha256": "9394402ffbfa80654dfa0a0ab17020e4e16601f8ca7da23bd253fa30e8ed4c84"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/bridge/LocalWssServer.java",
+        "bytes": 17519,
+        "sha256": "09b162277f003ce38843dd4f159b4eb6ec55b8731c3231607b72b8105a13581a"
+      },
+      {
+        "path": "android-addon/tests/LocalWssBridgeContractTest.mjs",
+        "bytes": 4350,
+        "sha256": "f1645f35ca6dfa605383950de31d504b6b8d33098cc8fdf0777dd0af57089675"
+      },
+      {
+        "path": "android-addon/tests/LocalWssServerTest.java",
+        "bytes": 19826,
+        "sha256": "a4bfd7c8f0398d4a61295a1c3bd98aacd84af78ed06643d8720fd28c9af83e10"
+      },
+      {
+        "path": "android-addon/tests/RunLocalWssTests.ps1",
+        "bytes": 3155,
+        "sha256": "b5d891ddd28d0c1f49bfc027added1405a30fb73fa96952156f417def535ec1a"
+      },
+      {
+        "path": "gateway/backends/mock.mjs",
+        "bytes": 4465,
+        "sha256": "c4610846bc1a45cad4b9a816d7b0f1523b338d7411873a6181345fd64e8bbefe"
+      },
+      {
+        "path": "gateway/clients/cortrix.mjs",
+        "bytes": 20247,
+        "sha256": "126f8dcd298adefebf8e27611098e79b5603ef72b2491782026b00ff095c1e0c"
+      },
+      {
+        "path": "gateway/clients/dsh.mjs",
+        "bytes": 25613,
+        "sha256": "64bf7b3699440ccd51f04fad6fa7feecc645acda9529fd436058f176d9f787ae"
+      },
+      {
+        "path": "gateway/clients/index.mjs",
+        "bytes": 6115,
+        "sha256": "d16f7bd810704e79820e8110bdf611d680af8d5e39764089f656ca4fc074b3b9"
+      },
+      {
+        "path": "gateway/clients/llm.mjs",
+        "bytes": 2060,
+        "sha256": "87efe27482f6855685092587d0139237b04d2ff1a640df887b127cf934dd8f10"
+      },
+      {
+        "path": "gateway/clients/tts.mjs",
+        "bytes": 6251,
+        "sha256": "6c01ae41b82714c64573e0317c7e6a4477ad2f30aa3215ee707fbf2361138fc9"
+      },
+      {
+        "path": "gateway/package.json",
+        "bytes": 345,
+        "sha256": "ddb17c95a4a97f2e19a84eacfb0925189a06ff0458bff4a0d6cef77fa6703215"
+      },
+      {
+        "path": "gateway/protocol-contract.json",
+        "bytes": 1691,
+        "sha256": "e7b2d85bcc8ad536c81a5a10c3656ca47ff99e27cd3d825726e1dfaa76835396"
+      },
+      {
+        "path": "gateway/protocol.mjs",
+        "bytes": 1807,
+        "sha256": "1b6449fa673413952a0a5a9e48391ec7c6181ad53807b053ed214ba2895d79d0"
+      },
+      {
+        "path": "gateway/selftest.mjs",
+        "bytes": 5554,
+        "sha256": "e08395d44c0a9bb9e3793b944860d75c74d5aa3f27ed321dded9b2d43ab3c556"
+      },
+      {
+        "path": "gateway/server.mjs",
+        "bytes": 11488,
+        "sha256": "60093fe89ada588e74dfc5b90024e47267875a9ed79432d4560bccb3cd719b37"
+      },
+      {
+        "path": "gateway/tests/cortrix-contract.test.mjs",
+        "bytes": 27351,
+        "sha256": "e76a7d328da50c3a6d8acd7eaf65d8dfaee2302598e475dbfa171b87404ff74a"
+      },
+      {
+        "path": "gateway/tests/dsh-contract.test.mjs",
+        "bytes": 28499,
+        "sha256": "6dac4a1166851fc22de63a20c208c62ec9fcf393d048089357e8857f1b3a8c6a"
+      },
+      {
+        "path": "gateway/tests/selfsigned-cert.mjs",
+        "bytes": 2566,
+        "sha256": "6e628aad80e6806c198163dc95e16814e049f9df50246e6b4821ecfbbf39c00b"
+      },
+      {
+        "path": "gateway/tests/tls-fingerprint.test.mjs",
+        "bytes": 9643,
+        "sha256": "ed9de8f449f310cf573249fc8ae58b54a57f9473aac2486e2aafe0acd735adbf"
+      },
+      {
+        "path": "gateway/tests/transports.test.mjs",
+        "bytes": 5855,
+        "sha256": "ff0ac823ced0832f28913482d9ee34fdbc52001d0af258c2df037fb60f635895"
+      },
+      {
+        "path": "gateway/tests/tts-contract.test.mjs",
+        "bytes": 4976,
+        "sha256": "da05fe7352267f169c7fadd049a2c0d0f918474a66fbd9c8f0186cc5601dc7fd"
+      },
+      {
+        "path": "gateway/ws-codec.mjs",
+        "bytes": 2299,
+        "sha256": "840c1df6efe122f212162ead9d7b34cead636c6cd66757301875bf7e533f98de"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/dsh/DshClient.java",
+        "bytes": 55398,
+        "sha256": "5a2e84bfc20d48c20b1390cd52eca280baea964cfc2c7cd51f172efb2772b237"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/assistant/CortrixClient.java",
+        "bytes": 30700,
+        "sha256": "e215044e3a108164f3326dcd46a3ec5119a0765e9213a08c1e7f0aadcaaa7341"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/assistant/McpConnectionStore.java",
+        "bytes": 9324,
+        "sha256": "5dd42477856d471566d0f742d0607366fa013c0d4fb2dd5c212f4d1f08849bd2"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/assistant/SecretStore.java",
+        "bytes": 2573,
+        "sha256": "1d3e0fe15999afaebe823bf2b03bf1cfd3190a1f79ea9b66266e3b07736a7315"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/knowledge/KnowledgeRetrieval.java",
+        "bytes": 6771,
+        "sha256": "11d2e85814e8dae8d8bddfba951df5e063ecd931cb82258af64fe0b7b07d2a51"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/captions/CloudTts.java",
+        "bytes": 8592,
+        "sha256": "c278937c1f63a1d011e31b816c2d3edd28f493bfbc86f370567f9f3c6aaac795"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/common/BoundedJson.java",
+        "bytes": 7632,
+        "sha256": "d4191deba1dbc3c5905ae502719de9cb05230dca27a375043cafb82ecbe108bc"
+      },
+      {
+        "path": "android-addon/tests/DshClientTest.java",
+        "bytes": 28239,
+        "sha256": "14a047f8750f4fc135fbec52b44c5a7966f3ed3ebbe5fe5f41d82569944d3528"
+      },
+      {
+        "path": "android-addon/tests/CloudTtsTest.java",
+        "bytes": 7862,
+        "sha256": "b98850e717a267a4cda171d4b38963e8c17ef1ded9cbc497ad34d4d40b426ddc"
+      },
+      {
+        "path": "android-addon/tests/CortrixClientTest.java",
+        "bytes": 25604,
+        "sha256": "b1dede01ea107f5a1f045167b27f2d31e95c8b8145ec5f2b9e93abae0869a68d"
+      },
+      {
+        "path": "android-addon/src/com/turboio/addon/assistant/McpSettings.java",
+        "bytes": 10514,
+        "sha256": "1f7c0f0de732f1f7d4c5bd21765611c92ba2ac830a92a3a0697a80dc2f0bf2f8"
+      },
+      {
+        "path": "android-addon/tests/HostProfilesTest.mjs",
+        "bytes": 17992,
+        "sha256": "b0b5e828c33a038f571d55a1d84feab3110d6228cabe8b290ec1c572f552bb2d"
+      },
+      {
+        "path": "android-addon/profiles/static-1.1.0.json",
+        "bytes": 2370,
+        "sha256": "fd6fc0bd8a2a11374ae43265225ab65994efe4aab16c3a6cf6612dc52ff8d671"
+      },
+      {
+        "path": "android-addon/profiles/registry.json",
+        "bytes": 2252,
+        "sha256": "f2844ee068a25c93b4614d936da05c305f5dd3f6a841d6804ee993167f150a98"
+      }
+    ]
+  },
+  "report": {
+    "verified": [
+      "Node TLS 1.3 回环和模拟业务",
+      "JVM WSS、六类模拟端口与静态协议",
+      "宿主配置测试与三套 Java 客户端回归"
+    ],
+    "unverified": [
+      "Android 真实业务绑定与生命周期",
+      "真实后端与 PARK 客户端",
+      "普通包和 GUARD 构建、安装、设备运行、P1–P5 与模式降级"
+    ],
+    "failed": []
+  },
+  "notes": "宿主版本及摘要来自静态注册基线。本轮未对 APK 重新审计。未生成 APK、RPK 或设备收据。设备错误来自外仓历史对照，不计入本地测试。",
+  "environment": {
+    "node": "24.21.0",
+    "java": "17.0.2",
+    "platform": "Windows",
+    "branch": "android",
+    "baseCommit": "ca2e562f5f719b36e86bc2bce80cf17ca8290f24",
+    "trackedByBaseCommit": false,
+    "jarFiles": [
+      {
+        "path": "android-35.jar",
+        "bytes": 27092450,
+        "sha256": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b"
+      },
+      {
+        "path": "json-20240303.jar",
+        "bytes": 78332,
+        "sha256": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed"
+      }
+    ]
+  }
+}

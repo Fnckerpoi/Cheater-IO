@@ -17,6 +17,7 @@ final class OtaProfile {
     static final OtaProfile CROWN2_10715 = required("T10715-CROWN2");
     static final OtaProfile CROWN2_R2_10715 = required("T10715-CROWN2-R2");
     static final OtaProfile CROWN2_R2_10722 = required("T10722-CROWN2-R2");
+    static final OtaProfile CROWN2_R2_10813 = required("T10813-CROWN2-R2");
     static final OtaProfile TURBOPHOTO_R3 = required("TurboPhoto-R3");
     static final OtaProfile TNV1 = required("TNV1");
     static final OtaProfile ANIM60 = required("ANIM60");
@@ -38,6 +39,7 @@ final class OtaProfile {
             case "1.0.20": return TMG5_10611;
             case "1.0.30": return CROWN2_10715;
             case "1.0.36": return required("T10722-CROWN2-R2-MENU-GEOMETRY");
+            case "1.1.0": return CROWN2_R2_10813;
             default: throw new IllegalArgumentException("Unsupported OTA host " + version);
         }
     }

@@ -4,6 +4,7 @@
 
 | 底座 | 自定义研究 | 官方原版 |
 | --- | --- | --- |
+| **Strix OS 1.0.8.13** | [T10813-CROWN2-R2 源码、170 符号重定位与离线候选](strix-1.0.8.13-crown2-r2/README.md)；AP 9,465,368 字节、25 处补丁、7 条启动拷贝记录保留，123 项独立复核通过；未刷机、未真机验收 | [原厂完整 ZIP / 三重核验收据](strix-1.0.8.13/stock/README.md)，23/23 负载 Size+MD5 全对，未刷机 |
 | **Strix OS 1.0.6.11 / TMG3** | [新版 AP 符号、对象布局、补丁位与离线候选构建](strix-1.0.6.11-tmg3/README.md)；尚未开放 OTA 刷写或完成真机验收 | 官方 `Strix-OS-1.0.6.11.zip`，SHA-256 `e403d73b84c20277f183788d778beb7a0ad8336af27efb112c66b7169fcaa320` |
 | **Strix OS 1.0.6.11** | [TMIG2-VIDEO-R1 源码、刷写、实测范围与已知问题](strix-1.0.6.11/README.md) | [原厂完整 ZIP 与恢复说明](strix-1.0.6.11/stock/README.md) |
 | **Strix OS 1.0.5.5 / TMG2** | [可选两/三排菜单、矢量导航运行时与NAVS3手机端](strix-1.0.5.5-tmg2/README.md)，原样刷入反馈与公开可复现构建；锁屏导航问题未闭环 | 沿用下方1.0.5.5原始ZIP |

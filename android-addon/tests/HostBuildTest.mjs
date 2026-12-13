@@ -200,5 +200,40 @@ try {
  }
  for (const file of expectedHooks136.keys()) assert.ok(Object.hasOwn(fixtures, file), file);
 
- console.log('Host build fixtures passed through 1.0.36 (554).');
+ const profile110 = profileFor('2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75');
+ fixtures = fixture(profile110);
+ const expectedHooks110 = new Map([
+   ['tm0/d$c.smali', ['dispatchAsr', 'dispatchNlp', 'dispatchComplete']],
+   ['com/rayneo/venus/MainActivity.smali', ['TurboAddon;->install']],
+   ['com/rayneo/rayneo_venus_sdk_plugin/x4.smali', ['turboioOriginal_F', 'GlassesLog;->consume']],
+   ['sm0/h0.smali', ['dispatchProactiveHint']],
+   ['com/ffalconxr/mercury/coreconnect/a1.smali', ['turboioOriginal_s', 'OfficialOtaBridge;->allowQueue']],
+   ['com/ffalconxr/mercury/coreconnect/y.smali', ['turboioOriginal_C', 'OfficialOtaBridge;->allowFile']],
+ ]);
+ // real 1.1.0 layout: callbacks/event/hint live in classes5, CoreConnect in classes3
+ slotForFile = file => expectedHooks110.has(file) ? (file.startsWith('com/ffalconxr/') ? 'smali_classes3' : 'smali_classes5') : 'smali_classes2';
+ calls = [];
+ assert.throws(() => build(options, { ...api, profileFor: () => profile136 }), /ABI mismatch/);
+ assert.equal(calls.some(([, args]) => args[0] === 'b'), false);
+ const build110 = build(options, { ...api, profileFor: () => profile110 });
+ assert.equal(build110.report.adapter, profile110.id);
+ const expectedSlots110 = ['classes3.dex', 'classes5.dex'];
+ assert.deepEqual(build110.report.hookDex, expectedSlots110);
+ for (const [file, original] of Object.entries(fixtures)) {
+   const output = fs.readFileSync(path.join(build110.work, 'host', slotForFile(file), file), 'utf8');
+   if (!expectedHooks110.has(file)) {
+     assert.equal(output, original, file);
+     continue;
+   }
+   for (const method of expectedHooks110.get(file)) assert.ok(output.includes(method), file + ' ' + method);
+ }
+ for (const file of expectedHooks110.keys()) assert.ok(Object.hasOwn(fixtures, file), file);
+ assert.match(fs.readFileSync(path.join(build110.work, 'host/smali_classes3/com/ffalconxr/mercury/coreconnect/a1.smali'), 'utf8'), /Lcom\/ffalconxr\/mercury\/coreconnect\/a1;->turboioOriginal_s\(Lcom\/ffalconxr\/mercury\/coreconnect\/x0;\)V/);
+ assert.match(fs.readFileSync(path.join(build110.work, 'host/smali_classes3/com/ffalconxr/mercury/coreconnect/y.smali'), 'utf8'), /Lcom\/ffalconxr\/mercury\/coreconnect\/y;->turboioOriginal_C\(Ljava\/io\/File;Ljava\/lang\/String;Lkc\/q;Ljava\/lang\/String;\)Ljava\/lang\/String;/);
+ for (const script of ['assemble_apk.py', 'verify_apk.py']) {
+   const args = calls.find(([, args]) => path.basename(args[0]) === script)[1];
+   assert.deepEqual(args.flatMap((arg, index) => arg === '--hook-dex' ? [args[index + 1]] : []), expectedSlots110);
+ }
+
+ console.log('Host build fixtures passed through 1.1.0 (579).');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}

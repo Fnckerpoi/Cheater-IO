@@ -331,4 +331,71 @@ try {
   fs.rmSync(dir136, { recursive: true, force: true });
 }
 
-console.log("Host profile and audit fixtures passed through 1.0.36 (554).");
+// 1.1.0 (579) profile and baseline verification
+const sha110 = "2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75";
+const profile110 = profileFor(sha110);
+assert.equal(profile110.id, "rayneo-1.1.0-579");
+assert.equal(profile110.adapterId, profile110.id);
+assert.equal(profile110.version, "1.1.0");
+assert.equal(profile110.code, 579);
+assert.equal(profile110.directory, "host-110");
+assert.equal(assertBuildProfile(profile110), true);
+assert.throws(() => validateBaseline(profile110.baseline.slice(1), profile110.adapterId), /digest/);
+assert.throws(() => validateBaseline(profile136.baseline, profile110.adapterId), /digest/);
+assert.throws(() => validateBaseline(profile110.baseline, profile136.adapterId), /digest/);
+// every historical profile stays registered and buildable next to 1.1.0
+for (const [version, code] of [["1.0.5", 201], ["1.0.7", 230], ["1.0.20", 309], ["1.0.30", 523], ["1.0.36", 554], ["1.1.0", 579]]) {
+  const p = Object.values(PROFILES).find((x) => x.version === version && x.code === code);
+  assert.ok(p, version);
+  assert.equal(assertBuildProfile(p), true);
+}
+
+const dir110 = fs.mkdtempSync(path.join(os.tmpdir(), "turbo-host-110-test-"));
+try {
+  fixture(dir110, profile110);
+  const audit = auditDirectory(dir110, profile110, { inputSha256: sha110 });
+  assert.equal(profile110.baseline.length, 25);
+  assert.equal(audit.baselineSummary.sha256, "8f8b67ef9d64ce6cc62f70f36d2447b609651dca622d5d8e55691cdd4ded61ab");
+  assert.equal(audit.summary.match, 38);
+  assert.equal(audit.staticBaselineMatch, true);
+  assert.equal(audit.packagingAllowed, true);
+  assert.equal(auditDirectory(dir110, profile110, { inputSha256: sha136 }).packagingAllowed, false);
+  assert.throws(() => verifyHost(dir110, profile136), /ABI mismatch/);
+
+  const host = verifyHost(dir110, profile110);
+  assert.equal(host.version, "1.1.0");
+  assert.equal(host.code, 579);
+  assert.equal(host.eventMethod, "F");
+  assert.match(host.listener, /tm0[\\/]d\$c\.smali$/);
+  assert.match(host.activity, /rayneo[\\/]venus[\\/]MainActivity\.smali$/);
+  assert.match(host.event, /rayneo_venus_sdk_plugin[\\/]x4\.smali$/);
+  assert.match(host.proactiveHintListener, /sm0[\\/]h0\.smali$/);
+  assert.match(host.ota.queue, /coreconnect[\\/]a1\.smali$/);
+  assert.match(host.ota.sender, /coreconnect[\\/]y\.smali$/);
+
+  // 1.1.0 moved the manager singleton h -> i; the baseline pins the new field
+  const manager = "Lcom/ffalconxr/mercury/coreconnect/y;";
+  assert.ok(profile110.baseline.some(([d, s]) => d === manager && s === ".field public static volatile i:" + manager));
+  assert.ok(!profile110.baseline.some(([d, s]) => d === manager && s.includes("volatile h:")));
+  const managerFile = path.join(dir110, "smali", manager.slice(1, -1) + ".smali");
+  const managerText = fs.readFileSync(managerFile, "utf8");
+  fs.writeFileSync(managerFile, managerText.replace("volatile i:", "volatile h:"));
+  assert.ok(auditDirectory(dir110, profile110).summary.missing > 0);
+  assert.throws(() => verifyHost(dir110, profile110), /ABI mismatch/);
+  fs.writeFileSync(managerFile, managerText);
+  assert.equal(verifyHost(dir110, profile110).code, 579);
+
+  const badRegistry = structuredClone(doc);
+  badRegistry.profiles.find(p => p.id === profile110.id).baseline = "static-1.0.36";
+  const registryFile = path.join(dir110, "wrong-baseline.json");
+  fs.writeFileSync(registryFile, JSON.stringify(badRegistry));
+  assert.throws(() => loadProfiles(registryFile), /digest/);
+  const unknownBaseline = structuredClone(doc);
+  unknownBaseline.profiles.find(p => p.id === profile110.id).baseline = "static-1.1.1";
+  fs.writeFileSync(registryFile, JSON.stringify(unknownBaseline));
+  assert.throws(() => loadProfiles(registryFile), /Invalid profile schema/);
+} finally {
+  fs.rmSync(dir110, { recursive: true, force: true });
+}
+
+console.log("Host profile and audit fixtures passed through 1.1.0 (579).");

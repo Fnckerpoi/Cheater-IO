@@ -20,21 +20,28 @@ public final class HostSymbolsProbe {
         if (!("ANDROID " + expectedVersion).equals(label)) throw new AssertionError("Unexpected label " + label);
         String version = HostAbi.get().version;
         if (!expectedVersion.equals(version)) throw new AssertionError("Unexpected host version " + version);
-        if (version.equals("1.0.20") || version.equals("1.0.30") || version.equals("1.0.36")) {
-            exerciseCoreconnect();
+        if (version.equals("1.0.20") || version.equals("1.0.30") || version.equals("1.0.36") || version.equals("1.1.0")) {
+            exerciseCoreconnect(version);
         } else {
             String manager = version.equals("1.0.7") ? "Y3.u" : "E3.u";
             if (!manager.equals(HostAbi.manager())) throw new AssertionError(HostAbi.manager());
         }
     }
 
-    private static void exerciseCoreconnect() throws Exception {
+    private static void exerciseCoreconnect(String version) throws Exception {
+        // 1.1.0 (579) renamed the manager singleton h -> i and the device connected probe b() -> c().
+        boolean modern = version.equals("1.1.0");
+        String singleton = modern ? "i" : "h", connected = modern ? "c" : "b";
+        if (!singleton.equals(HostSymbols.FIELD_MANAGER_SINGLETON) || !connected.equals(HostSymbols.METHOD_DEVICE_CONNECTED)
+                || !singleton.equals(HostAbi.managerField()) || !connected.equals(HostAbi.deviceConnected())) {
+            throw new AssertionError("Wrong versioned singleton/connected names for " + version);
+        }
         Class<?> managerClass = NavReflect.type(HostAbi.manager());
-        Object manager = NavReflect.field(managerClass, "h");
+        Object manager = NavReflect.field(managerClass, HostSymbols.FIELD_MANAGER_SINGLETON);
         List<?> devices = (List<?>) NavReflect.call(managerClass, HostSymbols.METHOD_GET_DEVICES);
         Object device = devices.get(0);
         String peer = (String) NavReflect.field(device, "a");
-        if (!"peer".equals(peer) || !Boolean.TRUE.equals(NavReflect.call(device, "b"))) {
+        if (!"peer".equals(peer) || !Boolean.TRUE.equals(NavReflect.call(device, HostSymbols.METHOD_DEVICE_CONNECTED))) {
             throw new AssertionError("Wrong connected device");
         }
         Object business = NavReflect.call(NavReflect.type(HostAbi.business()), "valueOf", "AI_SUBTITLE");

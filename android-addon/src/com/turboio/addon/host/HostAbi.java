@@ -13,6 +13,7 @@ final class HostAbi {
             case "vb.h":return new HostAbi("1.0.20");
             case "lc.h":return new HostAbi("1.0.30");
             case "wb.h":return new HostAbi("1.0.36");
+            case "jc.h":return new HostAbi("1.1.0");
             default:throw new IllegalStateException("Unsupported host ABI");
         }
     }
@@ -33,4 +34,8 @@ final class HostAbi {
     static String core(){manager();return HostSymbols.SMALL_FILE_CLASS;}
     static String send(){manager();return HostSymbols.METHOD_SEND_PACKET;}
     static String file(){manager();return HostSymbols.METHOD_SEND_FILE;}
+    /** Manager singleton field: h through 1.0.36, i on 1.1.0 (coreconnect/y.smali:22 public static volatile i). */
+    static String managerField(){manager();return HostSymbols.FIELD_MANAGER_SINGLETON;}
+    /** Device connected probe: b() through 1.0.36, c() on 1.1.0 (coreconnect/i0.smali:178; b() is the device name there). */
+    static String deviceConnected(){manager();return HostSymbols.METHOD_DEVICE_CONNECTED;}
 }
