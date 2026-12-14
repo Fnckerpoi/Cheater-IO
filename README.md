@@ -8,12 +8,14 @@
 | --- | --- | --- |
 | **1.1.1（586）** | [iOS V2 三模块与构建说明](official-addon/ios130-edition/README.md) · [输入摘要](official-apps/ios/1.1.1/audit.json) | AA 工作台、Cortrix 知识库、SCADA 前台监控。集成包需重新签名，实机待验收。 |
 | **1.0.30（523）** | [523 迁移源码](official-addon/ios130-edition/README.md) · [原厂 IPA 与 10715/CROWN2 发布](https://github.com/Turbo1123/Turbo-IO/releases/tag/strix-10715-crown2) | 业务库与源码适配层已构建并通过模拟器测试。523 可安装集成包及真机闭环待验收。 |
+| **1.0.21（1）** | [原厂输入与审计](official-apps/ios/1.0.21/README.md) · [TMIG2-VIDEO-R1](firmware-research/README.md) | 上游提供研究输入与配套固件，未验证本分支扩展适配。 |
 | **1.0.7（230）** | [APP107 构建](official-addon/ios107-edition/README.md) · [TMG2 实验 OTA](official-addon/ios107-edition/OTA.md) | 上游曾在匹配设备上确认 TMG2 升级。 |
 | **1.0.6（218）** | [TMIG1](official-addon/tmig1-edition/README.md) · [NAVS3](official-addon/navs3-edition/README.md) | 按所选扩展的固件配对与版本校验构建。 |
 | 更早版本 | [iOS V2 构建与兼容性](official-addon/README.md) | 根据对应版本说明选择。 |
 
 ## iOS V2 开发入口
 
+- [TAR2 投屏与 TVP2 配套说明](docs/TVP2_TAR2.md) · [高清传输与离线测试](official-addon/tar2-display/README.md) · [独立 AirPlay 接收 SDK](official-addon/tar2-airplay/README.md)（GPL-3.0-or-later，需单独集成）
 - [源码、构建与签名](official-addon/README.md) · [操作手册](official-addon/docs/V2_USER_GUIDE.md) · [原厂 IPA 输入索引](official-apps/ios/README.md)
 - [开发者 SDK 与应用模板](docs/DEVELOPER_ECOSYSTEM.md) · [应用模板](app-gallery/README.md) · [仪表盘服务](dashboard-service/README.md)
 - [眼镜端固件研究](firmware-research/README.md) · [Apple Watch 遥控](watch-remote/README.md)

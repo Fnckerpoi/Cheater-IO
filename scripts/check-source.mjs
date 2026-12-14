@@ -16,6 +16,10 @@ const reviewedScreenshots = new Map([
   ['official-addon/docs/model-preview.png', '01e013c04f3b0841e4a7ef1ca83af89585154f562c23cfa71698ede373eb4f79'],
   ['official-addon/docs/knowledge-preview.png', 'bb7acde21eddf1c5f83eb02b48cddf2228ad913796fe76f8f5187297a49eb5e7'],
   ['official-addon/docs/profile-preview.png', '567cad6092cc82c543f2c01061615a2ae5e4f491bfd486ee11669dffb5db91b6'],
+  ['firmware-research/strix-1.0.6.11/stock/Strix-OS-1.0.6.11-original.zip', 'e403d73b84c20277f183788d778beb7a0ad8336af27efb112c66b7169fcaa320'], // Exact stock OTA from stock/SHA256SUMS.
+  ['firmware-research/strix-1.0.6.11/assets/animation-frames.l8', 'f758dd6e3cdf5fc6550238df26e46111e9d45d098b9d95f649626ea58210ee1d'], // Byte-identical synthetic ANIM60 build input.
+  ['firmware-research/strix-1.0.7.15/stock/Strix-OS-1.0.7.15-original.zip', '6f5ca527bafa43d0322bc32fe9263c1c0374dec0c974fb2a153146a134c6dab0'], // Exact stock OTA, separately audited by build.py.
+  ['firmware-research/strix-1.0.7.15/assets/animation-frames.l8', 'f758dd6e3cdf5fc6550238df26e46111e9d45d098b9d95f649626ea58210ee1d'], // Byte-identical synthetic ANIM60 build input.
 ]);
 const reviewedLargeSources = new Map();
 
@@ -56,6 +60,9 @@ const navs3Review=JSON.parse(fs.readFileSync(new URL('./navs3-reviewed-assets.js
 for(const [p,h] of Object.entries(navs3Review.files))reviewedScreenshots.set(p,h);
 const ios107Review=JSON.parse(fs.readFileSync(new URL('./ios107-reviewed-assets.json',import.meta.url),'utf8'));
 for(const [p,h] of Object.entries(ios107Review.files))reviewedScreenshots.set(p,h);
+// Byte-identical copy of the already published synthetic ANIM60 build input.
+const tvp2Review=JSON.parse(fs.readFileSync(new URL('./tvp2-reviewed-assets.json',import.meta.url),'utf8'));
+for(const [p,h] of Object.entries(tvp2Review.files))reviewedScreenshots.set(p,h);
 export function audit(root){
   const findings=[];let files=0;
   const rules=[
