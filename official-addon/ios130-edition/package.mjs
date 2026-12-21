@@ -32,7 +32,10 @@ function osVersion(version) {
   return major * 65536 + minor * 256 + patch;
 }
 
-export function packageInfo(info) {
+const researchID = 'com.duriea.CheaterIO';
+const researchName = 'CheaterIO';
+
+export function packageInfo(info, research = false) {
   const supported = (info.CFBundleShortVersionString === '1.0.30' && info.CFBundleVersion === '523') ||
                     (info.CFBundleShortVersionString === '1.1.1' && info.CFBundleVersion === '586');
   if (info.CFBundleIdentifier !== 'com.rayneo.venus.pub' || info.CFBundleExecutable !== 'Runner' ||
@@ -40,6 +43,12 @@ export function packageInfo(info) {
     throw Error('Expected RayNeo 1.0.30 (523) or 1.1.1 (586) Runner');
   }
   const updated = {...info};
+  // --research remains a 586-only compatibility flag. All 586 builds use the same app identity.
+  if (research && info.CFBundleVersion !== '586') throw Error('Research packaging requires 586');
+  if (info.CFBundleVersion === '586') {
+    updated.CFBundleIdentifier = researchID;
+    updated.CFBundleDisplayName = researchName;
+  }
   if (info.MinimumOSVersion == null || osVersion(info.MinimumOSVersion) < osVersion('16.0')) updated.MinimumOSVersion = '16.0';
   if (typeof info[bluetooth] !== 'string' || !info[bluetooth].trim()) {
     updated[bluetooth] = '用于连接智能眼镜和接收附近蓝牙传感器的广播。';
@@ -47,8 +56,60 @@ export function packageInfo(info) {
   return updated;
 }
 
-export function validateAddon(bytes, minimumOS) {
+const standardMarker = '_TIOOTA586StandardBuild';
+const experimentalMarker = '_TIOOTA586ExperimentalBuild';
+
+function inspectAddon(bytes, build, experimental) {
   const header = inspectMachO(bytes);
+  if (experimental && build !== '586') throw Error('Experimental OTA packaging requires 586');
+  if (build !== '523' && build !== '586') throw Error('Unknown addon host');
+  let linkedit, symtab, sections = 0;
+  for (let p = 32; p < header.end; p += bytes.readUInt32LE(p + 4)) {
+    const cmd = bytes.readUInt32LE(p), size = bytes.readUInt32LE(p + 4);
+    if (cmd === 0x19) { // LC_SEGMENT_64
+      if (size < 72 || size !== 72 + 80 * bytes.readUInt32LE(p + 64)) throw Error('Invalid addon segment');
+      const start = bytes.readBigUInt64LE(p + 40), end = start + bytes.readBigUInt64LE(p + 48);
+      if (end > BigInt(bytes.length)) throw Error('Truncated addon segment');
+      sections += bytes.readUInt32LE(p + 64);
+      if (build === '586' && bytes.toString('latin1', p + 8, p + 19) === '__LINKEDIT\0') {
+        if (linkedit || start < BigInt(header.end)) throw Error('Invalid addon __LINKEDIT');
+        linkedit = {start: Number(start), end: Number(end)};
+      }
+    } else if (build === '586' && cmd === 0x2) { // LC_SYMTAB
+      if (symtab || size !== 24) throw Error('Invalid addon symbol table');
+      symtab = p;
+    }
+  }
+  if (!experimental && bytes.includes(Buffer.from(experimentalMarker + '\0'))) {
+    throw Error('Experimental addon requires package-ota586.mjs');
+  }
+  if (build === '523') return header;
+  if (!symtab || !linkedit) throw Error('Missing 586 addon symbol table or __LINKEDIT');
+  const symbols = bytes.readUInt32LE(symtab + 8), count = bytes.readUInt32LE(symtab + 12);
+  const strings = bytes.readUInt32LE(symtab + 16), length = bytes.readUInt32LE(symtab + 20);
+  if (symbols < linkedit.start || symbols + 16 * count > strings || strings + length > linkedit.end) {
+    throw Error('Invalid addon symbol table bounds');
+  }
+  // Only a defined, external N_SECT symbol can establish the variant.
+  const names = bytes.subarray(strings, strings + length);
+  const found = [];
+  for (let i = 0; i < count; i++) {
+    const p = symbols + 16 * i, offset = bytes.readUInt32LE(p);
+    if (offset >= length) throw Error('Invalid addon symbol name');
+    for (const marker of [standardMarker, experimentalMarker]) {
+      if (names.toString('latin1', offset, offset + marker.length + 1) !== marker + '\0') continue;
+      if (bytes[p + 4] !== 0x0f || !bytes[p + 5] || bytes[p + 5] > sections) throw Error('Invalid addon marker');
+      found.push(marker);
+    }
+  }
+  if (found.length !== 1 || found[0] !== (experimental ? experimentalMarker : standardMarker)) {
+    throw Error(experimental ? 'Expected CHEATER_BUILD_OTA586=1 device addon' : 'Expected standard 586 addon');
+  }
+  return header;
+}
+
+export function validateAddon(bytes, minimumOS, build = '523', experimental = false) {
+  const header = inspectAddon(bytes, build, experimental);
   if (header.fileType !== 6 || header.installName !== '@rpath/TurboIOPrivateAddon.dylib' || header.encrypted) {
     throw Error('Expected the unencrypted TurboIOPrivateAddon.dylib build');
   }
@@ -117,7 +178,19 @@ function fileHash(filename) {
   } finally { fs.closeSync(fd); }
 }
 
-function prepare(source, library, work) {
+export function activityMetadata(info, extension) {
+  if (info.CFBundleIdentifier !== researchID || info.CFBundleVersion !== '586' ||
+      info.CFBundleShortVersionString !== '1.1.1' || !Array.isArray(info.UIBackgroundModes) ||
+      !info.UIBackgroundModes.includes('bluetooth-central')) throw Error('Expected 586 with existing bluetooth-central');
+  if (extension.CFBundleIdentifier !== researchID + '.SCADAActivity' || extension.CFBundleExecutable !== 'ScanWidget' ||
+      extension.CFBundleVersion !== info.CFBundleVersion || extension.CFBundleShortVersionString !== info.CFBundleShortVersionString ||
+      extension.CFBundlePackageType !== 'XPC!' || extension.MinimumOSVersion !== '26.0' ||
+      extension.NSExtension?.NSExtensionPointIdentifier !== 'com.apple.widgetkit-extension' ||
+      !isDeepStrictEqual(extension.CFBundleSupportedPlatforms, ['iPhoneOS'])) throw Error('Unexpected sensor activity extension');
+  return {...info, NSSupportsLiveActivities: true};
+}
+
+function prepare(source, library, work, research, activity, checkedDigest) {
   const archive = path.join(work, 'unsigned.ipa');
   fs.copyFileSync(source, archive, fs.constants.COPYFILE_FICLONE);
   fs.chmodSync(archive, 0o600);
@@ -129,11 +202,54 @@ function prepare(source, library, work) {
   const raw = run('unzip', ['-p', archive, plist]);
   fs.writeFileSync(infoPath, raw);
   const readInfo = () => JSON.parse(run('plutil', ['-convert', 'json', '-o', '-', infoPath]));
-  const original = readInfo(), info = packageInfo(original);
+  const original = readInfo();
   const libraryBytes = fs.readFileSync(library);
-  const addonInfo = validateAddon(libraryBytes, info.MinimumOSVersion);
-  const changed = [runner, addon];
-  for (const key of ['MinimumOSVersion', bluetooth]) {
+  if (checkedDigest && sha(libraryBytes) !== checkedDigest) {
+    throw Error('Addon changed after build check');
+  }
+  const extra = {};
+  let info = packageInfo(original, research);
+  if (activity) {
+    const prefix = app + 'PlugIns/ScanWidget.appex/';
+    if (!libraryBytes.includes(Buffer.from(researchID + '.SCADAActivity'))) throw Error('Rebuild with CHEATER_BUILD_SENSOR_ACTIVITY=1');
+    if (run('unzip', ['-Z1', archive]).toString().split('\n').some(p => p.toLowerCase().startsWith(prefix.toLowerCase()))) {
+      throw Error('Activity extension already present');
+    }
+    const names = ['Info.plist', 'ScanWidget'];
+    if (!isDeepStrictEqual(fs.readdirSync(activity).sort(), names)) throw Error('Use an unsigned extension directory');
+    fs.mkdirSync(path.join(work, prefix), {recursive: true});
+    for (const name of names) {
+      const src = path.join(activity, name);
+      if (!fs.lstatSync(src).isFile()) throw Error('Expected regular extension file');
+      const data = fs.readFileSync(src);
+      if (name === 'ScanWidget') {
+        const image = inspectMachO(data);
+        let ios26 = false;
+        for (let p = 32; p < image.end; p += data.readUInt32LE(p + 4)) {
+          const cmd = data.readUInt32LE(p);
+          if (cmd === 0x1d) throw Error('Expected unsigned activity extension');
+          if (cmd === 0x32 && data.readUInt32LE(p + 4) >= 24) {
+            ios26 = data.readUInt32LE(p + 8) === 2 && data.readUInt32LE(p + 12) === osVersion('26.0');
+          }
+        }
+        if (!ios26 || image.fileType !== 2 || image.encrypted) throw Error('Invalid activity image');
+      }
+      const mode = name === 'ScanWidget' ? 0o755 : 0o644;
+      const member = prefix + name;
+      fs.writeFileSync(path.join(work, member), data, {flag: 'wx'});
+      fs.chmodSync(path.join(work, member), mode);
+      extra[member] = [sha(data), mode];
+    }
+    const ext = JSON.parse(run('plutil', ['-convert', 'json', '-o', '-', path.join(work, prefix, 'Info.plist')]));
+    info = activityMetadata(info, ext);
+    run('plutil', [Object.hasOwn(original, 'NSSupportsLiveActivities') ? '-replace' : '-insert',
+      'NSSupportsLiveActivities', '-bool', 'YES', infoPath]);
+  }
+  const addonInfo = validateAddon(libraryBytes, info.MinimumOSVersion, original.CFBundleVersion, Boolean(checkedDigest));
+  const standard = info.CFBundleIdentifier === researchID;
+  if (standard && !libraryBytes.includes(Buffer.from(researchID))) throw Error('Rebuild addon with CheaterIO identity support');
+  const changed = [runner, addon, ...Object.keys(extra)];
+  for (const key of ['MinimumOSVersion', bluetooth, 'CFBundleIdentifier', 'CFBundleDisplayName']) {
     if (info[key] !== original[key]) {
       run('plutil', [Object.hasOwn(original, key) ? '-replace' : '-insert', key, '-string', info[key], infoPath]);
     }
@@ -152,8 +268,26 @@ function prepare(source, library, work) {
     fs.chmodSync(path.join(work, name), 0o755);
   }
   fs.chmodSync(infoPath, 0o644);
+  const expected = {...extra, [runner]: [sha(patched), 0o755], [addon]: [addonInfo.sha256, 0o755], [plist]: [sha(updated), 0o644]};
+  if (standard) {
+    // Localized names take precedence over the display name in Info.plist.
+    const members = run('unzip', ['-Z1', archive]).toString().split('\n');
+    for (const member of members) {
+      if (!/^Payload[/]Runner[.]app[/][A-Za-z0-9_-]+[.]lproj[/]InfoPlist[.]strings$/.test(member)) continue;
+      const filename = path.join(work, member);
+      fs.mkdirSync(path.dirname(filename), {recursive: true});
+      fs.writeFileSync(filename, run('unzip', ['-p', archive, member]), {flag: 'wx'});
+      const read = () => JSON.parse(run('plutil', ['-convert', 'json', '-o', '-', filename]));
+      const values = read();
+      run('plutil', [Object.hasOwn(values, 'CFBundleDisplayName') ? '-replace' : '-insert',
+        'CFBundleDisplayName', '-string', researchName, filename]);
+      if (!isDeepStrictEqual(read(), {...values, CFBundleDisplayName: researchName})) throw Error('Localization mismatch');
+      fs.chmodSync(filename, 0o644);
+      expected[member] = [sha(fs.readFileSync(filename)), 0o644];
+      changed.push(member);
+    }
+  }
   run('zip', ['-q', '-X', archive, ...changed], work);
-  const expected = {[runner]: [sha(patched), 0o755], [addon]: [addonInfo.sha256, 0o755], [plist]: [sha(updated), 0o644]};
   const count = Number(run('python3', ['-I', '-B', '-c', checkArchive, source, archive, JSON.stringify(expected), addon]));
   if (fileHash(source) !== audit.archive.sha256) throw Error('Original IPA changed during packaging');
   return {
@@ -171,9 +305,52 @@ function prepare(source, library, work) {
   };
 }
 
+// Both entry points use a private snapshot. The CLI never opts in to OTA.
+export function prepareOTA586(source, library, work) {
+  const snapshot = path.join(work, 'checked-addon.dylib');
+  const bytes = fs.readFileSync(library);
+  fs.writeFileSync(snapshot, bytes, {flag: 'wx', mode: 0o600});
+  inspectAddon(bytes, '586', true);
+  const symbols = run('xcrun', ['nm', '-gjU', snapshot]).toString().split(/\r?\n/);
+  if (!isDeepStrictEqual(symbols.filter(s => s === standardMarker || s === experimentalMarker), [experimentalMarker])) {
+    throw Error('Expected CHEATER_BUILD_OTA586=1 device addon');
+  }
+  const digest = sha(bytes);
+  const report = prepare(source, snapshot, work, false, null, digest);
+  if (report.addon.sha256 !== digest) throw Error('Addon changed after build check');
+  return report;
+}
+
+// Claim the IPA before publishing its report. Never roll back public names.
+export function publishPackage(archive, output, report) {
+  const stagedReport = path.join(path.dirname(archive), 'report.json');
+  const reportPath = output + '.report.json';
+  fs.chmodSync(archive, 0o600);
+  fs.writeFileSync(stagedReport, report, {flag: 'wx', mode: 0o600});
+  fs.chmodSync(stagedReport, 0o600);
+  if (fs.lstatSync(reportPath, {throwIfNoEntry: false})) throw Error('Refusing to overwrite ' + reportPath);
+  const expected = fs.lstatSync(archive, {bigint: true});
+  function checkIPA() {
+    const current = fs.lstatSync(output, {bigint: true});
+    if (current.dev !== expected.dev || current.ino !== expected.ino) throw Error('IPA replaced');
+  }
+  fs.linkSync(archive, output);
+  try {
+    checkIPA();
+    fs.linkSync(stagedReport, reportPath);
+    checkIPA();
+  } catch (error) {
+    throw Error(`Incomplete publication. Check ${reportPath} against ${output} before retrying with a new name. ${error.message}`);
+  }
+}
+
 function main(args) {
+  const research = args[0] === '--research';
+  if (research) args = args.slice(1);
+  const activity = args[0] === '--sensor-activity' ? path.resolve(args[1]) : null;
+  if (activity) args = args.slice(2);
   if (args.length !== 3 || !args[2].endsWith('.ipa')) {
-    throw Error('Usage: node package.mjs <original.ipa> <TurboIOPrivateAddon.dylib> <new.ipa>');
+    throw Error('Usage: node package.mjs [--research] [--sensor-activity <unsigned.appex>] <original.ipa> <TurboIOPrivateAddon.dylib> <new.ipa>');
   }
   const [source, library, output] = args.map(arg => path.resolve(arg));
   const reportPath = output + '.report.json';
@@ -182,16 +359,8 @@ function main(args) {
   }
   const work = fs.mkdtempSync(path.join(path.dirname(output), '.package-ios-'));
   try {
-    const report = JSON.stringify(prepare(source, library, work), null, 2) + '\n';
-    const stagedReport = path.join(work, 'report.json');
-    fs.writeFileSync(stagedReport, report, {mode: 0o600});
-    // Same-filesystem links publish only complete files and never replace an existing path.
-    fs.linkSync(stagedReport, reportPath);
-    try { fs.linkSync(path.join(work, 'unsigned.ipa'), output); }
-    catch (error) {
-      if (fs.lstatSync(reportPath, {throwIfNoEntry: false})?.ino === fs.statSync(stagedReport).ino) fs.unlinkSync(reportPath);
-      throw error;
-    }
+    const report = JSON.stringify(prepare(source, library, work, research, activity), null, 2) + '\n';
+    publishPackage(path.join(work, 'unsigned.ipa'), output, report);
     process.stdout.write(report);
   } finally { fs.rmSync(work, {recursive: true, force: true}); }
 }

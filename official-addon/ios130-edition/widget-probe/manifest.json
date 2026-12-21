@@ -1,0 +1,10 @@
+{
+  "package": "com.cheaterio.widgetprobe",
+  "version": "0.3.5+10",
+  "networkHosts": ["127.0.0.1"],
+  "name": "@string/app_name",
+  "lang": "system",
+  "icon": "",
+  "permissions": [],
+  "scenes": { "phone": "always", "glasses": "flexible" }
+}

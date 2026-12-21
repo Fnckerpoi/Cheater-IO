@@ -1,0 +1,7 @@
+{
+  "name": "com.cheaterio.widgetprobe",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^22.18.0 || >=24.11.0" },
+  "devDependencies": { "@rayneo/rapp-pack": "1.0.0" }
+}

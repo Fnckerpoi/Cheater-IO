@@ -1,4 +1,7 @@
 #import "Lens523.h"
+#import "ExperimentalOTAFlash586.h"
+#import "ExperimentalOTAFeed586.h"
+#import "DashboardTransport586.h"
 #import <UIKit/UIKit.h>
 #import <objc/message.h>
 #import <objc/runtime.h>
@@ -85,12 +88,39 @@ static NSData *Bytes(id value) {
     [self.trial receive:frame now:Now()];
 }
 
-// Observe only the previous V2 bridge contract. Always forward the original event exactly once.
+// Observe the previous V2 bridge contract; the experimental OTA gate runs on
+// every bridged call first (YES = blocked). Always forward the original event
+// exactly once.
 static void ObserveCall(id plugin, SEL selector, id call, id result) {
+    NSString *method = nil;
+    NSDictionary *arguments = nil;
     @try {
-        if ([NSThread isMainThread] && [[call valueForKey:@"method"] isEqual:@"rayneonet_sendMessage"])
-            [TIOLens523.shared observe:plugin args:[call valueForKey:@"arguments"]];
+        id name = [call valueForKey:@"method"];
+        method = [name isKindOfClass:NSString.class] ? name : nil;
+        id args = [call valueForKey:@"arguments"];
+        arguments = [args isKindOfClass:NSDictionary.class] ? args : nil;
     } @catch (NSException *ignored) {}
+    TIOOTA586Receipt receipt = nil;
+    if (TIOOTA586ObserveCall(plugin, method, arguments, result ? &receipt : NULL)) {
+        if (result) {
+            @try { ((void (^)(id))result)(@{@"success": @NO,
+                                           @"message": @"Turbo IO transfer gate: not authorized or packet mismatch"}); }
+            @catch (NSException *ignored) {}
+        }
+        return;
+    }
+    TIODashboard586ObserveCall(plugin, method, arguments);
+    @try {
+        if ([NSThread isMainThread] && [method isEqual:@"rayneonet_sendMessage"])
+            [TIOLens523.shared observe:plugin args:arguments];
+    } @catch (NSException *ignored) {}
+    if (receipt) {
+        void (^forward)(id) = result;
+        result = ^(id value) {
+            receipt(value);
+            forward(value);
+        };
+    }
     OriginalCall(plugin, selector, call, result);
 }
 
@@ -102,7 +132,12 @@ static void ObserveEvent(id engine, SEL selector, NSString *channel, NSData *byt
             id codec = ((id(*)(id,SEL))objc_msgSend)(cls, NSSelectorFromString(@"sharedInstance"));
             id event = ((id(*)(id,SEL,id))objc_msgSend)(codec, NSSelectorFromString(@"decodeEnvelope:"), bytes);
             if ([event isKindOfClass:NSDictionary.class]) {
-                dispatch_async(dispatch_get_main_queue(), ^{ [TIOLens523.shared receive:event]; });
+                // A later start must see this event even while the UI queue is blocked.
+                TIOOTA586ObserveEvent(event);
+                TIODashboard586ObserveEvent(event);
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    [TIOLens523.shared receive:event];
+                });
             }
         }
     } @catch (NSException *ignored) {}
@@ -121,19 +156,29 @@ static BOOL Matches(Method method, unsigned count) {
     return YES;
 }
 
+static BOOL InstallBridgeImpl(void) {
+    if (OriginalCall && OriginalEvent) return YES;
+    Method call = class_getInstanceMethod(NSClassFromString(@"rayneo_venus_sdk_plugin.RayneoNetPluginBridge"),
+                                          NSSelectorFromString(@"handleMethodCall:result:"));
+    Method event = class_getInstanceMethod(NSClassFromString(@"FlutterEngine"),
+                                           NSSelectorFromString(@"sendOnChannel:message:binaryReply:"));
+    if (!Matches(call, 4) || !Matches(event, 5)) return NO;
+    OriginalCall = (void *)method_getImplementation(call);
+    OriginalEvent = (void *)method_getImplementation(event);
+    method_setImplementation(call, (IMP)ObserveCall);
+    method_setImplementation(event, (IMP)ObserveEvent);
+    return YES;
+}
+
+void TIOLens523InstallBridgeHooks(void) {
+    if (!InstallBridgeImpl()) return;
+    TIOOTA586RecordTransportHookReady();
+    TIOOTA586FeedBootstrapIfMarked();
+}
+
 - (BOOL)observePreview {
     if (self.trial.active) return NO;
-    if (!OriginalCall) {
-        Method call = class_getInstanceMethod(NSClassFromString(@"rayneo_venus_sdk_plugin.RayneoNetPluginBridge"),
-                                              NSSelectorFromString(@"handleMethodCall:result:"));
-        Method event = class_getInstanceMethod(NSClassFromString(@"FlutterEngine"),
-                                               NSSelectorFromString(@"sendOnChannel:message:binaryReply:"));
-        if (!Matches(call, 4) || !Matches(event, 5)) return NO;
-        OriginalCall = (void *)method_getImplementation(call);
-        OriginalEvent = (void *)method_getImplementation(event);
-        method_setImplementation(call, (IMP)ObserveCall);
-        method_setImplementation(event, (IMP)ObserveEvent);
-    }
+    if (!InstallBridgeImpl()) return NO;
     self.sampleDeadline = Now() + 120;
     self.route = nil; self.preview = nil; self.finish = nil; self.acknowledged = NO;
     return YES;

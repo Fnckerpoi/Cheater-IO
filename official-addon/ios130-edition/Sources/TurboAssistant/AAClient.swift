@@ -3,15 +3,19 @@ import CryptoKit
 
 enum AAError: Error, LocalizedError {
     case invalidResponse, invalidTarget, authorization, storage, http(Int, String), invalidTask, alias
+    case responseTooLarge, invalidHistory, invalidJSON
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse: return "AA 返回的数据不完整，请刷新。"
+        case .responseTooLarge: return "FPS-Agent 响应过大，已停止读取。"
+        case .invalidHistory: return "FPS-Agent 历史记录列表缺失或格式不正确。"
+        case .invalidJSON: return "FPS-Agent 响应不是有效的 JSON 对象。"
+        case .invalidResponse: return "FPS-Agent 返回的数据不完整，请刷新。"
         case .invalidTarget: return "绑定已失效或运行时不可用，请刷新并核对配置。"
-        case .authorization, .http(401, _): return "AA 授权失效或已取消，请重新登录。"
+        case .authorization, .http(401, _): return "FPS-Agent 授权失效或已取消，请重新登录。"
         case .storage: return "无法访问本机钥匙串，未保存修改。"
         case .http(409, _): return "会话忙碌或需要接管，请在电脑端核对。"
-        case .http(let status, _): return "AA 请求失败（HTTP \(status)）。"
+        case .http(let status, _): return "FPS-Agent 请求失败（HTTP \(status)）。"
         case .invalidTask: return "请发送 2 至 500 字的单行任务，避免包含密钥。"
         case .alias: return "别名须唯一，最多 32 字、8 个目标，请勿使用分隔符。"
         }
@@ -82,10 +86,12 @@ struct AAClient {
         defer { session.invalidateAndCancel() }
         let (stream, response) = try await session.bytes(for: request)
         let limit = request.url?.path == "/api/v2/oauth/token" ? 65536 : 1048576
-        guard let http = response as? HTTPURLResponse, response.expectedContentLength <= limit else { throw AAError.invalidResponse }
+        guard let http = response as? HTTPURLResponse else { throw AAError.invalidResponse }
+        let oversized: AAError = (200...202).contains(http.statusCode) ? .responseTooLarge : .http(http.statusCode, "")
+        guard response.expectedContentLength <= limit else { throw oversized }
         var data = Data()
         for try await byte in stream {
-            guard data.count < limit else { throw AAError.invalidResponse }
+            guard data.count < limit else { throw oversized }
             data.append(byte)
         }
         let json = try? jsonObject(data)
@@ -94,7 +100,7 @@ struct AAClient {
             let code = detail?["code"] ?? detail?["message"] ?? json?["code"] ?? json?["detail"]
             throw AAError.http(http.statusCode, code as? String ?? "")
         }
-        guard let json else { throw AAError.invalidResponse }
+        guard let json else { throw AAError.invalidJSON }
         return json
     }
 

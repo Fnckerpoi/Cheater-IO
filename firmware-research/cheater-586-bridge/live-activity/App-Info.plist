@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>UILaunchScreen</key><dict/>
+    <key>NSSupportsLiveActivities</key><true/>
+    <key>UIBackgroundModes</key><array><string>bluetooth-central</string></array>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>仅在手动试验中统计传感器广播回调，用于比较前台和后台扫描。</string>
+</dict>
+</plist>

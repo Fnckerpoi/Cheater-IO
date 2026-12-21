@@ -1,0 +1,182 @@
+diff --git a/src/dashboard-compat-v1/native.c b/src/dashboard-compat-v1/native.c
+index 95a412c..92c45cd 100644
+--- a/src/dashboard-compat-v1/native.c
++++ b/src/dashboard-compat-v1/native.c
+@@ -2,6 +2,7 @@
+  * A2UI worker completion writes only atomic flags; it never calls LVGL, RNLink
+  * or file operations. Stock owns its content store and all native widgets. */
+ #include "compat.h"
++#include "cards.h"
+ #include "dashboard_abi.h"
+ #include "../dashboard-editor-v1/editor.h"
+ #include "../dashboard-v1/card.h"
+@@ -36,6 +37,7 @@ typedef struct {
+  uint32_t revision,last_probe,sequence,started;bool ready,pending,uninstall,expired,connected;
+  int completion;unsigned done;char pending_id[64];
+  uint8_t decoded[TCE_MAX_BYTES];TCEDocument document;
++ BridgeCards cards;unsigned layouts;
+ } Control;
+ static void tick(void *);
+ static Control *control(bool create);
+@@ -101,9 +103,22 @@ static Control *control(bool create){
+  if(!create)return NULL;Control *c=stream_memalign(64,sizeof *c);if(!c)return NULL;memset(c,0,sizeof *c);c->magic=0x32434454;
+  if(!tdc_load(&c->registry,io)){stream_free(c);return NULL;}c->timer=stream_timer_create(tick,100,c);if(!c->timer){stream_free(c);return NULL;}return c;
+ }
++static void br_owner(Control *c,void *manager){
++ if(c->manager!=manager){
++  c->layouts=0;br_expire(&c->cards,stream_tick(),false);c->manager=manager;
++ }
++}
++static unsigned br_known(Control *c){
++ unsigned mask=0;
++ for(unsigned i=0;i<c->registry.count;i++){
++  const TDCRow *r=c->registry.rows+i;
++  if(r->kind&&br_layout(3,r->id,r->name))mask|=br_slot(r->id);
++ }
++ return mask;
++}
+ bool tdc_hook_source(void *manager,void *output){
+  bool result=tdc_stock_source(manager,output);if(!result||!output)return result;
+- Control *c=control(!updating());if(!c)return result;c->manager=manager;
++ Control *c=control(!updating());if(!c)return result;br_owner(c,manager);
+  if(!c->ready&&!updating())refresh(c);
+  if(!c->ready||!merge(c)||!c->nc)return result;
+  for(unsigned i=0;i<c->registry.count;i++){
+@@ -134,13 +149,18 @@ J *tdc107_augment_query(J *j,const void *descriptor){
+  if(!c||!c->manager||updating())return j;
+  const Vector *rows=*(const Vector *const *)((const uint8_t *)descriptor+TDC107_QUERY_VECTOR);
+  if(rows!=(const Vector *)((const uint8_t *)c->manager+TDC107_MANAGER_VECTOR))return j;
+- if((!c->pending&&!refresh(c))||!c->ready||!merge(c))return j;
++ if(c->pending||!refresh(c)||!c->ready||!merge(c))return j;
++ if(!paired()){c->layouts=0;br_expire(&c->cards,stream_tick(),false);return j;}
++ br_forget(&c->cards,&c->layouts,c->layouts&~br_known(c));
+  J *a=dcj_array();if(!a)return j;
+  for(unsigned i=0;i<c->registry.count;i++){
+-  J *r=rowjson(c->registry.rows+i);
++  const TDCRow *row=c->registry.rows+i;
++  J *r=rowjson(row);
++  const char *layout=br_layout(c->layouts,row->id,row->name);
++  if(r&&layout&&!text(r,"cheater_layout",layout)){dcj_delete(r);dcj_delete(a);return j;}
+   if(!r||!dcj_append(a,r)){dcj_delete(r);dcj_delete(a);return j;}
+  }
+- (void)add(j,"widgets_v2",a);
++ if(add(j,"widgets_v2",a)&&paired())(void)text(j,BR_CMD,"1");
+  return j;
+ }
+ /* Reject deep/oversized JSON before stock's recursive parser allocates nodes.
+@@ -164,11 +184,36 @@ static void response(Control *c,unsigned seq,bool reorder,int code){
+ }
+ static void complete(void *ctx,int code){Control *c=ctx;c->completion=code;__atomic_store_n(&c->done,1,__ATOMIC_RELEASE);}
+ static void changed(Control *c){c->revision++;tdc_notify(c->manager,0,0,0);}
++void br_render(const char *id,TCEDocument *doc,char scratch[2][16]){
++ if(!eq(id,BR_AA)&&!eq(id,BR_SCADA))return;
++ Control *c=control(false);if(!c)return;
++ bool active=paired()&&!updating();
++ br_expire(&c->cards,stream_tick(),active);
++ if(!active){c->layouts=0;return;}
++ unsigned bit=br_slot(id);
++ if(!c->ready||!(br_known(c)&bit)||(c->pending&&eq(id,c->pending_id))){
++  br_forget(&c->cards,&c->layouts,bit);return;
++ }
++ br_present(&c->cards,&c->layouts,id,doc,scratch);
++}
++static void br_refresh(Control *c){
++ if(!c->cards.dirty||!c->ready||!c->manager||c->pending)return;
++ unsigned dirty=c->cards.dirty;c->cards.dirty=0;bool notify=false;
++ for(unsigned i=0;i<c->nc;i++){
++  TDCRow *r=c->custom+i;
++  if(((dirty&1)&&eq(r->id,BR_AA))||((dirty&2)&&eq(r->id,BR_SCADA))){r->revision++;notify=true;}
++ }
++ if(notify){if(merge(c))changed(c);else c->cards.dirty|=dirty;}
++}
+ static void tick(void *timer){
+  Control *c=*(Control **)((uint8_t *)timer+12);if(!c||c->magic!=0x32434454)return;
+  bool connected=paired();if(!connected)c->connected=false;
++ bool active=connected&&!updating();
++ if(!active)c->layouts=0;
++ br_expire(&c->cards,stream_tick(),active);
+  if(updating())return;
+  if(!c->ready&&c->manager&&(uint32_t)(stream_tick()-c->last_probe)>=2000){c->last_probe=stream_tick();if(refresh(c)){changed(c);}}
++ br_refresh(c);
+  if(!c->pending)return;
+  if(__atomic_load_n(&c->done,__ATOMIC_ACQUIRE)){
+   int code=c->completion;c->revision++;bool read=refresh(c);if(!read)code=-1;
+@@ -228,14 +273,21 @@ void tdc_hook_message(void *manager,const Str *raw,unsigned seq,unsigned mode,un
+  const char *cmd=value(dcj_get(j,"cmd"));J *payload=dcj_get(j,"payload"),*data=dcj_get(payload,"data");
+  /* sendConfigResponse constructs its own source and does not call the view's
+   * getDashboardSource. Establish the owner on a query as well as on rendering. */
+- if(eq(cmd,"dashboard_config")&&!updating()){Control *owner=control(true);if(owner)owner->manager=manager;}
++ if(eq(cmd,"dashboard_config")&&!updating()){Control *owner=control(true);if(owner)br_owner(owner,manager);}
++ if(eq(cmd,BR_CMD)){
++  Control *c=control(false);const char *frame=value(data);
++  bool allowed=c&&c->ready&&c->manager==manager&&seq&&mode==1&&paired()&&!updating()&&!c->pending;
++  bool ok=allowed&&frame&&br_deliver(&c->cards,c->layouts&br_known(c),frame,strlen(frame),seq,stream_tick());
++  if(c&&c->manager==manager&&mode==1&&!updating())response(c,seq,false,ok?0:1);
++  dcj_delete(j);return;
++ }
+  bool install=eq(cmd,"widget_install"),remove=eq(cmd,"widget_uninstall"),update=eq(cmd,"dashboard_update");
+  J *body=NULL;if(update&&value(data))body=parse(value(data),strlen(value(data)));
+  bool v2=body&&dcj_get(body,"widgets_v2");
+  const char *requested=value(dcj_get(data,"id"));
+  bool custom=(install||remove)&&requested&&!strncmp(requested,"turbo_ui_",9);
+  if(!custom&&!v2){dcj_delete(body);dcj_delete(j);tdc_stock_message(manager,raw,seq,mode,arg4,arg5);return;}
+- Control *c=control(true);if(c)c->manager=manager;
++ Control *c=control(true);if(c)br_owner(c,manager);
+  bool allowed=c&&seq&&mode==1&&paired()&&!updating()&&!c->pending&&c->registry.writable&&refresh(c);
+  if(!allowed){if(c&&mode==1)response(c,seq,v2,1);goto end;}
+  if(v2){bool ok=numeric(dcj_get(payload,"version"),1)&&numeric(dcj_get(payload,"value"),0)&&reorder(c,body);response(c,seq,true,ok?0:1);goto end;}
+@@ -244,6 +296,7 @@ void tdc_hook_message(void *manager,const Str *raw,unsigned seq,unsigned mode,un
+  if(remove&&at<0){response(c,seq,false,1);goto end;}
+  if(install&&at<0&&(c->registry.count>=TDC_ROWS||c->nc>=26)){response(c,seq,false,1);goto end;}
+  char *textdata=install?package(c,data):NULL;if(install&&!textdata){response(c,seq,false,1);goto end;}
++ br_forget(&c->cards,&c->layouts,br_slot(id));
+  c->pending=true;c->uninstall=remove;c->expired=false;c->connected=true;c->sequence=seq;c->started=stream_tick();copy(c->pending_id,id);__atomic_store_n(&c->done,0,__ATOMIC_RELEASE);
+  Result result={complete,NULL,c};int rc=remove?tdc_uninstall(id,&result):tdc_install(textdata,&result);dcj_free(textdata);
+  if(rc){c->pending=false;c->sequence=0;response(c,seq,false,1);}
+diff --git a/src/dashboard-editor-v1/editor.c b/src/dashboard-editor-v1/editor.c
+index e404ab3..697dad4 100644
+--- a/src/dashboard-editor-v1/editor.c
++++ b/src/dashboard-editor-v1/editor.c
+@@ -1,7 +1,7 @@
+ #include "editor.h"
+ #include <string.h>
+ static unsigned le16(const uint8_t *p){return p[0]|((unsigned)p[1]<<8);}
+-static bool utf8(const uint8_t *s,size_t n){
++bool tce_utf8(const uint8_t *s,size_t n){
+  for(size_t i=0;i<n;){unsigned c=s[i++],v,min,k;if(c<0x80){if(c<32||c==127)return false;continue;}
+   if(c>=0xc2&&c<=0xdf){v=c&31;min=0x80;k=1;}else if(c>=0xe0&&c<=0xef){v=c&15;min=0x800;k=2;}else if(c>=0xf0&&c<=0xf4){v=c&7;min=0x10000;k=3;}else return false;
+   if(k>n-i)return false;while(k--){c=s[i++];if((c&0xc0)!=0x80)return false;v=(v<<6)|(c&63);}if(v<min||v>0x10ffff||(v>=0xd800&&v<=0xdfff)||(v>=0x80&&v<=0x9f)||v==0x2028||v==0x2029)return false;
+@@ -16,7 +16,7 @@ bool tce_decode(const uint8_t *p,size_t n,TCEDocument *out){
+   at+=10;if(q->length>n-at)return false;q->data=p+at;at+=q->length;
+   switch(q->type){
+   case TCE_TEXT:
+-   if(!q->length||q->length>96||!utf8(q->data,q->length)||q->b>2||!(q->a==14||q->a==16||q->a==18||q->a==20||q->a==24||q->a==28)||q->h<q->a+4||q->w<16)return false;break;
++   if(!q->length||q->length>96||!tce_utf8(q->data,q->length)||q->b>2||!(q->a==14||q->a==16||q->a==18||q->a==20||q->a==24||q->a==28)||q->h<q->a+4||q->w<16)return false;break;
+   case TCE_IMAGE:
+    if(q->a||q->b||++images>4||q->w!=q->h||!(q->w==16||q->w==24||q->w==32||q->w==48)||q->length!=(q->w/8)*q->h)return false;d.pixels+=q->w*q->h;break;
+   case TCE_PROGRESS:if(q->a>100||q->b||q->length||q->w<16||q->h>12)return false;break;
+diff --git a/src/dashboard-editor-v1/editor_native.c b/src/dashboard-editor-v1/editor_native.c
+index 964222b..fe99c02 100644
+--- a/src/dashboard-editor-v1/editor_native.c
++++ b/src/dashboard-editor-v1/editor_native.c
+@@ -1,4 +1,5 @@
+ #include "editor.h"
++extern void br_render(const char *,TCEDocument *,char [2][16]);
+ #include "../menu8-renderer.h"
+ #include <string.h>
+ extern void *stream_memalign(size_t,size_t),stream_free(void *),*stream_event_user(void *);
+@@ -39,9 +40,11 @@ bool tce_owns(void *raw){void **ctx=raw;if(!ctx||!ctx[0]||!ctx[1]||!ctx[3])retur
+  unsigned n=sizeof prefix-1;for(;n<49&&s[n];n++)if(!((s[n]>='a'&&s[n]<='z')||(s[n]>='0'&&s[n]<='9')||s[n]=='_'))return false;return n>sizeof prefix-1&&n<=48&&!s[n];}
+ int tce_native(void *raw){
+  if(!tce_owns(raw))return -1;void **ctx=raw;Scratch *s=stream_memalign(64,sizeof *s);if(!s)return -1;memset(s,0,sizeof *s);
+- if(dc_resolve(ctx[1],(uint8_t *)ctx[0]+0x1658,ctx[2],"text",s->text,sizeof s->text)||memcmp(s->text,"TCE1:",5)){stream_free(s);return -1;}
+- size_t n=0;while(n<sizeof s->text&&s->text[n])n++;if(n==sizeof s->text||n<9){stream_free(s);return -1;}n=tce_unbase64(s->text+5,n-5,s->binary,sizeof s->binary);
+- if(!tce_decode(s->binary,n,&s->document)){stream_free(s);return -1;}
++ char scratch[2][16];
++ if(dc_resolve(ctx[1],(uint8_t *)ctx[0]+0x1658,ctx[2],"text",s->text,sizeof s->text)||memcmp(s->text,"TCE1:",5)){br_render((const char *)ctx[0]+4,NULL,scratch);stream_free(s);return -1;}
++ size_t n=0;while(n<sizeof s->text&&s->text[n])n++;if(n==sizeof s->text||n<9){br_render((const char *)ctx[0]+4,NULL,scratch);stream_free(s);return -1;}n=tce_unbase64(s->text+5,n-5,s->binary,sizeof s->binary);
++ if(!tce_decode(s->binary,n,&s->document)){br_render((const char *)ctx[0]+4,NULL,scratch);stream_free(s);return -1;}
++ br_render((const char *)ctx[0]+4,&s->document,scratch);
+  size_t bytes=sizeof(Owner)+s->document.pixels+12*63;Owner *owner=stream_memalign(64,bytes);if(!owner){stream_free(s);return -1;}memset(owner,0,bytes);
+  void *root=box(ctx[3],0,0,256,194,0,0);if(!root){stream_free(owner);stream_free(s);return -1;}
+  if(!stream_add_event(root,cleanup,0x24,owner)){tio_lv_obj_delete(root);stream_free(owner);stream_free(s);return -1;}

@@ -71,6 +71,27 @@ private final class KBFixture: Transport {
 }
 
 @Suite struct KBTests {
+    @Test func explicitVoiceModelCanQueryCortrix() async throws {
+        var gate = VoiceCommands()
+        let phrase = "问模型，项目排期如何"
+        for other in ["项目排期如何", "问模型", "问模型，  ", "问模型是什么", "不要问模型，排期"] {
+            #expect(gate.accept(other, session: "s", aliases: []) == nil)
+        }
+        #expect(gate.accept(phrase, session: "", aliases: []) == nil)
+        let request = gate.accept(phrase, session: "s", aliases: [])
+        #expect(gate.accept(phrase, session: "s", aliases: []) == nil)
+        #expect(gate.accept("问模型，DSH，检查项目", session: "s", aliases: []) == .model("DSH，检查项目"))
+        guard case .model(let question) = request else { Issue.record("未路由到模型"); return }
+        #expect(question == "项目排期如何")
+        let fixture = KBFixture()
+        let assistant = try fixture.client(useTool: true)
+        let answer = try await assistant.chat(question: question, namespaces: ["项目"])
+        #expect(answer == "模型回答")
+        #expect(fixture.models.count == 2)
+        #expect(fixture.scopes == [["项目"]])
+        #expect(fixture.methods.filter { $0 == "tools/call" }.count == 1)
+    }
+
     @Test func sessionReuseAndRecovery() async throws {
         let fixture = KBFixture()
         let client = try fixture.client()

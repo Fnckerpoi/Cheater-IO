@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {packageInfo, validateAddon} from './package.mjs';
+import {activityMetadata, packageInfo, validateAddon} from './package.mjs';
 import {inspectMachO} from '../ios107-edition/macho-embed.mjs';
 
 const script = fileURLToPath(new URL('./package.mjs', import.meta.url));
@@ -15,10 +15,30 @@ const stock = {CFBundleIdentifier: 'com.rayneo.venus.pub', CFBundleExecutable: '
   CFBundleShortVersionString: '1.0.30', CFBundleVersion: '523', MinimumOSVersion: '18.0',
   NSBluetoothAlwaysUsageDescription: 'Bluetooth for glasses.'};
 
+test('FPS-SCADA extension must belong to 586 with matching version and BLE mode', () => {
+  const app = packageInfo({...stock, CFBundleShortVersionString: '1.1.1', CFBundleVersion: '586', UIBackgroundModes: ['bluetooth-central']});
+  const ext = {CFBundleExecutable: 'ScanWidget', CFBundleIdentifier: 'com.duriea.CheaterIO.SCADAActivity',
+    CFBundlePackageType: 'XPC!', CFBundleShortVersionString: '1.1.1', CFBundleVersion: '586', MinimumOSVersion: '26.0',
+    CFBundleSupportedPlatforms: ['iPhoneOS'], NSExtension: {NSExtensionPointIdentifier: 'com.apple.widgetkit-extension'}};
+  assert.deepEqual(activityMetadata(app, ext), {...app, NSSupportsLiveActivities: true});
+  assert.throws(() => activityMetadata(stock, ext), /586/);
+  assert.throws(() => activityMetadata({...app, UIBackgroundModes: []}, ext), /bluetooth/);
+  for (const change of [{CFBundleVersion: '3'}, {CFBundleIdentifier: 'com.duriea.CheaterIO.ScanLab.widget'},
+      {CFBundleSupportedPlatforms: ['iPhoneSimulator']}, {NSExtension: {}}, {CFBundleExecutable: 'Other'}]) {
+    assert.throws(() => activityMetadata(app, {...ext, ...change}), /extension/);
+  }
+});
+
 test('only matching 523 and 586 version pairs are accepted with stronger stock requirements preserved', () => {
   assert.deepEqual(packageInfo(stock), stock);
   const modern = {...stock, CFBundleShortVersionString: '1.1.1', CFBundleVersion: '586', MinimumOSVersion: '16.0'};
-  assert.deepEqual(packageInfo(modern), modern);
+  const expected = {...modern, CFBundleIdentifier: 'com.duriea.CheaterIO', CFBundleDisplayName: 'CheaterIO'};
+  assert.deepEqual(packageInfo(modern), expected);
+  assert.deepEqual(packageInfo(modern, true), expected);
+  assert.deepEqual(packageInfo(modern, false), expected);
+  assert.throws(() => packageInfo(expected), /Expected RayNeo/);
+  assert.throws(() => packageInfo(stock, true), /requires 586/);
+  assert.throws(() => packageInfo({...modern, CFBundleIdentifier: 'com.duriea.turboio.research'}, true), /Expected RayNeo/);
   assert.throws(() => packageInfo({...modern, CFBundleVersion: '523'}), /586/);
   assert.throws(() => packageInfo({...stock, CFBundleVersion: '586'}), /586/);
   for (const key of ['CFBundleIdentifier', 'CFBundleExecutable', 'CFBundleShortVersionString', 'CFBundleVersion']) {
@@ -35,7 +55,7 @@ test('only matching 523 and 586 version pairs are accepted with stronger stock r
 
 // Inert command-table fixture for offline validation tests. Never executed.
 function fixture({id = '@rpath/' + name, platform = 2, target = 16, signature = false, cryptid = 0,
-                  swiftUICore = 0, markers = 'TIOHost523\0TIOEntry523\0'} = {}) {
+                  swiftUICore = 0, markers = 'TIOHost523\0TIOEntry523\0com.duriea.CheaterIO\0'} = {}) {
   function command(type, size) {
     const block = Buffer.alloc(size);
     block.writeUInt32LE(type);
@@ -64,6 +84,67 @@ function fixture({id = '@rpath/' + name, platform = 2, target = 16, signature = 
   header.writeUInt32LE(Buffer.concat(commands).length, 20);
   return Buffer.concat([header, ...commands, Buffer.from(markers)]);
 }
+
+const standard = '_TIOOTA586StandardBuild', experimental = '_TIOOTA586ExperimentalBuild';
+
+function variantFixture(...exports) {
+  const base = fixture(), end = 32 + base.readUInt32LE(20);
+  const text = Buffer.alloc(152), link = Buffer.alloc(72), table = Buffer.alloc(24);
+  const data = end + text.length + link.length + table.length;
+  const payload = base.subarray(end), symoff = data + payload.length;
+  const symbols = Buffer.alloc(exports.length * 16);
+  const names = Buffer.from('\0' + exports.map(s => s + '\0').join(''));
+  const tail = Buffer.concat([symbols, names, Buffer.alloc(16)]);
+  for (const [block, name, start, size] of [[text, '__TEXT', 0, symoff], [link, '__LINKEDIT', symoff, tail.length]]) {
+    block.writeUInt32LE(0x19);
+    block.writeUInt32LE(block.length, 4);
+    block.write(name, 8);
+    block.writeBigUInt64LE(BigInt(start), 40);
+    block.writeBigUInt64LE(BigInt(size), 48);
+  }
+  text.writeUInt32LE(1, 64);
+  text.write('__const', 72);
+  text.write('__TEXT', 88);
+  text.writeBigUInt64LE(BigInt(payload.length), 112);
+  text.writeUInt32LE(data, 120);
+  [2, 24, symoff, exports.length, symoff + symbols.length, names.length].forEach((v, i) => table.writeUInt32LE(v, 4 * i));
+  let offset = 1;
+  for (let i = 0; i < exports.length; i++) {
+    tail.writeUInt32LE(offset, 16 * i);
+    tail[16 * i + 4] = 0x0f;
+    tail[16 * i + 5] = 1;
+    offset += exports[i].length + 1;
+  }
+  base.writeUInt32LE(base.readUInt32LE(16) + 3, 16);
+  base.writeUInt32LE(data - 32, 20);
+  return Buffer.concat([base.subarray(0, end), text, link, table, payload, tail]);
+}
+
+test('586 requires exactly one matching export, 523 keeps legacy standard addons', () => {
+  const check = (bytes, ota = false) => validateAddon(bytes, '16.0', '586', ota);
+  validateAddon(fixture(), '18.0', '523');
+  validateAddon(variantFixture(standard), '18.0', '523');
+  assert.throws(() => validateAddon(variantFixture(experimental), '18.0', '523'), /Experimental addon requires/);
+  assert.throws(() => validateAddon(variantFixture(experimental), '18.0', '523', true), /requires 586/);
+  check(variantFixture(standard));
+  check(variantFixture(experimental), true);
+  assert.throws(() => check(variantFixture(experimental)), /Experimental addon requires/);
+  assert.throws(() => check(variantFixture(standard), true), /Expected CHEATER_BUILD_OTA586/);
+  for (const ota of [false, true]) {
+    const marker = ota ? experimental : standard;
+    for (const bad of [fixture(), variantFixture(), variantFixture('unknown'), variantFixture(standard, experimental),
+                       variantFixture(marker, marker), variantFixture('prefix' + marker)]) {
+      assert.throws(() => check(bad, ota));
+    }
+    const bytes = variantFixture(marker);
+    assert.throws(() => check(bytes.subarray(0, -1), ota), /Truncated addon segment/);
+    const link = 32 + fixture().readUInt32LE(20) + 152;
+    bytes[Number(bytes.readBigUInt64LE(link + 40)) + 4] = 1; // N_UNDF | N_EXT
+    assert.throws(() => check(bytes, ota), /Invalid addon marker/);
+    bytes.writeBigUInt64LE(1n << 63n, link + 40);
+    assert.throws(() => check(bytes, ota), /Truncated addon segment/);
+  }
+});
 
 test('iOS 16 cannot require SwiftUICore at launch', () => {
   assert.throws(() => validateAddon(fixture({swiftUICore: 0xc}), '16.0'), /SwiftUICore/);
@@ -107,15 +188,20 @@ test('CLI rejects invalid input and refuses to replace either output', t => {
 
 for (const [version, variable, minimumOS] of [['1.1.1', 'IOS586_TEST_IPA', '16.0'], ['1.0.30', 'IOS130_TEST_IPA', '18.0']]) {
   test(`audited ${version} IPA round trip in temporary storage`, t => {
+    if (version === '1.1.1' && process.env.OTA586_RELEASE === '1') {
+      const {OTA586_ORIGINAL, OTA586_STANDARD} = process.env;
+      assert.ok(OTA586_ORIGINAL && OTA586_STANDARD, 'Release requires OTA586_ORIGINAL and OTA586_STANDARD');
+      return testPackage(t, OTA586_ORIGINAL, version, minimumOS, OTA586_STANDARD);
+    }
     if (!process.env[variable]) return t.skip(`set ${variable} and optionally IOS130_TEST_ADDON`);
     testPackage(t, process.env[variable], version, minimumOS);
   });
 }
 
-function testPackage(t, input, version, minimumOS) {
+function testPackage(t, input, version, minimumOS, libraryOverride = process.env.IOS130_TEST_ADDON) {
   const dir = workspace(t), output = path.join(dir, 'test.ipa');
-  const library = process.env.IOS130_TEST_ADDON || path.join(dir, name);
-  if (!process.env.IOS130_TEST_ADDON) fs.writeFileSync(library, fixture());
+  const library = libraryOverride || path.join(dir, name);
+  if (!libraryOverride) fs.writeFileSync(library, version === '1.1.1' ? variantFixture(standard) : fixture());
   const text = execFileSync(process.execPath, [script, input, library, output], {encoding: 'utf8'});
   assert.equal(fs.readFileSync(output + '.report.json', 'utf8'), text);
   const report = JSON.parse(text);
@@ -130,9 +216,16 @@ function testPackage(t, input, version, minimumOS) {
   assert.equal(report.reSigned, false);
   assert.equal(report.encryptedMachOImages, 0);
   assert.equal(report.status, version === '1.1.1' ? 'STALE_SIGNATURE_NOT_INSTALLABLE' : 'UNSIGNED_NOT_INSTALLABLE');
-  assert.equal(report.bundleID, stock.CFBundleIdentifier);
+  assert.equal(report.bundleID, version === '1.1.1' ? 'com.duriea.CheaterIO' : stock.CFBundleIdentifier);
   assert.equal(report.developerSigned, false);
-  assert.equal(report.originalPlistSHA256, hash(member('Info.plist')));
+  const plistBytes = member('Info.plist');
+  assert.equal(report.plistSHA256, hash(plistBytes));
+  if (version === '1.1.1') {
+    const plist = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', '-'], {input: plistBytes}));
+    assert.equal(plist.CFBundleIdentifier, 'com.duriea.CheaterIO');
+    assert.equal(plist.CFBundleDisplayName, 'CheaterIO');
+    assert.notEqual(report.originalPlistSHA256, report.plistSHA256);
+  } else assert.equal(report.originalPlistSHA256, report.plistSHA256);
   const framework = member('Frameworks/App.framework/App');
   assert.equal(audit.appFrameworkSHA256, hash(framework));
   assert.equal(report.appFrameworkUUID, inspectMachO(framework).uuid);

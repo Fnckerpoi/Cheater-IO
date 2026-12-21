@@ -6,7 +6,7 @@
 
 | 雷鸟 AI iOS | 开发入口 | 进度 |
 | --- | --- | --- |
-| **1.1.1（586）** | [iOS V2 三模块与构建说明](official-addon/ios130-edition/README.md) · [输入摘要](official-apps/ios/1.1.1/audit.json) | AA 工作台、Cortrix 知识库、SCADA 前台监控。集成包需重新签名，实机待验收。 |
+| **1.1.1（586）** | [iOS V2 模块与构建说明](official-addon/ios130-edition/README.md) · [输入摘要](official-apps/ios/1.1.1/audit.json) | FPS-Agent工作台、Cortrix 知识库、SCADA 前台监控。集成包需重新签名，实机待验收。 |
 | **1.0.30（523）** | [523 迁移源码](official-addon/ios130-edition/README.md) · [原厂 IPA 与 10715/CROWN2 发布](https://github.com/Turbo1123/Turbo-IO/releases/tag/strix-10715-crown2) | 业务库与源码适配层已构建并通过模拟器测试。523 可安装集成包及真机闭环待验收。 |
 | **1.0.21（1）** | [原厂输入与审计](official-apps/ios/1.0.21/README.md) · [TMIG2-VIDEO-R1](firmware-research/README.md) | 上游提供研究输入与配套固件，未验证本分支扩展适配。 |
 | **1.0.7（230）** | [APP107 构建](official-addon/ios107-edition/README.md) · [TMG2 实验 OTA](official-addon/ios107-edition/OTA.md) | 上游曾在匹配设备上确认 TMG2 升级。 |
@@ -14,6 +14,15 @@
 | 更早版本 | [iOS V2 构建与兼容性](official-addon/README.md) | 根据对应版本说明选择。 |
 
 ## iOS V2 开发入口
+
+主线以 1.1.1（586）为准，保留 523 兼容。详见[构建说明](official-addon/ios130-edition/README.md)和[眼镜交互与验收](official-addon/ios130-edition/ASSISTANT.md)。586 可选普通问句分流、后台明确口令、手机问答自动上镜。FPS-Agent 与 SCADA 支持跨页面前台持续更新。官方语音仍会处理。
+
+在仓库根目录运行 `python3 scripts/export-ios-v2.py artifacts/ios-v2-export`，目标目录需尚未创建。[导出脚本](scripts/export-ios-v2.py) 读取所选 Git 跟踪文件的工作区内容和语音说明，分别生成以下源码包，原仓库保持不变。
+
+- `Cheater-ios-v2.zip` 含主线插件、两个宿主的审计记录、四个 APP107 共用文件和[独立双卡验证工程](official-addon/ios130-edition/widget-probe/README.md)。
+- `Cheater-APP107-compat.zip` 保留旧版助手、工具与 TMG2 OTA 的独立工程，包含配套固件研究源码和对应原厂归档。旧版构建仍引用其他模块。两个包都不含可安装 IPA，不要混用宿主或固件。
+
+### 其他独立项目与历史资料
 
 - [TAR2 投屏与 TVP2 配套说明](docs/TVP2_TAR2.md) · [高清传输与离线测试](official-addon/tar2-display/README.md) · [独立 AirPlay 接收 SDK](official-addon/tar2-airplay/README.md)（GPL-3.0-or-later，需单独集成）
 - [源码、构建与签名](official-addon/README.md) · [操作手册](official-addon/docs/V2_USER_GUIDE.md) · [原厂 IPA 输入索引](official-apps/ios/README.md)

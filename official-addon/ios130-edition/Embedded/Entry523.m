@@ -3,11 +3,14 @@
 #import "Lens523.h"
 #import <objc/runtime.h>
 
-// Keep the stock assistant callback intact. Forward only explicit final commands
-// in the foreground session in which the user enabled voice routing.
+// Keep stock delivery intact. The host checks consent, app state and protected data.
 static void (*OriginalASR)(id, SEL, id, BOOL, id);
 static __weak TIOHost523 *VoiceHost;
 static NSUInteger VoiceGeneration;
+
+static void TIOEntryLog(NSString *message) {
+    NSLog(@"[TIOEntry523] %@", message);
+}
 
 static void FinalASR(id observer, SEL cmd, id text, BOOL final, id sid) {
     NSUInteger generation = 0;
@@ -19,7 +22,7 @@ static void FinalASR(id observer, SEL cmd, id text, BOOL final, id sid) {
     OriginalASR(observer, cmd, text, final, sid);
     if (!phrase.length || !session.length) return;
     dispatch_async(dispatch_get_main_queue(), ^{
-        if (generation == VoiceGeneration && UIApplication.sharedApplication.applicationState == UIApplicationStateActive)
+        if (generation == VoiceGeneration && VoiceHost.voiceEnabled)
             [VoiceHost finalVoice:phrase session:session];
     });
 }
@@ -57,8 +60,21 @@ static BOOL SetVoiceHost(TIOHost523 *host) {
 
 @implementation TIOEntry523
 - (void)install {
+    TIOEntryLog(@"install begin");
+#if defined(CHEATER_OTA586)
+    // Bind the receiver before bridge installation can deliver the first configuration.
+    [TIOHost523 prepareDashboardProbe];
+    TIOEntryLog(@"dashboard probe prepared");
+#endif
+    // Bridge hooks before any Dart traffic so the OTA gate sees every call.
+    TIOLens523InstallBridgeHooks();
+    TIOEntryLog([NSString stringWithFormat:@"bridge hooks installed appState=%ld protected=%d",
+        (long)UIApplication.sharedApplication.applicationState,
+        UIApplication.sharedApplication.isProtectedDataAvailable]);
     self.host = [TIOHost523 connect];
+    TIOEntryLog(self.host ? @"Host523.connect returned host" : @"Host523.connect returned nil");
     if (!self.host) return;
+    self.host.voiceDidEnd = ^{ SetVoiceHost(nil); };
     NSNotificationCenter *events = NSNotificationCenter.defaultCenter;
     for (NSString *name in @[UIApplicationDidBecomeActiveNotification, UIWindowDidBecomeKeyNotification, UISceneDidActivateNotification]) {
         [events addObserver:self selector:@selector(attach:) name:name object:nil];
@@ -68,7 +84,7 @@ static BOOL SetVoiceHost(TIOHost523 *host) {
 }
 
 - (void)suspend:(NSNotification *)notification {
-    if (notification && VoiceHost) { SetVoiceHost(nil); [self.host endVoice]; }
+    // Host523 independently ends foreground-only voice sessions on resigning active.
     [TIOLens523.shared stop];
     if (self.binding) [self.host unbindCaptions:self.binding];
     self.binding = nil;
@@ -76,13 +92,33 @@ static BOOL SetVoiceHost(TIOHost523 *host) {
 
 - (void)attach:(NSNotification *)notification {
     dispatch_async(dispatch_get_main_queue(), ^{
-        if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+        if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+            TIOEntryLog([NSString stringWithFormat:@"attach skipped appState=%ld",
+                (long)UIApplication.sharedApplication.applicationState]);
+            return;
+        }
+        NSUInteger sceneCount = 0;
+        NSUInteger activeSceneCount = 0;
+        NSUInteger windowCount = 0;
+        NSUInteger rejectedWindowCount = 0;
         for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-            if (![scene isKindOfClass:UIWindowScene.class] || scene.activationState != UISceneActivationStateForegroundActive) continue;
+            sceneCount++;
+            if (![scene isKindOfClass:UIWindowScene.class] || scene.activationState != UISceneActivationStateForegroundActive) {
+                continue;
+            }
+            activeSceneCount++;
             for (UIWindow *window in ((UIWindowScene *)scene).windows) {
-                if (!window.isKeyWindow || window.windowLevel != UIWindowLevelNormal || !window.rootViewController) continue;
+                windowCount++;
+                if (!window.isKeyWindow || window.windowLevel != UIWindowLevelNormal || !window.rootViewController) {
+                    rejectedWindowCount++;
+                    continue;
+                }
                 UIView *root = window.rootViewController.view;
-                if (self.button.superview == root) { [root bringSubviewToFront:self.button]; return; }
+                if (self.button.superview == root) {
+                    [root bringSubviewToFront:self.button];
+                    TIOEntryLog(@"attach found existing button");
+                    return;
+                }
                 [self.button removeFromSuperview];
                 UIButtonConfiguration *style = UIButtonConfiguration.filledButtonConfiguration;
                 style.image = [UIImage systemImageNamed:@"eyeglasses"];
@@ -102,9 +138,15 @@ static BOOL SetVoiceHost(TIOHost523 *host) {
                     [button.bottomAnchor constraintEqualToAnchor:root.safeAreaLayoutGuide.bottomAnchor constant:-86],
                     [button.heightAnchor constraintGreaterThanOrEqualToConstant:44]
                 ]];
+                TIOEntryLog([NSString stringWithFormat:@"attach succeeded scenes=%lu activeScenes=%lu windows=%lu rejected=%lu",
+                    (unsigned long)sceneCount, (unsigned long)activeSceneCount,
+                    (unsigned long)windowCount, (unsigned long)rejectedWindowCount]);
                 return;
             }
         }
+        TIOEntryLog([NSString stringWithFormat:@"attach found no eligible window scenes=%lu activeScenes=%lu windows=%lu rejected=%lu",
+            (unsigned long)sceneCount, (unsigned long)activeSceneCount,
+            (unsigned long)windowCount, (unsigned long)rejectedWindowCount]);
     });
 }
 
@@ -118,20 +160,21 @@ static BOOL SetVoiceHost(TIOHost523 *host) {
 
 - (NSArray<UIMenuElement *> *)actions {
     TIOLens523 *lens = TIOLens523.shared;
+    if (VoiceHost && !self.host.voiceEnabled) SetVoiceHost(nil);
     NSMutableArray *items = [NSMutableArray arrayWithObject:[self.host menuActionFrom:self.button.window.rootViewController]];
     [items addObject:[UIAction actionWithTitle:VoiceHost ? @"关闭本次眼镜语音指令" : @"开启本次眼镜语音指令…" image:nil identifier:nil handler:^(UIAction *action) {
-        if (VoiceHost) { SetVoiceHost(nil); [self.host endVoice]; return; }
+        if (VoiceHost) { [self.host endVoice]; return; }
         UIViewController *root = self.button.window.rootViewController;
         if (!root || root.presentedViewController) return;
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"本次前台启用"
-            message:@"明确说「DSH，检查项目」会向已绑定电脑派发任务。「查知识库，项目排班」会发给已配置的知识库和模型，字幕开启时也会显示查库结果。官方语音流程继续运行，切出应用后关闭。"
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"开启本次眼镜语音指令"
+            message:self.host.voiceConsent
             preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
         [alert addAction:[UIAlertAction actionWithTitle:@"开启" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
             if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
             if (!SetVoiceHost(self.host)) {
                 dispatch_async(dispatch_get_main_queue(), ^{ [self notice:@"语音接口不匹配，请使用 Turbo IO 内的键盘听写。" ]; });
-            }
+            } else { [self.host startVoice]; }
         }]];
         [root presentViewController:alert animated:YES completion:nil];
     }]];
@@ -171,7 +214,9 @@ static BOOL SetVoiceHost(TIOHost523 *host) {
 @end
 
 __attribute__((constructor)) static void LoadTurboEntry(void) {
+    TIOEntryLog(@"constructor entered");
     dispatch_async(dispatch_get_main_queue(), ^{
+        TIOEntryLog(@"main-queue install dispatch");
         static TIOEntry523 *entry;
         entry = [TIOEntry523 new];
         [entry install];

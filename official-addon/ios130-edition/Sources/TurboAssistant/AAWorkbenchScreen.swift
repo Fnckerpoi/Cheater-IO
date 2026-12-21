@@ -70,7 +70,7 @@ import AuthenticationServices
                 }.disabled(model.busy)
             }
         }
-        .navigationTitle("AA 工作台")
+        .navigationTitle("FPS-Agent工作台")
         .task {
             draft = model.account.current?.selection ?? AASelection()
             editing = model.account.current == nil
@@ -176,7 +176,22 @@ import AuthenticationServices
             }
             if !binding.selection.session.isEmpty {
                 Button("查询状态和历史") { Task { _ = await model.query(binding) } }
-                if !binding.pending { Button("结束本地跟踪") { _ = model.end(binding) } }
+                if !binding.pending {
+                    if !model.refreshFailed, let issue = model.result.historyIssue {
+                        Text("已更新运行状态，历史暂不可用。\(issue) 前台将自动重试。")
+                            .font(.caption).foregroundStyle(.orange)
+                    }
+                    if let issue = model.refreshIssue {
+                        Text(verbatim: issue).foregroundStyle(.orange)
+                        Text(model.lastRefresh == nil ? "暂无成功查询，前台将自动重试。" : "当前显示上次结果，前台将自动重试。")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let updated = model.lastRefresh {
+                        LabeledContent("上次更新") { Text(updated, style: .time) }
+                    }
+                    Text("前台持续刷新，离开本页仍有效。结束跟踪不会停止远端任务。").font(.caption)
+                    Button("结束本地跟踪") { _ = model.end(binding) }
+                }
             }
         }
         if !model.result.history.isEmpty {
@@ -196,7 +211,7 @@ import AuthenticationServices
         Section("语音和镜片") {
             Toggle("启用语音派发", isOn: preference(\.voice))
             Text("试说“DSH，检查项目”“查询 DSH 状态”或“结束 DSH 会话”。多个别名时请点名，如“继续办公室电脑，检查项目”。").font(.caption)
-            Toggle("镜片显示 AA 卡片", isOn: preference(\.showCard))
+            Toggle("镜片显示 FPS-Agent 卡片", isOn: preference(\.showCard))
             if model.account.showCard {
                 Toggle("显示完成摘要", isOn: preference(\.showSummary))
                 Text(verbatim: model.card).font(.callout.monospaced())

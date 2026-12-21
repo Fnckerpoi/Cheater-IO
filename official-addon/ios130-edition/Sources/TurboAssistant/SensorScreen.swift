@@ -25,23 +25,50 @@ import SwiftUI
                 .disabled(!scanner.active && (scanner.deviceID == nil || dirty))
                 if !message.isEmpty { Text(message).font(.callout) }
             } header: { Text("ESP32-C3 · BMP280") } footer: {
-                Text("仅在本页前台扫描。请先保存配置，再启动扫描。无需蓝牙配对。")
+                Text("保存配置并开始扫描后，可离开本页。普通扫描切后台暂停，返回自动恢复。无需蓝牙配对。")
             }
+            #if os(iOS) && R3_SENSOR_ACTIVITY
+            if #available(iOS 26.0, *), LiveSensorActivity.installed {
+                Section("后台近距采样试验") {
+                    Button("开启实时活动 · 120 秒") {
+                        do {
+                            try scanner.beginActivity { try LiveSensorActivity(onEnd: $0) }
+                            message = ""
+                        } catch { message = "请检查实时活动授权、蓝牙和设备解锁状态" }
+                    }.disabled(!scanner.canStartActivity)
+                    if let stats = scanner.liveStats {
+                        LabeledContent("试验结果", value: stats.outcome.rawValue)
+                        LabeledContent("前台 / 后台 / 返回（秒）",
+                            value: String(format: "%.1f / %.1f / %.1f", stats.beforeDuration, stats.backgroundDuration, stats.afterDuration))
+                        LabeledContent("后台通过认证", value: String(stats.authenticated))
+                        LabeledContent("后台近距有效", value: String(stats.nearby))
+                        LabeledContent("后台可供数", value: String(format: "%.3f 秒", stats.availableDuration))
+                        LabeledContent("后台未满足近距", value: String(format: "%.3f 秒", stats.unavailableNear))
+                        LabeledContent("后台样本过期", value: String(format: "%.3f 秒", stats.unavailableAge))
+                        LabeledContent("后台近距最长静默", value: String(format: "%.3f 秒", stats.longestGap))
+                        LabeledContent("含切换的最长样本年龄", value: String(format: "%.3f 秒", stats.maxAge))
+                        LabeledContent("返回后近距恢复", value: stats.recovery.map { String(format: "%.3f 秒", $0) } ?? "未观测")
+                    }
+                    Text("保持解锁，前台约 20 秒、切到其他应用 80 秒、返回 20 秒。实时活动只显示最近近距样本的时间。后台不发送字幕或看板数据。点停止扫描、结束活动或受保护数据不可用时停止试验。")
+                        .font(.footnote)
+                }
+            }
+            #endif
             telemetry
             captions
             diagnostics
             configuration
         }
-        .navigationTitle("SCADA 监控")
+        .navigationTitle("FPS-SCADA 监控")
         .autocorrectionDisabled()
         #if os(iOS)
         .textInputAutocapitalization(.never)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .onAppear(perform: reload)
-        .onDisappear { scanner.stop(); resetInputs() }
+        .onDisappear(perform: resetInputs)
         .onChange(of: scene) { phase in
-            if phase != .active { scanner.stop(); resetInputs() }
+            if phase != .active { resetInputs() }
         }
     }
 

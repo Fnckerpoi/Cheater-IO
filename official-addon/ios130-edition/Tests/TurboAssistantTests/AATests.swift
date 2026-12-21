@@ -46,6 +46,15 @@ private final class AAStub {
 }
 
 @Suite @MainActor struct AATests {
+    @Test func renamedWorkbenchKeepsPreviousCommands() {
+        for label in ["FPS-Agent工作台", "FPS-Agent", "FPS Agent", "AA工作台", "AA", "DSH"] {
+            #expect(AAVoice.parse("查询" + label + "状态", aliases: []) == .status(nil))
+            #expect(AAVoice.parse(label + "，检查项目", aliases: []) == .send("检查项目", nil))
+            #expect(AAVoice.parse(label + " 是什么", aliases: []) == nil)
+        }
+        #expect(AAStatus.running.card(target: "Mac", summary: nil).hasPrefix("FPS-Agent工作台"))
+    }
+
     @Test func authorization() async throws {
         var oauth = AAOAuth()
         #expect(oauth.url.absoluteString.contains("code_challenge_method=S256"))
@@ -242,6 +251,26 @@ private final class AAStub {
         #expect(model.result.status == .selected)
     }
 
+    @Test func snapshotRequiresSuccessfulRecentRefreshAndKnownStatus() {
+        let time = Date(timeIntervalSince1970: 1_700_000_000.125)
+        func encode(_ status: AAStatus, age: TimeInterval = 0, failed: Bool = false) -> String? {
+            DualCardSnapshot(status: status, lastRefresh: time, refreshFailed: failed, activeMonitor: nil,
+                             now: time.addingTimeInterval(age), uptime: 100)?.text
+        }
+        let codes: [(AAStatus, String)] = [(.selected, "selected"), (.submitted, "submitted"), (.running, "running"),
+                                           (.approval, "approval"), (.completed, "completed"), (.failed, "failed"),
+                                           (.idle, "idle"), (.unknown, "unknown")]
+        for (status, code) in codes {
+            #expect(encode(status, age: 89.999) == "C586/1|1700000000125|\(code)|0|0|0")
+        }
+        for status in [AAStatus.unconfigured, .ready, .pending] { #expect(encode(status) == nil) }
+        #expect(encode(.running, age: 90) == nil)
+        #expect(encode(.running, age: -1) == nil)
+        #expect(encode(.running, failed: true) == nil)
+        #expect(DualCardSnapshot(status: .submitted, lastRefresh: nil, refreshFailed: false, activeMonitor: nil,
+                                 now: time, uptime: 100) == nil)
+    }
+
     @Test func queryAndCaption() async throws {
         let stub = AAStub()
         var target = selection
@@ -268,8 +297,246 @@ private final class AAStub {
         #expect(caption?.contains("仅手机可见") == false)
         model.preference(\.showSummary, true)
         #expect(caption?.contains("仅手机可见") == true)
+        let last = try #require(model.lastRefresh)
+        func snapshot() -> String? {
+            DualCardSnapshot(status: model.result.status, lastRefresh: model.lastRefresh, refreshFailed: model.refreshFailed,
+                             activeMonitor: nil, now: Date(), uptime: 100)?.text
+        }
+        let at = Int64(last.timeIntervalSince1970 * 1000)
+        #expect(snapshot() == "C586/1|\(at)|completed|0|0|0")
+        let success = stub.handler
+        stub.handler = { _ in throw URLError(.timedOut) }
+        _ = await model.handleVoice("查询 DSH 状态")
+        #expect(model.refreshFailed && model.lastRefresh == last)
+        #expect(model.refreshIssue?.contains("运行状态失败。请求超时") == true)
+        #expect(snapshot() == nil)
+        stub.handler = success
+        _ = await model.handleVoice("查询 DSH 状态")
+        #expect(!model.refreshFailed && snapshot() != nil)
         model.stop()
         #expect(caption == nil)
+    }
+
+    @Test func largeHistoryRetriesOnlyReadAndPreservesAttribution() async throws {
+        let stub = AAStub()
+        var target = selection
+        target.session = "s1"
+        try stub.saved.bind(target, computer: "one")
+        stub.saved.bindings[0].message = "not-in-window"
+        let binding = try #require(stub.saved.current)
+        var pages = [String]()
+        stub.handler = { req in
+            #expect(req.httpMethod == "GET")
+            if req.url?.path.hasSuffix("/runtime/state") == true {
+                return ["state": ["sessionId": "s1", "runtimeId": "r1", "status": "idle"]]
+            }
+            let page = req.url?.query ?? ""
+            pages.append(page)
+            guard page == "mode=latest&limit=10" else { throw AAError.responseTooLarge }
+            return ["sessionId": "s1", "items": [["type": "message", "role": "assistant", "content": "其他回复"]]]
+        }
+        let model = stub.model()
+        defer { model.stop() }
+        _ = await model.query(binding)
+        #expect(pages == [200, 50, 10].map { "mode=latest&limit=\($0)" })
+        #expect(model.result.status == .unknown && model.result.answer.isEmpty)
+        #expect(!model.refreshFailed && model.lastRefresh != nil)
+    }
+
+    @Test func historyErrorsAreBoundedAndRedacted() async throws {
+        let stub = AAStub()
+        var target = selection
+        target.session = "s1"
+        try stub.saved.bind(target, computer: "one")
+        let binding = try #require(stub.saved.current)
+        var pages = 0
+        var failure: AAError = .http(403, "private detail")
+        stub.handler = { req in
+            if req.url?.path.hasSuffix("/runtime/state") == true { return ["state": ["sessionId": "s1", "runtimeId": "r1"]] }
+            pages += 1
+            throw failure
+        }
+        let model = stub.model()
+        defer { model.stop() }
+        let denied = await model.query(binding)
+        #expect(pages == 1 && denied.contains("会话历史失败") && denied.contains("403"))
+        #expect(!denied.contains("private detail") && model.lastRefresh == nil)
+        failure = .responseTooLarge
+        _ = await model.query(binding)
+        #expect(pages == 5 && model.refreshIssue?.contains("过大") == true)
+        stub.handler = { req in
+            if req.url?.path.hasSuffix("/runtime/state") == true {
+                return ["state": ["sessionId": "s1", "runtimeId": "r1", "status": "running"]]
+            }
+            return ["sessionId": "wrong", "items": [Object]()]
+        }
+        _ = await model.query(binding)
+        #expect(model.refreshIssue?.contains("会话校验失败") == true)
+        #expect(model.lastRefresh == nil)
+    }
+
+    @Test func selectedSessionKeepsVerifiedStatusWhenHistoryIsMalformed() async throws {
+        let stub = AAStub()
+        var target = selection
+        target.session = "s1"
+        try stub.saved.bind(target, computer: "one")
+        let binding = try #require(stub.saved.current)
+        let model = stub.model()
+        defer { model.stop() }
+        var state: Object = ["sessionId": "s1", "runtimeId": "r1", "runtime": "dsh", "status": "running"]
+        var timeline: Object = ["sessionId": "s1", "items": ["wrong type"]]
+        var failure: AAError?
+        stub.handler = { request in
+            #expect(request.httpMethod == "GET")
+            if request.url?.path.hasSuffix("/runtime/state") == true { return ["state": state] }
+            if let failure { throw failure }
+            return timeline
+        }
+        for issue in [nil, AAError.invalidJSON, .responseTooLarge] {
+            failure = issue
+            _ = await model.query(binding)
+            #expect(!model.refreshFailed && model.result.status == .running)
+            #expect(model.result.historyIssue != nil && model.result.answer.isEmpty && model.result.history.isEmpty)
+            let stamp = try #require(model.lastRefresh)
+            let snap = DualCardSnapshot(status: model.result.status, lastRefresh: stamp, refreshFailed: model.refreshFailed,
+                                        activeMonitor: nil, now: stamp, uptime: 10)
+            #expect(snap?.text.contains("|running|") == true)
+        }
+        let last = model.lastRefresh
+        for issue in [AAError.http(401, "private"), .http(403, "private"), .http(404, "private")] {
+            failure = issue
+            _ = await model.query(binding)
+            #expect(model.refreshFailed && model.lastRefresh == last && !model.notice.contains("private"))
+        }
+        failure = nil
+        state["runtimeId"] = "other"
+        _ = await model.query(binding)
+        #expect(model.refreshFailed && model.lastRefresh == last)
+        state["runtimeId"] = "r1"
+        state["status"] = "idle"
+        timeline = ["sessionId": "s1", "items": [["type": "message", "role": "assistant", "content": "仅历史"]]]
+        _ = await model.query(binding)
+        #expect(!model.refreshFailed && model.result.status == .idle && model.result.historyIssue == nil)
+        #expect(model.result.answer.isEmpty && model.result.history.count == 1)
+    }
+
+    @Test func homePreviewTracksCurrentTurnWithoutClaimingVoiceReply() throws {
+        var target = selection
+        target.session = "s1"
+        var binding = AABinding(selection: target, computer: "one")
+        let first: Object = ["type": "message", "role": "user", "content": "旧问题",
+                             "source": ["clientMessageId": "local"], "turnId": "a"]
+        let old: Object = ["type": "message", "role": "assistant", "status": "done", "content": "旧答案", "turnId": "a"]
+        let question: Object = ["type": "message", "role": "user", "turnId": "b", "content": ["text": "新问题"]]
+        let reply: Object = ["type": "message", "role": "assistant", "turnId": "b", "status": "done",
+                             "content": ["text": "新答案", "reasoning": "隐藏推理"]]
+        func read(_ rows: [Object], _ status: String = "idle") throws -> AATimeline {
+            let state: Object = ["sessionId": "s1", "runtimeId": "r1", "status": status]
+            return try AATimeline.evaluate(binding, state: ["state": state], timeline: ["sessionId": "s1", "items": rows])
+        }
+        let selected = try read([first, old])
+        #expect(!selected.matched && selected.answer.isEmpty && selected.homeTurn?.summary == "旧答案")
+        binding.message = "local"
+        let rows = [first, old, question]
+        let fresh = try read(rows + [old])
+        #expect(fresh.homeTurn?.input == "新问题" && fresh.homeTurn?.summary == "")
+        let completed = try read(rows + [reply])
+        #expect(completed.answer.isEmpty && completed.homeTurn?.summary == "新答案")
+        #expect(completed.homeTurn?.status == .completed)
+        for status in ["running", "pending", "waiting_approval", "failed", "stopping", "unknown"] {
+            let working = try read(rows + [reply], status)
+            #expect(working.homeTurn?.input == "新问题" && working.homeTurn?.summary == "")
+        }
+        let failed = try read(rows + [reply, ["type": "turn.end", "turnId": "b", "status": "cancelled"]])
+        #expect(failed.homeTurn?.status == .failed && failed.homeTurn?.summary == "")
+        let stale = try read([question, reply])
+        #expect(stale.homeTurn == nil)
+        binding.message = ""
+        #expect(try read([reply]).homeTurn == nil)
+    }
+
+    @Test func malformedHistoryCannotConfirmDispatch() async throws {
+        for pending in [true, false] {
+            let stub = AAStub()
+            var target = selection
+            target.session = "s1"
+            try stub.saved.bind(target, computer: "one")
+            stub.saved.bindings[0].message = "msg_1"
+            stub.saved.bindings[0].pending = pending
+            stub.handler = { req in
+                if req.url?.path.hasSuffix("/runtime/state") == true {
+                    return ["state": ["sessionId": "s1", "runtimeId": "r1", "status": "running"]]
+                }
+                return ["sessionId": "s1"]
+            }
+            let model = stub.model()
+            defer { model.stop() }
+            let current = try #require(stub.saved.current)
+            _ = await model.query(current)
+            #expect(model.refreshFailed && model.lastRefresh == nil && stub.saved.locked == pending)
+            #expect(!model.result.matched && model.result.answer.isEmpty)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1))) func foregroundRefreshContinuesAfterThirtyRounds() async throws {
+        var account = AAAccount(user: "demo", token: "fixture")
+        var target = selection
+        target.session = "s1"
+        try account.bind(target, computer: "one")
+        account.bindings[0].message = "msg_1"
+        let (events, signal) = AsyncStream<Duration>.makeStream()
+        var waits = events.makeAsyncIterator()
+        var rounds = 0
+        let client = AAClient { request in
+            #expect(request.httpMethod == "GET")
+            if request.url?.path.hasSuffix("/runtime/state") == true {
+                rounds += 1
+                if rounds == 32 { throw URLError(.timedOut) }
+                return ["state": ["sessionId": "s1", "runtimeId": "r1", "status": rounds >= 34 ? "idle" : "running"]]
+            }
+            let user: Object = ["type": "message", "role": "user", "source": ["clientMessageId": "msg_1"]]
+            let reply: Object = ["type": "message", "role": "assistant", "status": "done", "content": "回复 \(rounds)"]
+            return ["sessionId": "s1", "items": [user, reply]]
+        }
+        let model = AAWorkbenchModel(client: client, sleep: { delay in
+            signal.yield(delay)
+            if rounds >= 35 { try await Task.sleep(for: .seconds(60)) }
+        }, load: { account }, save: { account = $0 })
+        defer { model.stop() }
+        for index in 1...35 {
+            let interval = await waits.next()
+            #expect(interval == (index < 34 ? .seconds(5) : .seconds(30)))
+        }
+        #expect(rounds == 35 && !model.busy && !model.refreshFailed)
+        #expect(model.result.status == .completed && model.result.answer == "回复 35")
+        model.stop()
+        model.stop()
+        await Task.yield()
+        #expect(rounds == 35)
+        model.resume()
+        model.resume()
+        let resumed = await waits.next()
+        #expect(resumed == .seconds(30))
+        #expect(rounds == 36 && model.result.answer == "回复 36")
+        _ = model.end(try #require(account.current))
+        model.stop()
+        model.resume()
+        await Task.yield()
+        #expect(rounds == 36 && model.result.status == .ready)
+    }
+
+    @Test func pendingSessionNeverAutoRetries() async throws {
+        let stub = AAStub()
+        var target = selection
+        target.session = "s1"
+        try stub.saved.bind(target, computer: "one")
+        stub.saved.bindings[0].pending = true
+        stub.saved.bindings[0].message = "unknown"
+        let model = stub.model()
+        model.stop()
+        model.resume()
+        await Task.yield()
+        #expect(stub.requests.isEmpty && model.account.locked)
     }
 
     @Test func turnAttributionAndPrivacy() throws {
