@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {build,publish} from '../host-build.mjs';
+import {build,publish,hostApi} from '../host-build.mjs';
 import {profileFor,assertBuildProfile,verifyHost} from '../host-profiles.mjs';
 import {packageApk} from '../package.mjs';
 import {packageWindows} from '../package-tmig1-windows.mjs';
@@ -17,7 +17,8 @@ const fixture=(hostProfile=profile)=>{
  for(const [descriptor,line] of hostProfile.baseline){const f=descriptor.slice(1,-1)+'.smali';files[f]=(files[f]||'.class public '+descriptor+'\n')+(line.startsWith('"')?'const-string v0, '+line:line)+'\n'+(line.startsWith('.method')?'    .locals 0\n    return-void\n.end method\n':'');}
  return files;
 };
-const api={profileFor:()=>profile,assertBuildProfile,verifyHost};
+const prepareOfficialOta=hostApi.prepareOfficialOta;
+const api={profileFor:()=>profile,assertBuildProfile,verifyHost,prepareOfficialOta};
 let fixtures=fixture(),calls=[],lastHost,slotForFile=()=> 'smali_classes2';
 function runner(bin,args,options){
  calls.push([bin,args]);
@@ -27,6 +28,15 @@ function runner(bin,args,options){
  if(a[0]==='b'){fs.writeFileSync(a[a.indexOf('-o')+1],'fixture assembled');return '';}
  if(path.basename(a[0])==='assemble_apk.py'){assert.equal(options.env.PYTHONUTF8,'1');fs.writeFileSync(a[4],'fixture verified candidate');return '';}
  if(path.basename(a[0])==='verify_apk.py'){assert.equal(options.env.PYTHONUTF8,'1');return '';}
+ if(path.basename(a[0])==='package-official-ota-preparation.py'){
+  assert.deepEqual(a.slice(1,3),['--guarded','--auto']);
+  assert.equal(a[a.indexOf('--receipt')+1],path.join(path.dirname(a[5]),'base-receipt.json'));
+  assert.equal(options.env.PYTHONUTF8,'1');
+  const baseSha=sha(fs.readFileSync(a[4]));
+  fs.writeFileSync(a[5],'fixture guarded');
+  fs.writeFileSync(a[5].replace(/\.[^./\\]+$/,'.audit.json'),JSON.stringify({mode:'OFFICIAL-OTA-GUARD-02',marker:'assets/turboio/official-ota-guarded.txt',baseSha256:baseSha,sha256:sha(fs.readFileSync(a[5])),originalLibrarySHA256:'fixture-original',librarySHA256:'fixture-guarded',changesOnlyTwoSerializedURLs:true,upgradeSendingEnabled:false,auto:true}));
+  return '';
+ }
  throw new Error('Unexpected runner invocation');
 }
 const options={source,dex,workParent:path.join(tmp,'work'),runner};
@@ -113,7 +123,7 @@ try {
  };
  fixtures = fixture107();
  calls = [];
- const api107 = { profileFor: () => profile107, assertBuildProfile, verifyHost };
+ const api107 = { profileFor: () => profile107, assertBuildProfile, verifyHost, prepareOfficialOta };
  const build107 = build(options, api107);
  const listener107 = fs.readFileSync(path.join(build107.work, 'host/smali_classes2/q8/c$c.smali'), 'utf8');
  for (const name of ['onAsrResult', 'onNlpResult', 'onResponseComplete']) assert.match(listener107, new RegExp('turboioOriginal_' + name));
@@ -132,7 +142,7 @@ try {
  fixtures=files120;
  slotForFile=file=>file==='wl0/d$c.smali'?'smali_classes4':file==='com/rayneo/venus/MainActivity.smali'?'smali_classes5':file==='com/rayneo/rayneo_venus_sdk_plugin/o4.smali'?'smali_classes3':file==='com/ffalconxr/mercury/coreconnect/y0.smali'?'smali_classes6':file==='com/ffalconxr/mercury/coreconnect/w.smali'?'smali_classes7':'smali_classes2';
  calls=[];
- const build120=build(options,{profileFor:()=>profile120,assertBuildProfile,verifyHost});
+ const build120=build(options,{profileFor:()=>profile120,assertBuildProfile,verifyHost,prepareOfficialOta});
  assert.match(fs.readFileSync(path.join(build120.work,'host/smali_classes3/com/rayneo/rayneo_venus_sdk_plugin/o4.smali'),'utf8'),/turboioOriginal_F/);
  assert.match(fs.readFileSync(path.join(build120.work,'host/smali_classes6/com/ffalconxr/mercury/coreconnect/y0.smali'),'utf8'),/turboioOriginal_s/);
  assert.match(fs.readFileSync(path.join(build120.work,'host/smali_classes7/com/ffalconxr/mercury/coreconnect/w.smali'),'utf8'),/turboioOriginal_v/);

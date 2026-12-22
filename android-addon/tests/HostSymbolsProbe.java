@@ -16,11 +16,27 @@ public final class HostSymbolsProbe {
             if (!"ANDROID".equals(HostAbi.androidLabel())) throw new AssertionError("Unknown host label");
             return;
         }
+        if (expectedVersion.equals("1.1.5")) {
+            HostAbi.bindRelease("1.1.1", 586);
+            if (!"ANDROID".equals(HostAbi.androidLabel())) throw new AssertionError("Old release on new ABI");
+            HostAbi.bindRelease("1.1.5", 586);
+            if (!"ANDROID".equals(HostAbi.androidLabel())) throw new AssertionError("Wrong 609 code");
+            HostAbi.bindRelease("1.1.5", 609);
+        }
+        if (expectedVersion.equals("1.1.0")) {
+            HostAbi.bindRelease("1.1.5", 609);
+            if (!"ANDROID".equals(HostAbi.androidLabel())) throw new AssertionError("609 on old ABI");
+            HostAbi.bindRelease("1.1.1", 579);
+            if (!"ANDROID".equals(HostAbi.androidLabel())) throw new AssertionError("Mixed release accepted");
+            HostAbi.bindRelease("1.1.1", 586);
+            if (!"ANDROID 1.1.1".equals(HostAbi.androidLabel())) throw new AssertionError("Wrong 586 label");
+            HostAbi.bindRelease("1.1.0", 579);
+        }
         String label = HostAbi.androidLabel();
         if (!("ANDROID " + expectedVersion).equals(label)) throw new AssertionError("Unexpected label " + label);
         String version = HostAbi.get().version;
         if (!expectedVersion.equals(version)) throw new AssertionError("Unexpected host version " + version);
-        if (version.equals("1.0.20") || version.equals("1.0.30") || version.equals("1.0.36") || version.equals("1.1.0")) {
+        if (version.equals("1.0.20") || version.equals("1.0.30") || version.equals("1.0.36") || version.equals("1.1.0") || version.equals("1.1.5")) {
             exerciseCoreconnect(version);
         } else {
             String manager = version.equals("1.0.7") ? "Y3.u" : "E3.u";
@@ -30,7 +46,7 @@ public final class HostSymbolsProbe {
 
     private static void exerciseCoreconnect(String version) throws Exception {
         // 1.1.0 (579) renamed the manager singleton h -> i and the device connected probe b() -> c().
-        boolean modern = version.equals("1.1.0");
+        boolean modern = version.equals("1.1.0") || version.equals("1.1.5");
         String singleton = modern ? "i" : "h", connected = modern ? "c" : "b";
         if (!singleton.equals(HostSymbols.FIELD_MANAGER_SINGLETON) || !connected.equals(HostSymbols.METHOD_DEVICE_CONNECTED)
                 || !singleton.equals(HostAbi.managerField()) || !connected.equals(HostAbi.deviceConnected())) {

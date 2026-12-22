@@ -50,6 +50,23 @@ export function planHookWrites(abi, profile = { version: '1.0.5' }) {
   if(abi.ota){transform(abi.ota.queue,t=>queueHookFor(profile,t));transform(abi.ota.sender,t=>fileHookFor(profile,t));}
   return writes;
 }
+// 609 ships with 65,525 method references in classes5. Move the reviewed
+// event class within the fresh decode so both changed DEXes carry hooks.
+export function placeHookWrites(host,profile,abi,writes,{dryRun=false}={}) {
+  if (profile.code !== 609) return;
+  const relative = path.join("com","rayneo","rayneo_venus_sdk_plugin","y4.smali");
+  const source = path.join(host,"smali_classes5",relative);
+  const target = path.join(host,"smali_classes7",relative);
+  if (abi.event !== source || !writes.has(source) || fs.existsSync(target) ||
+      !fs.existsSync(path.join(host,"smali_classes7")))
+    throw new Error("Unexpected 609 event DEX layout");
+  if (!dryRun) {
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    fs.renameSync(source,target);
+  }
+  writes.set(target,writes.get(source));
+  writes.delete(source);
+}
 export function hookDexSlots(writes,hostRoot) {
   const slots=new Set();
   for(const file of writes.keys()) {
@@ -67,7 +84,11 @@ export function runTool(bin,args,options={}) {
   if(result.status!==0)throw new Error('Tool failed: '+bin+' (status '+result.status+')');
   return (result.stdout||'')+(result.stderr||'');
 }
-const hostApi={profileFor,assertBuildProfile,verifyHost};
+export const hostApi={profileFor,assertBuildProfile,verifyHost,
+  prepareOfficialOta({python,runner,options,sourceCopy,base,out,receipt}){
+    runner(python,[path.join(root,'package-official-ota-preparation.py'),'--guarded','--auto',sourceCopy,base,out,'--receipt',receipt],options);
+    return JSON.parse(fs.readFileSync(out.replace(/\.[^./\\]+$/,'.audit.json'),'utf8'));
+  }};
 export function build({source,workParent,dex,java,apktool,python='python3',runner=runTool},api=hostApi) {
   source=path.resolve(source);dex=path.resolve(dex);
   const sha=sha256(fs.readFileSync(source));
@@ -80,6 +101,8 @@ export function build({source,workParent,dex,java,apktool,python='python3',runne
     {version:'1.0.20',code:309}, {version:'1.0.30',code:523},
     {version:'1.0.36',code:554},
     {version:'1.1.0',code:579},
+    {version:'1.1.1',code:586},
+    {version:'1.1.5',code:609},
   ];
   if(!supported.some(s=>s.version===profile.version&&s.code===profile.code))throw new Error('Unsupported host version or build code');
   fs.mkdirSync(workParent,{recursive:true});
@@ -96,6 +119,7 @@ export function build({source,workParent,dex,java,apktool,python='python3',runne
   runApktool(['d','--no-res','--output',host,sourceCopy]);
   const abi=api.verifyHost(host,profile);
   const writes=planHookWrites(abi, profile);
+  placeHookWrites(host,profile,abi,writes);
   const hookDex=hookDexSlots(writes,host);
   for(const [file,text] of writes)fs.writeFileSync(file,text);
   const assembled=path.join(work,'host-assembled.apk'),candidate=path.join(work,'candidate.apk');
@@ -104,10 +128,25 @@ export function build({source,workParent,dex,java,apktool,python='python3',runne
   const hookArgs=hookDex.flatMap(slot=>['--hook-dex',slot]);
   runner(python,[path.join(root,'assemble_apk.py'),sourceCopy,assembled,dexCopy,candidate,'--public-assets',...hookArgs],pythonOptions);
   runner(python,[path.join(root,'verify_apk.py'),sourceCopy,candidate,'--public-assets',...hookArgs],pythonOptions);
-  const outputSha256=sha256(fs.readFileSync(candidate));
+  // GUARD single-package policy: every release build carries the official OTA
+  // guard (two-slot native routing patch + guarded marker + audited receipt).
+  const baseOutputSha256=sha256(fs.readFileSync(candidate));
+  const baseReceipt=path.join(work,'base-receipt.json');
+  fs.writeFileSync(baseReceipt,JSON.stringify({schemaVersion:1,work:path.resolve(work),sourceSha256:sha,inputSha256:sha,addonSha256,profile:profileSnapshot,profileSha256,adapter:profile.adapterId,toolVersions,hookDex,
+    checks:{admission:true,hostAbi:true,hookPlan:true,verifyApk:true},outputSha256:baseOutputSha256},null,2)+'\n',{flag:'wx'});
+  const guarded=path.join(work,'guarded.apk');
+  const guardReport=api.prepareOfficialOta({python,runner,options:pythonOptions,sourceCopy,base:candidate,out:guarded,receipt:baseReceipt});
+  if(!guardReport||guardReport.mode!=='OFFICIAL-OTA-GUARD-02'||guardReport.marker!=='assets/turboio/official-ota-guarded.txt')
+    throw new Error('Guarded derivation did not report the official OTA guard mode');
+  const outputSha256=sha256(fs.readFileSync(guarded));
+  if(guardReport.sha256!==outputSha256||guardReport.baseSha256!==baseOutputSha256)
+    throw new Error('Guarded artifact changed after its audited derivation');
   const report={schemaVersion:1,work:path.resolve(work),sourceSha256:sha,inputSha256:sha,addonSha256,profile:profileSnapshot,profileSha256,adapter:profile.adapterId,toolVersions,hookDex,
-    checks:{admission:true,hostAbi:true,hookPlan:true,verifyApk:true},outputSha256,originalSignaturePreserved:false,credentialsBundled:false,installed:false,flashed:false,runtimeValidated:false,nonRootValidated:false};
-  return {work,candidate,report};
+    checks:{admission:true,hostAbi:true,hookPlan:true,verifyApk:true,officialOtaGuard:true},
+    outputSha256,baseOutputSha256,guarded:true,guardedReceipt:path.resolve(guarded.replace(/\.[^./\\]+$/,'.audit.json')),
+    officialOtaGuard:{mode:guardReport.mode,marker:guardReport.marker,originalLibrarySHA256:guardReport.originalLibrarySHA256,librarySHA256:guardReport.librarySHA256,changesOnlyTwoSerializedURLs:guardReport.changesOnlyTwoSerializedURLs===true,upgradeSendingEnabled:guardReport.upgradeSendingEnabled===true},
+    originalSignaturePreserved:false,credentialsBundled:false,installed:false,flashed:false,runtimeValidated:false,nonRootValidated:false};
+  return {work,candidate:guarded,report};
 }
 export function publish(result,destination,receiptPath) {
   if(fs.existsSync(destination)||fs.existsSync(receiptPath))throw new Error('Refusing to overwrite existing output or receipt');

@@ -50,7 +50,7 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 ## 尚未验证和已知限制
 
 1. **task-10** 依赖 7、8、17。Cheater-Park 已有工程骨架及传输模式选择，客户端连接、收发与订阅仍待实现。需验证 `webSocketTrust` 在局域网与回环上的授权、重连和帧限。
-2. **task-13** 依赖 11、12、19。为 Android 宿主接入真实业务端口与生命周期，分别验证普通包与 GUARD。`127.0.0.1:18794` 属于 GUARD OTA。桥接地址取自 `pairing()` 的动态端口。
+2. **task-13** 依赖 11、12、19。为 Android 宿主接入真实业务端口与生命周期，验证 GUARD 单包（NORMAL 已作废）。`127.0.0.1:18794` 属于 GUARD OTA。桥接地址取自 `pairing()` 的动态端口。
 3. **task-15** 依赖 13、14、20。补齐同机融合、配对网关与官方直连降级的实测证据。本轮未生成 APK 或 RPK，未签名、安装、刷机或发布。`packagingAllowed` 未确认，`installed`、`flashed`、`runtimeValidated` 均为 `false`。
 4. DSH 投递锁与会话锚点只保存在网关实例内。重启后需人工核对未知投递。云语音当前只能返回单条内联 WAV，按 24 kHz 单声道 PCM16 估算，约两秒音频就接近帧上限。长播报需要分段传输和播放队列。
 

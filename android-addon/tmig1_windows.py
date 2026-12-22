@@ -41,6 +41,25 @@ elif mode == 'patch':
     with zipfile.ZipFile(base) as archive:
         api['check_zip'](archive)
         original = archive.read(api['NATIVE'])
+        if 'assets/turboio/official-ota-guarded.txt' in archive.namelist():
+            # The Node build pipeline derives the guarded APK itself; reuse it
+            # and re-audit instead of deriving a second guarded copy.
+            library = work / 'libapp-guarded.so'
+            if library.exists():
+                if library.read_bytes() != original:
+                    raise SystemExit('Refuse to overwrite a different staged native library')
+            else:
+                with library.open('xb') as output:
+                    output.write(original)
+            staged = work / 'guarded-unsigned.apk'
+            staged.write_bytes(base.read_bytes())
+            report = {'mode':'GUARD-REUSED-DERIVED','sourceSha256':api['sha'](source),
+                      'baseSha256':api['sha'](base),'outputSha256':api['sha'](staged),
+                      'marker':'assets/turboio/official-ota-guarded.txt',
+                      'installed':False,'deviceValidated':False}
+            (receipt or work / ('package-report-' + profile['version'] + '.json')).write_text(json.dumps(report, indent=2)+'\n')
+            print(json.dumps(report, indent=2))
+            raise SystemExit(0)
     patched = api['patch_native'](original, profile)
     library = work / 'libapp-guarded.so'
     if library.exists():

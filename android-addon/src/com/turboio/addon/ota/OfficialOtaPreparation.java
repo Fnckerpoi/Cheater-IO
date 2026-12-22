@@ -18,7 +18,7 @@ public final class OfficialOtaPreparation {
    String[] files=app.getAssets().list("turboio");mode=files!=null&&java.util.Arrays.asList(files).contains("official-ota-preparation.txt");
   }catch(Exception e){return true;}return mode;
  }
- static synchronized void init(Context c){if(!enabled()||feed!=null)return;app=c.getApplicationContext();profile=OtaProfile.forOfficialHost(HostAbi.get().version);
+ static synchronized void init(Context c){if(!enabled()||feed!=null)return;app=c.getApplicationContext();profile=OtaProfile.forOfficialHost(HostAbi.release());
   if(OtaController.critical()){note="旧实验结果保护尚未解除，禁止开放新下载源";return;}
   try{OfficialOtaFeed f=new OfficialOtaFeed(SystemClock::elapsedRealtime,()->enabled()&&!OtaController.critical(),false,profile);f.start(18794);feed=f;}
   catch(Exception e){note="本机来源无法启动；保持禁止刷写，不切换其他地址";}

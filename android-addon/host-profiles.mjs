@@ -3,6 +3,20 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 export const ADAPTERS = Object.freeze({
+  "rayneo-1.1.5-609": Object.freeze({
+    sha256: "796f76100cbcb1a49ecc74c724f8380e5be7ee09df7106de802062e9670b71e4",
+    version: "1.1.5",
+    code: 609,
+    baselineSha256:
+      "3c41a36df4a44fc7561ee8e9cbe99d6ad9a49d0e9deb09c7d4ec223dd0af6448",
+  }),
+  "rayneo-1.1.1-586": Object.freeze({
+    sha256: "bd20f689c1186cca019c3a14cb810926b460bac71625c3b0cf17d9c8e69a6abf",
+    version: "1.1.1",
+    code: 586,
+    baselineSha256:
+      "8f8b67ef9d64ce6cc62f70f36d2447b609651dca622d5d8e55691cdd4ded61ab",
+  }),
   "rayneo-1.1.0-579": Object.freeze({
     sha256: "2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75",
     version: "1.1.0",
@@ -107,7 +121,7 @@ export function validateProfileDocument(doc) {
       !/^[a-z0-9-]+$/.test(p.directory) ||
       !["draft", "approved", "revoked"].includes(p.status) ||
       !(p.adapterId === null || typeof p.adapterId === "string") ||
-      !["static-1.0.5", "static-1.0.7", "static-1.0.20", "static-1.0.30", "static-1.0.36", "static-1.1.0"].includes(p.baseline)
+      !["static-1.0.5", "static-1.0.7", "static-1.0.20", "static-1.0.30", "static-1.0.36", "static-1.1.0", "static-1.1.5"].includes(p.baseline)
     )
       throw new Error("Invalid profile schema");
     if (ids.has(p.id) || shas.has(p.sha256))
@@ -181,6 +195,8 @@ export function assertBuildProfile(profile) {
     { version: "1.0.30", code: 523 },
     { version: "1.0.36", code: 554 },
     { version: "1.1.0", code: 579 },
+    { version: "1.1.1", code: 586 },
+    { version: "1.1.5", code: 609 },
   ];
   if (!allowedVersions.some(v => v.version === profile.version && v.code === profile.code))
     throw new Error("Historical host profiles are not buildable");
@@ -252,6 +268,21 @@ export function classFile(root, descriptor) {
   return matches[0];
 }
 
+// The audit preflight and the approved builder must resolve the same six classes.
+export function resolve609Targets(file) {
+  return {
+    listener: file("Lsm0/d$c;"),
+    activity: file("Lcom/rayneo/venus/MainActivity;"),
+    event: file("Lcom/rayneo/rayneo_venus_sdk_plugin/y4;"),
+    eventMethod: "F",
+    proactiveHintListener: file("Lrm0/h0;"),
+    ota: {
+      queue: file("Lcom/ffalconxr/mercury/coreconnect/d1;"),
+      sender: file("Lcom/ffalconxr/mercury/coreconnect/a0;"),
+    },
+  };
+}
+
 export function verifyHost(root, profile) {
   assertBuildProfile(profile);
   const index = classIndex(root);
@@ -269,7 +300,11 @@ export function verifyHost(root, profile) {
     return f[0];
   };
 
-  if (profile.version === "1.1.0") {
+  if (profile.version === "1.1.5") {
+    return { ...resolve609Targets(file), version: profile.version, code: profile.code };
+  }
+
+  if (profile.version === "1.1.0" || profile.version === "1.1.1") {
     return {
       listener: file("Ltm0/d$c;"),
       activity: file("Lcom/rayneo/venus/MainActivity;"),

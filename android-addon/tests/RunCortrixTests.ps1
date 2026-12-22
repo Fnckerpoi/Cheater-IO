@@ -9,7 +9,11 @@ $classes=Join-Path $env:TEMP ('cortrix-tests-' + [guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Force -Path $classes | Out-Null
 try {
 $cp="$JsonJar;$AndroidJar"
-& "$JavaHome/bin/javac.exe" -encoding UTF-8 -source 8 -target 8 -cp $cp -sourcepath "$root/src" -d $classes "$root/src/com/turboio/addon/assistant/CortrixClient.java" "$PSScriptRoot/CortrixClientTest.java"
+$src = Join-Path $root 'src/com/turboio/addon'
+$sources = @("$src/assistant/CortrixClient.java", "$src/assistant/McpConnectionStore.java",
+             "$src/assistant/SecretStore.java", "$src/assistant/ChatPolicy.java",
+             "$src/knowledge/KnowledgeRetrieval.java", "$PSScriptRoot/CortrixClientTest.java")
+& "$JavaHome/bin/javac.exe" -encoding UTF-8 -source 8 -target 8 -cp $cp -sourcepath "$root/src" -d $classes @sources
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 & "$JavaHome/bin/java.exe" -cp "$classes;$cp" com.turboio.addon.CortrixClientTest "$root/src/com/turboio/addon/assistant/McpSettings.java"
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}

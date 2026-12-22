@@ -39,7 +39,9 @@ $invokeEnd = $addonSource.IndexOf('    private static void emit(long token,', $i
 if ($serialStart -lt 0 -or $dispatchStart -lt 0 -or $dispatchEnd -lt 0 -or $invokeStart -lt 0 -or $invokeEnd -lt 0) {
     throw 'ProactiveHintHookHarness boundaries not found in TurboAddon.java'
 }
-$serialBlock = $addonSource.Substring($serialStart, $addonSource.IndexOf('    public static void dispatchAsr(', $serialStart) - $serialStart)
+$serialEnd = $addonSource.IndexOf("`n    }", $serialStart)
+if ($serialEnd -lt 0 -or $serialEnd -ge $dispatchStart) { throw 'serial method boundary not found' }
+$serialBlock = $addonSource.Substring($serialStart, $serialEnd + 6 - $serialStart) + [Environment]::NewLine
 $dispatchBlock = $addonSource.Substring($dispatchStart, $dispatchEnd - $dispatchStart).Replace('synchronized(TurboAddon.class)', 'synchronized(ProactiveHintHookHarness.class)').Replace('TurboAddon::chatLog', 'ProactiveHintHookHarness::chatLog').Replace('android.os.SystemClock::elapsedRealtime', 'System::currentTimeMillis')
 $invokeBlock = $addonSource.Substring($invokeStart, $invokeEnd - $invokeStart)
 

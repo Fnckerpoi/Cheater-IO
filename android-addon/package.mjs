@@ -17,7 +17,7 @@ export function packageApk(source,dependencies={}) {
   const {options={},outputDirectory:requestedOutput}=dependencies;
   const outputDirectory=requestedOutput??path.join(root,'build');
   const result=build({source,workParent:outputDirectory,dex:options.dex??path.join(root,'build/dex/classes.dex'),...options},dependencies.hostApi);
-  const v=result.report?.profile?.version||'1.0.5'; return publish(result,path.join(outputDirectory,`TurboIO-RayNeo-${v}-unsigned.apk`),path.join(outputDirectory,`package-report-${v}.json`));
+  const v=result.report?.profile?.version||'1.0.5'; return publish(result,path.join(outputDirectory,`TurboIO-RayNeo-${v}-GUARD-unsigned.apk`),path.join(outputDirectory,`package-report-${v}.json`));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const {source,...dependencies}=parsePackageArgs(process.argv.slice(2));

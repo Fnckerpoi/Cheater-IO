@@ -50,7 +50,7 @@ public final class OfficialOtaBridge {
   if(mode==null)try{detectMode(c);}catch(IOException e){return;}
   if(!mode)return;
   app=c.getApplicationContext();journal=app.getSharedPreferences(JOURNAL,0);
-  profile=OtaProfile.forOfficialHost(HostAbi.get().version);
+  profile=OtaProfile.forOfficialHost(HostAbi.release());
   pending=journal.getBoolean("pending",false);savedPeer=journal.getString("peer","");
   if(pending){
    String candidate=journal.getString("candidate",""),token=journal.getString("profile",null);

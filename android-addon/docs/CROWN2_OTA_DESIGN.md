@@ -1,6 +1,22 @@
 # CROWN2 实验固件升级
 
-「实验固件升级」按构建类型进入原有的 Turbo GUARD 单次授权页或只下载预检页。普通构建点开该菜单时会提示需要 GUARD。若有未结清的安装记录，先按原有流程处理。
+「实验固件升级」进入 Turbo GUARD 单次授权页（原厂路径保留只下载预检页）。NORMAL 已作废，所有构建只产出 GUARD 单包，不再存在提示需要 GUARD 的普通构建。若有未结清的安装记录，先按原有流程处理。
+
+## 雷鸟 AI 1.1.5（609）
+
+`1.0.8.22` 对应 `0100080022`（`100080022`）。[原厂恢复档案](../../firmware-research/strix-1.0.8.22/stock/README.md)与[实验候选](../../firmware-research/strix-1.0.8.22-crown2-r2/README.md)使用相同版本号。609 只选择 `STOCK-10822` 作为恢复档案。实验档案 `T10822-CROWN2-R2` 继承原厂 22 个伴随载荷的长度和 SHA-256，另固定实验 AP、清单和 ZIP 的长度和 SHA-256。实验档案没有版本发现设置，也没有允许授权的设备版本。
+
+在仓库根目录编译扩展源码和 `Stock10822OtaProfileTest` 后，按以下顺序传入四份归档。测试覆盖同版本隔离、不同版本拒绝和原厂安装预检锁定。
+
+```powershell
+java -cp $classes com.turboio.addon.Stock10822OtaProfileTest `
+  firmware-research/strix-1.0.8.22/stock/Strix-OS-1.0.8.22-original.zip `
+  firmware-research/strix-1.0.8.13/stock/Strix-OS-public-ip-gqeiolgn-original-10813.zip `
+  firmware-research/strix-1.0.8.13-crown2-r2/T10813-CROWN2-R2-lab.zip `
+  firmware-research/strix-1.0.8.22-crown2-r2/T10822-CROWN2-R2-lab.zip
+```
+
+本轮仅完成离线验证。609 profile 已人工批准，2026-12-22 生成未签名 GUARD 单包 `work/port-115/guard-609/TurboIO-RayNeo-1.1.5-GUARD-unsigned.apk`（511,275,502 字节，SHA-256 `2ff6f15680c3a05ae8b3181b567e767139ed562db0a424d47a2a8034e092f7c7`）。NORMAL 已作废，不再产出普通包；眼镜未刷写。
 
 ## 雷鸟 AI 1.0.36（554）
 

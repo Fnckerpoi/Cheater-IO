@@ -385,6 +385,14 @@ try {
   fs.writeFileSync(managerFile, managerText);
   assert.equal(verifyHost(dir110, profile110).code, 579);
 
+  const sha111 = "bd20f689c1186cca019c3a14cb810926b460bac71625c3b0cf17d9c8e69a6abf";
+  const profile111 = profileFor(sha111);
+  assert.equal(assertBuildProfile(profile111), true);
+  assert.equal(profile111.id, "rayneo-1.1.1-586");
+  assert.equal(verifyHost(dir110, profile111).code, 586);
+  assert.equal(auditDirectory(dir110, profile111, { inputSha256: sha111 }).packagingAllowed, true);
+  assert.equal(auditDirectory(dir110, profile111, { inputSha256: sha110 }).packagingAllowed, false);
+
   const badRegistry = structuredClone(doc);
   badRegistry.profiles.find(p => p.id === profile110.id).baseline = "static-1.0.36";
   const registryFile = path.join(dir110, "wrong-baseline.json");
@@ -398,4 +406,27 @@ try {
   fs.rmSync(dir110, { recursive: true, force: true });
 }
 
-console.log("Host profile and audit fixtures passed through 1.1.0 (579).");
+const sha115 = "796f76100cbcb1a49ecc74c724f8380e5be7ee09df7106de802062e9670b71e4";
+const profile115 = profileFor(sha115);
+assert.equal(profile115.id, "rayneo-1.1.5-609");
+assert.equal(profile115.code, 609);
+assert.equal(profile115.adapterId, profile115.id);
+assert.throws(() => validateBaseline(profile110.baseline, profile115.adapterId), /digest/);
+const dir115 = fs.mkdtempSync(path.join(os.tmpdir(), "turbo-host-115-test-"));
+try {
+  fixture(dir115, profile115);
+  const audit = auditDirectory(dir115, profile115, { inputSha256: sha115 });
+  assert.equal(audit.summary.match, 50);
+  assert.equal(audit.staticBaselineMatch, true);
+  assert.equal(audit.packagingAllowed, profile115.status === "approved");
+  if (profile115.status === "draft") assert.throws(() => verifyHost(dir115, profile115), /not approved/);
+  assert.equal(auditDirectory(dir115, profile115, { inputSha256: sha110 }).packagingAllowed, false);
+  assert.equal(auditDirectory(dir115, profile110).staticBaselineMatch, false);
+  const device = path.join(dir115, "smali/com/ffalconxr/mercury/coreconnect/l0.smali");
+  fs.writeFileSync(device, fs.readFileSync(device, "utf8").replace("c()Z", "b()Z"));
+  assert.equal(auditDirectory(dir115, profile115).staticBaselineMatch, false);
+} finally {
+  fs.rmSync(dir115, { recursive: true, force: true });
+}
+
+console.log("Host profile and audit fixtures passed through 1.1.5 (609).");

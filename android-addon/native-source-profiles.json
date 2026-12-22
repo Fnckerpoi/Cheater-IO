@@ -118,5 +118,43 @@
         "replacement": "http://127.0.0.1:18794/g/xxxxxxxxxxCCXhB"
       }
     ]
+  },
+  {
+    "version": "1.1.1",
+    "code": 586,
+    "hostSha256": "bd20f689c1186cca019c3a14cb810926b460bac71625c3b0cf17d9c8e69a6abf",
+    "sha256": "64a306c6d0c5996f2f5d89ed10738bab01d65c9de90bf12b6ad36263d3629c30",
+    "adapterId": "rayneo-1.1.1-586",
+    "slots": [
+      {
+        "offset": 13407762,
+        "text": "/xrlauncherapi/v1/signApi/gray/upgrade",
+        "replacement": "http://127.0.0.1:18794/g/xxxxxxxA78p2M"
+      },
+      {
+        "offset": 1091479,
+        "text": "/xrlauncherhwapi/v1/signApi/gray/upgrade",
+        "replacement": "http://127.0.0.1:18794/g/xxxxxxxxxxCCXhB"
+      }
+    ]
+  },
+  {
+    "version": "1.1.5",
+    "code": 609,
+    "hostSha256": "796f76100cbcb1a49ecc74c724f8380e5be7ee09df7106de802062e9670b71e4",
+    "sha256": "85b601516dc8d138cec092d95a5c86e7df5a2f60b6d2541fc0edda57c970b99a",
+    "adapterId": "rayneo-1.1.5-609",
+    "slots": [
+      {
+        "offset": 13631402,
+        "text": "/xrlauncherapi/v1/signApi/gray/upgrade",
+        "replacement": "http://127.0.0.1:18794/g/xxxxxxxA78p2M"
+      },
+      {
+        "offset": 1121147,
+        "text": "/xrlauncherhwapi/v1/signApi/gray/upgrade",
+        "replacement": "http://127.0.0.1:18794/g/xxxxxxxxxxCCXhB"
+      }
+    ]
   }
 ]

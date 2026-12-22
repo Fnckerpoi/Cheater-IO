@@ -75,6 +75,10 @@ public final class TurboAddon {
     public static void install(Activity host) {
         if (Looper.myLooper() != Looper.getMainLooper()) { MAIN.post(() -> install(host)); return; }
         app = host.getApplicationContext(); activity = new WeakReference<>(host);
+        try {
+            android.content.pm.PackageInfo info = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+            HostAbi.bindRelease(info.versionName, info.versionCode);
+        } catch (android.content.pm.PackageManager.NameNotFoundException missing) { return; }
         prefs = app.getSharedPreferences("turboio_settings", 0);
         VoiceSpeech.init(app);
         OtaController.init(app);

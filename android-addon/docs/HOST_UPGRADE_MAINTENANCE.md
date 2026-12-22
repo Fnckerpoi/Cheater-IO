@@ -11,6 +11,55 @@
 | 1.0.30 | 523 | `95b31719b7f4e0229a20cb29f3885dcc5a192b9f681b35ee0892accb2100e6d9` | 普通扩展宿主 | 固件页支持从 GitHub 下载或从本地选择 CROWN2 发布包，校验清单和 19 个载荷。[523 固件准备](CROWN2_OTA_DESIGN.md) |
 | 1.0.36 | 554 | `57152458e4f8de32625c0ffaca351315238c6e09460c3729683a47425fc7793e` | 普通扩展宿主 | T10722 CROWN2-R2（含菜单几何候选）离线 OTA，20 成员/19 载荷；未新增真机验收 |
 | 1.1.0 | 579 | `2b2696bff22ff896e2f89a7b8be528ae75395943f2a101559b1a6c8bfe77fa75` | 已批准静态构建基线（2026-12-13 新增） | 单例字段 `h`→`i`、设备已连接 `b()Z`→`c()Z`、业务枚举 `wb.h`→`jc.h`、包类 `y0`→`x0`、队列 `b1`→`a1`、事件 `r4.F`→`x4.F`、回调 `Lam0/k$c`→`Ltm0/d$c`、主动提示 `zl0/x`→`sm0/h0`；Hook 位于 `classes3.dex`/`classes5.dex`；配套 Strix OS 1.0.8.13 候选见 [CROWN2_OTA_DESIGN.md](CROWN2_OTA_DESIGN.md)；未签名、未安装、未刷机、未真机验收 |
+| 1.1.1 | 586 | `bd20f689c1186cca019c3a14cb810926b460bac71625c3b0cf17d9c8e69a6abf` | 已通过静态审计与本地构建 | 复用 579 的符号基线。GUARD 仅选择同版本 gqeiolgn 原厂 ZIP，实验版和原厂版不可互换。 |
+| 1.1.5 | 609 | `796f76100cbcb1a49ecc74c724f8380e5be7ee09df7106de802062e9670b71e4` | 已批准静态构建基线（2026-12-22 人工批准） | 原厂固件 [1.0.8.22](../../firmware-research/strix-1.0.8.22/stock/README.md)。50 项静态匹配，4 项待单独核验。GUARD 未签名单包已离线生成：511,275,502 字节，SHA-256 `2ff6f15680c3a05ae8b3181b567e767139ed562db0a424d47a2a8034e092f7c7`，`mode=OFFICIAL-OTA-GUARD-02`；Hook 落点 `classes3.dex`/`classes5.dex`/`classes7.dex`。未签名、未安装、未刷写。 |
+
+## GUARD 单包构建（2026-12-22 起）
+
+NORMAL 作废，所有构建只产出 GUARD 单包 `TurboIO-RayNeo-<版本>-GUARD-unsigned.apk`。打包器在 `verify_apk.py` 通过后自动派生 guarded APK：`host-build.mjs` 调用 `package-official-ota-preparation.py prepare --guarded --auto`，接收 `OFFICIAL-OTA-GUARD-02` 收据并复核 `sha256`/`baseSha256`；`tmig1_windows.py patch` 遇到已含 `assets/turboio/official-ota-guarded.txt` 的基包时只做幂等复用，不再重复打补丁。
+
+1.1.0（579）端到端验证已在离线环境退出 0，产物 `work/port-10813/guard-auto-check/TurboIO-RayNeo-1.1.0-GUARD-unsigned.apk`（503,727,933 字节，SHA-256 `392f455c318793a4885c800e1e300d913c95e83e1d3f23e5d14a9f4c8c824631`）。收据 `mode=OFFICIAL-OTA-GUARD-02`、`baseSha256=b4a36142381b74e7f45b78dd204f8a74edaa9bea371023118b86c71d00dc2682`、`librarySHA256=9865f9a662c62d2aa280d1b12ee11658b0de5703a7370625a3bf2611c75bd644`、`changesOnlyTwoSerializedURLs=true`、`allOtherPayloadsByteIdentical=true`、`auto=true`，与历史 apk-guarded 收据的原生库摘要一致。
+
+609 已于 2026-12-22 经人工授权将 profile 从 `draft` 改为 `approved`，`assertBuildProfile` 放行后才在离线环境生成 GUARD 包。未签名、未安装、未刷写。
+
+## 1.1.5 迁移记录（2026-12-22）
+
+从 YAL-AL10 只读复制已安装的 `com.rayneo.venus.pub`，481,537,345 字节。`aapt` 确认版本 1.1.5（609），`apksigner` 验签通过，证书 SHA-256 `a5bd909475e5c7441e0ef48ff7ee69efbc594808a60b470a4feb6d30b0340883` 与 586 一致。用 586 接口表核对新版时，21 项匹配、14 项缺失、3 项变化。
+
+| 功能 | 579 / 586 | 609 |
+| --- | --- | --- |
+| 语音回调、主动提示 | `tm0.d$c`、`sm0.h0` | `sm0.d$c`、`rm0.h0` |
+| 插件事件 | `x4.F` | `y4.F` |
+| 管理器、消息、队列 | `y`、`x0`、`a1.s` | `a0`、`a1`、`d1.s` |
+| 设备状态 | `i0.c()` | `l0.c()` |
+
+609 仍使用 `jc.h`，运行时同时核验消息类型、应用版本和构建号。语音退出、常驻音频状态与配置入口也纳入[609 静态契约](../profiles/static-1.1.5.json)。用 `node android-addon/tests/Host609Preflight.mjs <原始APK> <该包的干净解码目录>` 在内存中检查六个接入点，覆盖 `classes3.dex`、`classes5.dex` 与 `classes7.dex`。原包身份仍以独立的 `audit-host.mjs` 隔离审计为准。
+
+- 169 个扩展源文件经 JDK 17.0.2 和 D8 编译，Android API 35、min API 29。扩展 DEX 为 1,235,396 字节，SHA-256 `c6876dc0085c4c9f0505f2a41a079c663b80638f8210e6ff4516d8917a560a3f`。独立导出的源码重建 DEX 后逐字节一致。
+- 29 组反射夹具、语音退出、常驻音频、本地网关、Cortrix、主动提示及检索顺序测试通过。检索、生成和总时限沿用 15、25、42 秒。通用原生来源回归使用 586 原始库。
+- 609 默认选择 `STOCK-10822` 同版本原厂恢复档案。`T10822-CROWN2-R2` 只用于本地校验，无更新发现和设备授权。`Stock10822OtaProfileTest` 依次传入 10822 原厂、10813 原厂、10813 CROWN2-R2、10822 CROWN2-R2 四个 ZIP，覆盖整包与逐件核验、双向拒绝、日志错配、内容篡改和缺预检保持锁定。
+- 批准前 `packagingAllowed=false`，普通入口实测在写入前拒绝；人工批准后同一入口退出 0 并生成 GUARD 单包。609 原生更新来源未改动；GUARD 是唯一构建产物。私有符号完整性、原生来源、运行时反射及原生 OTA 依赖仍需单独验收。未签名、安装、刷写或验证眼镜运行。
+- 609 GUARD 离线包：`work/port-115/guard-609/TurboIO-RayNeo-1.1.5-GUARD-unsigned.apk`，511,275,502 字节，SHA-256 `2ff6f15680c3a05ae8b3181b567e767139ed562db0a424d47a2a8034e092f7c7`；收据 `package-report-1.1.5.json` 记录 `baseSha256=a621a8362d7e3724ab5f06198fea119a22a3ad18c85ff498a462c2a9ef66929b`、原厂库 `85b601516dc8d138cec092d95a5c86e7df5a2f60b6d2541fc0edda57c970b99a`、接入库 `02d7c4a36e918d31cac9c1258fadde1f2632252338be082e404dd45e69462f51`、`auto=true`、`changesOnlyTwoSerializedURLs=true`、`allOtherPayloadsByteIdentical=true`。独立复核：ZIP 完整，8 个 DEX 头部有效，改动仅 `AndroidManifest.xml` 与 `classes3/5/7.dex`，新增 `classes8.dex` 与白名单资产，`lib/arm64-v8a/libapp.so` 摘要与收据一致且两个本地 feed 路径各出现一次。
+- 609 的 `classes5.dex` 原包已有 65,525 个方法引用（上限 65,536），六个 Hook 包装新增的方法会使 apktool 3.0.3 在写该 DEX 时抛 `Unsigned short value out of range: 65536`。因此 609 单独把事件类 `com/rayneo/rayneo_venus_sdk_plugin/y4.smali` 移入 `classes7.dex`（`placeHookWrites`，仅 `code===609` 生效），其余版本落点不变。
+- 重建须从原始 APK 全新解码：对已尝试构建的旧解码目录再次 `apktool b` 会复用损坏的 DEX 缓存并返回 0，产物内 `classes5.dex` 头部 `file_size` 为 0。核验时逐 DEX 比对 `file_size`、`header_size` 与 `method_ids` 即可发现。
+
+## 609 真机并存安装验收（2026-12-22）
+
+手机 YAL-AL10（Android 10/API 29）当时已装官方 `com.rayneo.venus.pub` 1.1.5（609，证书 `1411d24a…`）。研究证书与官方证书不同，沿用官方包名会签名冲突；按协作约定不卸载、不清数据，改用独立包名并存版：
+
+- 流程：`apktool 3.0.3` 全新解码 GUARD 包 → 清单包名改 `com.rayneo.venus.pub.turbo`，并把 8 个 signature 权限、11 个 provider authority、2 个 taskAffinity 改为 `.turbo` 命名（`wxapi` 真实类名保留）→ `apktool b` → `zipalign -P 16 -f 4` → `apksigner` 用 `Documents/AndroidSigning` 的 `turboio-research` 证书签 v3。
+- 产物：`work/port-115/guard-609/coexist-build2/TurboIO-RayNeo-1.1.5-GUARD-COEXIST.apk`，513,434,122 字节，SHA-256 `AA6C482CBCC168F0000AADE1E570A66BBACF0C791547BFFFCB2D96A438DE464D`；ZIP 11,575 成员、8 DEX、标记 `ANDROID-115-OFFICIAL-OTA-GUARD-02`、原生库 `02d7c4a3…` 与构建收据一致。
+- 设备结果：`adb install -r` 成功；回读 `com.rayneo.venus.pub.turbo` versionCode 609 / versionName 1.1.5；官方 `com.rayneo.venus.pub` 1.1.5 及其数据未变（firstInstallTime 2026-12-13）。启动后 `MainActivity` 前台、进程无崩溃，`127.0.0.1:18794` 处于 LISTEN，说明 GUARD 运行时已把 OTA 查询接到本地 feed。
+- 踩坑：apktool 3.0.3 不支持 `--rename-manifest-package`；只改包名属性会触发 `INSTALL_FAILED_DUPLICATE_PERMISSION`，必须同步改名 signature 权限与 provider authority。
+- 未验证：登录验证码属真实账号流程，未代填；眼镜连接、OTA 下载与安装未在本轮实测。收据 `work/port-115/guard-609/device-install-receipt-1.1.5.json`。
+
+## 1.1.1 原厂恢复（2026-12-16）
+
+手机原包与 579 的雷鸟证书一致。586 的 38 项静态检查匹配，另有 4 项未检查。运行时读取安装版本和构建号以区分共用 `jc.h` 接口的 579 与 586。NORMAL 已作废，全部构建统一产出 GUARD 单包：原厂更新查询改指本机来源，恢复操作使用同一 GUARD 包。
+
+原厂包以[官方归档](../../firmware-research/strix-1.0.8.13/stock/README.md)为准，整包 11,344,686 字节，AP 为 9,381,736 字节。`Stock10813OtaProfileTest` 的两个参数依次为原厂和 CROWN2-R2 ZIP，检查交叉拒绝、篡改拒绝和未预检锁定。
+
+安装专用包后须另行验证登录、眼镜连接、当前电量和准备目录。恢复验收要核对原厂 AP 传输、安装结果、重启回读和镜片状态，单看相同的版本代号无法区分两份固件。
 
 ## 日常命令
 

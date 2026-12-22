@@ -15,8 +15,8 @@ import java.util.*;
  * Null / false when anything is missing. */
 final class AlwaysOnHost {
     private AlwaysOnHost(){}
-    /** True only on a resolved 1.1.0 host; an unresolved ABI keeps the legacy names and fails closed below. */
-    private static boolean renamed(){try{return "1.1.0".equals(HostAbi.get().version);}catch(Throwable e){return false;}}
+    /** True on the verified 579, 586 and 609 controllers; an unresolved ABI keeps the legacy names and fails closed below. */
+    private static boolean renamed(){try{return "jc.h".equals(HostAbi.business());}catch(Throwable e){return false;}}
     private static Object controller(){
         try{Object p=TurboAddon.sdkPlugin();if(p==null)return null;Field y=p.getClass().getField(renamed()?"x":"y");return y.get(p);}catch(Throwable e){return null;}
     }

@@ -93,11 +93,11 @@ def audited_hook_slots(original, base, receipt):
     return slots
 
 
-def prepare(original, base, patched_lib, out, guarded=False, node='node', hook_slots=None):
+def prepare(original, base, patched_lib, out, guarded=False, node='node', hook_slots=None, auto=False):
     import os
     import tempfile
     receipt = out.with_suffix('.audit.json')
-    inputs = {p.resolve() for p in (original, base, patched_lib)}
+    inputs = {p.resolve() for p in (original, base, patched_lib) if p is not None}
     if out.exists() or receipt.exists() or out.resolve() in inputs or receipt.resolve() in inputs:
         raise ValueError('Refuse to overwrite an existing artifact or an input')
     admission = subprocess.run([node, str(root/'admit-tmig1.mjs'), str(original)], check=True, capture_output=True, text=True)
@@ -107,15 +107,19 @@ def prepare(original, base, patched_lib, out, guarded=False, node='node', hook_s
         raise ValueError('Host admission/native contract mismatch')
     hook_args = [arg for slot in (hook_slots or []) for arg in ('--hook-dex', slot)]
     subprocess.run([sys.executable, str(root/'verify_apk.py'), str(original), str(base), '--public-assets', *hook_args], check=True, env={**os.environ, 'PYTHONUTF8':'1'})
-    new = patched_lib.read_bytes()
+    new = None if auto else patched_lib.read_bytes()
     marker = 'assets/turboio/official-ota-'+('guarded.txt' if guarded else 'preparation.txt')
     value = ('ANDROID-'+profile['version'].replace('.', '')+'-OFFICIAL-OTA-'+('GUARD-02' if guarded else 'PREPARE-01')+'\n').encode('ascii')
     with zipfile.ZipFile(original) as source, zipfile.ZipFile(base) as z:
         check_zip(source)
         names = check_zip(z)
         before = z.read(NATIVE)
-        if source.read(NATIVE) != before or patch_native(before, profile) != new:
+        if source.read(NATIVE) != before:
             raise ValueError('Native is not the exact allowed two-slot replacement')
+        if not auto and patch_native(before, profile) != new:
+            raise ValueError('Native is not the exact allowed two-slot replacement')
+        if auto:
+            new = patch_native(before, profile)
         if any(n in names for n in ('assets/turboio/official-ota-preparation.txt', 'assets/turboio/official-ota-guarded.txt')):
             raise ValueError('Already prepared/guarded input')
         with tempfile.TemporaryDirectory(prefix='.prepare-', dir=out.parent) as folder:
@@ -132,6 +136,8 @@ def prepare(original, base, patched_lib, out, guarded=False, node='node', hook_s
                       'changesOnlyTwoSerializedURLs':True, 'allOtherPayloadsByteIdentical':True,
                       'marker':marker, 'upgradeSendingEnabled':False, 'oneTimeAuthorizationAvailable':bool(guarded),
                       'installed':False, 'deviceValidated':False}
+            if auto:
+                report['auto'] = True
             staged_receipt = pathlib.Path(folder)/'receipt.json'
             staged_receipt.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
             created = False
@@ -151,6 +157,13 @@ if __name__ == '__main__':
     guarded = bool(arguments and arguments[0] == '--guarded')
     if guarded:
         arguments = arguments[1:]
+    auto = '--auto' in arguments
+    if auto:
+        arguments = [arg for arg in arguments if arg != '--auto']
+        if not guarded:
+            raise SystemExit('--auto requires --guarded')
+        if '--patch-slots' in arguments:
+            raise SystemExit('--auto cannot be combined with --patch-slots')
     receipt_path = None
     if '--receipt' in arguments:
         at = arguments.index('--receipt')
@@ -158,8 +171,14 @@ if __name__ == '__main__':
             raise SystemExit('--receipt needs a package-report path')
         receipt_path = pathlib.Path(arguments[at + 1])
         del arguments[at:at + 2]
-    if len(arguments) not in (4, 5):
-        raise SystemExit('Expected [--guarded] source base patched-lib output [node] [--receipt package-report.json]')
-    original, base, library, out = map(pathlib.Path, arguments[:4])
+    if auto:
+        if len(arguments) not in (3, 4):
+            raise SystemExit('Expected --auto source base output [node] [--receipt package-report.json]')
+        original, base, out = map(pathlib.Path, arguments[:3])
+        library = None
+    else:
+        if len(arguments) not in (4, 5):
+            raise SystemExit('Expected [--guarded] source base patched-lib output [node] [--receipt package-report.json]')
+        original, base, library, out = map(pathlib.Path, arguments[:4])
     slots = audited_hook_slots(original, base, receipt_path) if receipt_path else None
-    print(json.dumps(prepare(original, base, library, out, guarded, arguments[4] if len(arguments) == 5 else 'node', slots), indent=2))
+    print(json.dumps(prepare(original, base, library, out, guarded, arguments[4] if len(arguments) == 5 else 'node', slots, auto=auto), indent=2))

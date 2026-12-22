@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "checks": 471,
+  "deviceIO": false,
+  "flashed": false,
+  "labBytes": 11536490,
+  "labSHA256": "bf7b05e44c0b15589e4cee060c933282a7471780ea4d49fed391a1b44eb42592",
+  "apBytes": 9556184,
+  "apSHA256": "663e398c5ec8a2255e92d8ebe1253cb909830281be35a2a5cb12f4889832b37a",
+  "moduleBytes": 83600,
+  "moduleSHA256": "1e28ff2da52c2edc12047cd1c2cdaf7ca0df995c7645f602e73a5e21da0a03e7",
+  "stockAPSHA256": "d386a2853a879bdbe2086f39681e68757720584780d552fb86de8e217b9cd3d4",
+  "relocations": 24,
+  "startupRecordsPreserved": 7,
+  "linkSymbols": 170,
+  "constants": 31,
+  "abiWindows": 15,
+  "byteIdenticalRebuild": true
+}

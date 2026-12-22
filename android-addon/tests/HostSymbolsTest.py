@@ -68,11 +68,8 @@ def coreconnect_fixture(root, version, mixed_methods=False):
     }}""")
 
 
-def coreconnect_110_fixture(root, broken_device=False, broken_singleton=False, mixed_methods=False):
-    """1.1.0 (579): the manager keeps the name y, the packet moves to x0 and the business enum to jc.h.
-    The real dex still carries y0/v0/w, but y0 has only a synthetic int[] and v0 is an unrelated singleton,
-    so neither exposes a packet business field. The singleton field is i (not h) and the device connected
-    probe is c() (b() now returns the device name)."""
+def coreconnect_11_fixture(root, is115, broken_device=False, broken_singleton=False, mixed_methods=False):
+    """jc.h is shared, but the 609 packet is a1 and the earlier queue was a1."""
     base = "com.ffalconxr.mercury.coreconnect"
     send, send_file = ("u", "v") if mixed_methods else ("B", "C")
     put(root, "jc.h", "public enum h { MARS_FOTA, LAUNCHER, AI_SUBTITLE, LOG_REPORT, TELEPROMPTER, SCHEDULE_TODO }")
@@ -84,22 +81,23 @@ def coreconnect_110_fixture(root, broken_device=False, broken_singleton=False, m
     put(root, base + ".w", "public final class w {}")
     put(root, base + ".y0", "public final class y0 { public static final int[] a = new int[0]; }")
     put(root, base + ".v0", "public final class v0 { public static final v0 a = new v0(); }")
-    device = ("public class i0 { public int a; public boolean c(){return false;} }" if broken_device else
-              'public class i0 { public final String a="peer"; public String b(){return "Unknown Device";} public boolean c(){return true;} }')
-    put(root, base + ".i0", device)
-    put(root, base + ".a1", f"public class a1 {{ public static void s(x0 packet){{}} }}")
-    put(root, base + ".x0", f"""public class x0 {{
+    manager, packet, device_type, queue = ("a0", "a1", "l0", "d1") if is115 else ("y", "x0", "i0", "a1")
+    device = ("public int a; public boolean c(){return false;}" if broken_device else
+              'public final String a="peer"; public String b(){return "Unknown Device";} public boolean c(){return true;}')
+    put(root, base + "." + device_type, f"public class {device_type} {{ {device} }}")
+    put(root, base + "." + queue, f"public class {queue} {{ public static void s({packet} packet){{}} }}")
+    put(root, base + "." + packet, f"""public class {packet} {{
         public String b; public jc.h c; public byte[] e; public kotlin.jvm.functions.Function2 k;
-        public x0(byte[] payload, String id, String device, jc.h biz, jc.q0 option,
+        public {packet}(byte[] payload, String id, String device, jc.h biz, jc.q0 option,
                   b priority, boolean first, boolean second, kc.p listener, kotlin.jvm.functions.Function2 cb) {{
             b=device; c=biz; e=payload; k=cb;
         }}
     }}""")
-    singleton = "" if broken_singleton else "public static volatile y i = new y();"
-    put(root, base + ".y", f"""public class y implements kc.p {{
-        public static final Object h = new Object(); {singleton} public x0 sent;
-        public static java.util.List o() {{return java.util.Collections.singletonList(new i0());}}
-        public void {send}(x0 packet, kotlin.jvm.functions.Function2 cb) {{sent=packet;}}
+    singleton = "" if broken_singleton else f"public static volatile {manager} i = new {manager}();"
+    put(root, base + "." + manager, f"""public class {manager} implements kc.p {{
+        public static final Object h = new Object(); {singleton} public {packet} sent;
+        public static java.util.List o() {{return java.util.Collections.singletonList(new {device_type}());}}
+        public void {send}({packet} packet, kotlin.jvm.functions.Function2 cb) {{sent=packet;}}
         public String {send_file}(java.io.File file, String peer, kc.q mode, String id) {{return id;}}
     }}""")
 
@@ -113,12 +111,15 @@ EXPECTED = {
     "1.0.30": [CC + "v0", "v", "w", CC + "w", "lc.h", "mc.q", "h", "b"],
     "1.0.36": [CC + "y0", "v", "w", CC + "y", "wb.h", "xb.q", "h", "b"],
     "1.1.0": [CC + "x0", "B", "C", CC + "y", "jc.h", "kc.q", "i", "c"],
+    "1.1.5": [CC + "a1", "B", "C", CC + "a0", "jc.h", "kc.q", "i", "c"],
 }
 
 cases = [
     ("105", ["1.0.5"], True), ("107", ["1.0.7"], True),
     ("120", ["1.0.20"], True), ("130", ["1.0.30"], True), ("136", ["1.0.36"], True),
     ("110", ["1.1.0"], True),
+    ("115", ["1.1.5"], True), ("broken115", ["1.1.5"], False),
+    ("ambiguous115", ["1.1.5"], False), ("mixed115", ["1.1.5"], False),
     ("broken110", ["1.1.0"], False), ("broken110-singleton", ["1.1.0"], False),
     ("mixed110", ["1.1.0"], False), ("ambiguous110", ["1.1.0", "1.0.5"], False),
     ("ambiguous110-y0", ["1.1.0"], False), ("136-with-x0-decoy", ["1.0.36"], True),
@@ -135,10 +136,12 @@ with tempfile.TemporaryDirectory(prefix="host-symbols-") as temp:
         root = pathlib.Path(temp) / label
         put(root, "kotlin.jvm.functions.Function2", "public interface Function2 {}")
         for version in versions:
-            if version == "1.1.0":
-                coreconnect_110_fixture(root, broken_device=label == "broken110",
-                                        broken_singleton=label == "broken110-singleton",
-                                        mixed_methods=label == "mixed110")
+            if version in ("1.1.0", "1.1.5"):
+                coreconnect_11_fixture(root, version == "1.1.5", broken_device=label in ("broken110", "broken115"),
+                                       broken_singleton=label == "broken110-singleton",
+                                       mixed_methods=label in ("mixed110", "mixed115"))
+                if label == "ambiguous115":
+                    put(root, CC + "x0", "public class x0 { public jc.h c; }")
             elif version in ("1.0.20", "1.0.30", "1.0.36"):
                 coreconnect_fixture(root, version, label in ("mixed130", "mixed136"))
             else:

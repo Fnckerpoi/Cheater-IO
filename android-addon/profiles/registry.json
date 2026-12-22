@@ -70,6 +70,26 @@
       "status": "approved",
       "adapterId": "rayneo-1.1.0-579",
       "baseline": "static-1.1.0"
+    },
+    {
+      "id": "rayneo-1.1.1-586",
+      "sha256": "bd20f689c1186cca019c3a14cb810926b460bac71625c3b0cf17d9c8e69a6abf",
+      "version": "1.1.1",
+      "code": 586,
+      "directory": "host-111",
+      "status": "approved",
+      "adapterId": "rayneo-1.1.1-586",
+      "baseline": "static-1.1.0"
+    },
+    {
+      "id": "rayneo-1.1.5-609",
+      "sha256": "796f76100cbcb1a49ecc74c724f8380e5be7ee09df7106de802062e9670b71e4",
+      "version": "1.1.5",
+      "code": 609,
+      "directory": "host-115",
+      "status": "approved",
+      "adapterId": "rayneo-1.1.5-609",
+      "baseline": "static-1.1.5"
     }
   ]
 }

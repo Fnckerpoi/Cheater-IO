@@ -27,4 +27,4 @@
 
 从仓库根运行 `node android-addon/tests/LocalWssBridgeContractTest.mjs` 核对八组静态契约。使用 JDK 17 编译运行 `LocalWssServerTest`，测试临时生成 EC 证书，验证握手、轮换、连接隔离、六类模拟端口、流式事件、帧边界和关闭。命令见同目录 `DUAL_SDK_ACCEPTANCE_REPORT.md`。
 
-task-13 仍需完成 Android 生命周期、用户可见的配对入口、证书管理和真实业务绑定。使用桥返回的端口，`127.0.0.1:18794` 专属 GUARD OTA。普通包和 GUARD 包分别核对签名与收据。task-15 再验证模式切换和官方降级。
+task-13 仍需完成 Android 生命周期、用户可见的配对入口、证书管理和真实业务绑定。使用桥返回的端口，`127.0.0.1:18794` 专属 GUARD OTA。android-addon 只交付 GUARD 单包（NORMAL 已作废），核对签名与收据。task-15 再验证模式切换和官方降级。

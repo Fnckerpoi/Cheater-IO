@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "baseline": "1.0.8.22",
+  "archiveEntries": 24,
+  "unchangedPayloads": 22,
+  "apBytes": 9556184,
+  "apLimit": 9600000,
+  "apSHA256": "663e398c5ec8a2255e92d8ebe1253cb909830281be35a2a5cb12f4889832b37a",
+  "moduleSHA256": "1e28ff2da52c2edc12047cd1c2cdaf7ca0df995c7645f602e73a5e21da0a03e7",
+  "archiveSHA256": "bf7b05e44c0b15589e4cee060c933282a7471780ea4d49fed391a1b44eb42592",
+  "checkedEdits": 25,
+  "startupRecordsPreserved": 7,
+  "deviceIO": false
+}

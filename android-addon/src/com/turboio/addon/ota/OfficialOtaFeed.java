@@ -36,6 +36,11 @@ final class OfficialOtaFeed implements Closeable {
  }
  synchronized void disarm(){archive=null;token="";md5="";deadline=0;}
  synchronized boolean armed(){expire();return archive!=null;}
+ private String guardedDescription(){
+  if ("STOCK-10813".equals(profile.token)) return "原厂恢复 · 1.0.8.13，未修改的官方完整包。需要单次授权。";
+  if ("STOCK-10822".equals(profile.token)) return "原厂恢复 · 1.0.8.22，未修改的官方完整包。需要单次授权。";
+  return profile.token+" experimental full firmware. Modified AP and original companion payloads; separate one-time authorization required.";
+ }
  private synchronized void expire(){if(archive!=null&&(clock.getAsLong()>=deadline||!protectedMode.getAsBoolean()))disarm();}
  synchronized String status(){expire();return "官方版本依据："+(profile.hasOfficialVersions()?"已登记":"待实测，下载与刷写未开放")+"\n本机更新源："+(listener==null?"未启动":"运行中")+" · "+(archive==null?"无更新":"15 分钟只下载")+"\n来源查询："+queries+" · 匹配固件："+firmwareQueries+" · 下载请求："+downloads+" · 拒绝："+rejected+"（"+lastReject+"）\n查询形状："+queryShape+"\n固件查询证据："+queryEvidence;}
  public synchronized void close()throws IOException{closed=true;disarm();if(listener!=null)listener.close();}
@@ -67,7 +72,7 @@ final class OfficialOtaFeed implements Closeable {
     Map<String,String> q=query(target);queries++;boolean match=firmware(q,profile);if(match)firmwareQueries++;
     if("firmware".equals(q.get("packageType")))queryEvidence="packageType=firmware packageName="+evidenceText(q.get("packageName"))+" versionCode="+evidenceText(q.get("versionCode"));
     queryShape="firmware="+"firmware".equals(q.get("packageType"))+", app="+"app".equals(q.get("packageType"))+", S3="+"S3".equals(q.get("glassesType"))+", android="+"android".equals(q.get("deviceType"))+", name="+"strix OS".equals(q.get("packageName"))+", version="+profile.acceptsQuery(q.get("versionCode"));
-    Object data=null;if(match&&archive!=null)data=OtaFrame.object("taskName",profile.token+(guarded?" GUARDED":" PREPARATION ONLY"),"appName","Strix OS","packageName","Strix OS","versionName",profile.queryVersionName(),"versionCode",profile.queryVersionCode(),"upgradeType",1,"userScope",0,"updateDesc",guarded?profile.token+" experimental full firmware. Modified AP and original companion payloads; separate one-time authorization required.":"TEST: download and verify on phone only. Glasses upgrade sending is disabled.","appIcon","","apkSize",archive.length,"apkMd5",md5,"downloadUrl","http://127.0.0.1:"+listener.getLocalPort()+"/p/"+token+"/"+profile.directory+".zip");
+    Object data=null;if(match&&archive!=null)data=OtaFrame.object("taskName",profile.token+(guarded?" GUARDED":" PREPARATION ONLY"),"appName","Strix OS","packageName","Strix OS","versionName",profile.queryVersionName(),"versionCode",profile.queryVersionCode(),"upgradeType",1,"userScope",0,"updateDesc",guarded?guardedDescription():"TEST: download and verify on phone only. Glasses upgrade sending is disabled.","appIcon","","apkSize",archive.length,"apkMd5",md5,"downloadUrl","http://127.0.0.1:"+listener.getLocalPort()+"/p/"+token+"/"+profile.directory+".zip");
     r.body=BoundedJson.canonical(OtaFrame.object("error_code",1000,"error_msg","success","data",data));
    }else if(archive!=null&&target.equals("/p/"+token+"/"+profile.directory+".zip")){
     r.type="application/zip";r.body=archive;

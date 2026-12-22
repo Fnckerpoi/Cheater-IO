@@ -57,7 +57,6 @@ $AddonJar = Join-Path $Work 'addon.jar'
 Run $Python @($Utility,'jar',$Classes.FullName,$AddonJar)
 Run $Java @('-cp',$D8Jar,'com.android.tools.r8.D8','--lib',$AndroidJar,'--min-api','29','--output',$Dex.FullName,$AddonJar)
 Run $Node @((Join-Path $PSScriptRoot 'package-tmig1-windows.mjs'),$SourceApk,$Work,(Join-Path $Dex.FullName 'classes.dex'),$Java,$ApktoolJar,$Python)
-Run $Python @($Utility,'patch',$SourceApk,(Join-Path $Work 'base-unsigned.apk'),$Work,$Node)
 $Unsigned = Join-Path $Work 'guarded-unsigned.apk'
 Run $Java @('-jar',$ApkSignerJar,'verify','--verbose','--print-certs',$SourceApk) | Tee-Object -FilePath (Join-Path $Work 'source-certificates.txt')
 if (-not $KeyStore) {

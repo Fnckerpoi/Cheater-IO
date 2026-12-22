@@ -41,7 +41,7 @@ final class VoiceExit {
     /** The smali-verified stop entry for the running host. Without a resolvable host ABI (unit fixtures)
      * both verified names are tried, s first, still gated on the exact signature and void return. */
     private static String[] stopNames(){
-        try{return "1.1.0".equals(HostAbi.get().version)?new String[]{"v"}:new String[]{"s"};}
+        try{return "jc.h".equals(HostAbi.business())?new String[]{"v"}:new String[]{"s"};}
         catch(Throwable noHostAbi){return new String[]{"s","v"};}
     }
     /** iOS voiceExited: after a successful stop, drop that session's remaining ASR, NLP and completion so a late

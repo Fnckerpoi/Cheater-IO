@@ -78,4 +78,17 @@ assert.equal(fileHookFor({version:'1.1.0'},fResult110).split('allowFile').length
 assert.throws(()=>fileHookFor({version:'1.1.0'},f110.replace('Lkc/q;','Lxb/q;')),/ABI mismatch/);
 assert.throws(()=>fileHookFor({version:'1.1.0'},f136),/ABI mismatch/);
 assert.throws(()=>fileHookFor({version:'1.0.36'},f110),/ABI mismatch/);
-console.log('OTA wrapper tests passed (including 1.0.36 and 1.1.0/579); exact ABI checked again before package mutation.');
+// 609: the former queue name a1 now denotes the packet.
+const q115 = q110.replace("/a1;", "/d1;").replace("/x0;", "/a1;");
+const f115 = f110.replace("/y;", "/a0;");
+const host115 = {version:"1.1.5"};
+const queue115 = queueHookFor(host115, q115);
+const file115 = fileHookFor(host115, f115);
+assert.ok(queue115.includes("/d1;->turboioOriginal_s(Lcom/ffalconxr/mercury/coreconnect/a1;)V"));
+assert.ok(file115.includes("/a0;->turboioOriginal_C(Ljava/io/File;Ljava/lang/String;Lkc/q;Ljava/lang/String;)Ljava/lang/String;"));
+assert.throws(() => queueHookFor(host115, q110), /ABI mismatch/);
+assert.throws(() => queueHookFor({version:"1.1.1"}, q115), /ABI mismatch/);
+assert.throws(() => fileHookFor(host115, f136), /ABI mismatch/);
+assert.equal(queueHookFor(host115, queue115).split(".method public static turboioOriginal_s").length, 2);
+assert.equal(fileHookFor(host115, file115).split(".method public final turboioOriginal_C").length, 2);
+console.log("OTA wrapper tests passed through 1.1.5 (609).");

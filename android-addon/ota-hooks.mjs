@@ -17,12 +17,15 @@ export function wrapExact(text, header, original, body) {
 }
 
 export function queueHookFor(profile, text) {
-  const is110 = profile?.version === "1.1.0";
+  const is115 = profile?.version === "1.1.5";
+  const is110 = is115 || profile?.version === "1.1.0" || profile?.version === "1.1.1";
+  const packet = is115 ? "a1" : "x0";
+  const queue = is115 ? "d1" : "a1";
   const is136 = profile?.version === "1.0.36";
   const is120 = profile?.version === "1.0.20" || profile?.version === "1.0.30";
   const is107 = profile?.version === "1.0.7";
   const header = is110
-    ? ".method public static s(Lcom/ffalconxr/mercury/coreconnect/x0;)V"
+    ? `.method public static s(Lcom/ffalconxr/mercury/coreconnect/${packet};)V`
     : is136
     ? ".method public static s(Lcom/ffalconxr/mercury/coreconnect/y0;)V"
     : is120
@@ -31,7 +34,7 @@ export function queueHookFor(profile, text) {
     ? ".method public static o(LY3/S;)V"
     : ".method public static o(LE3/Q;)V";
   const originalCall = is110
-    ? "invoke-static {p0}, Lcom/ffalconxr/mercury/coreconnect/a1;->turboioOriginal_s(Lcom/ffalconxr/mercury/coreconnect/x0;)V"
+    ? `invoke-static {p0}, Lcom/ffalconxr/mercury/coreconnect/${queue};->turboioOriginal_s(Lcom/ffalconxr/mercury/coreconnect/${packet};)V`
     : is136
     ? "invoke-static {p0}, Lcom/ffalconxr/mercury/coreconnect/b1;->turboioOriginal_s(Lcom/ffalconxr/mercury/coreconnect/y0;)V"
     : is120
@@ -83,7 +86,9 @@ export function queueHookFor(profile, text) {
 }
 
 export function fileHookFor(profile, text) {
-  const is110 = profile?.version === "1.1.0";
+  const is115 = profile?.version === "1.1.5";
+  const is110 = is115 || profile?.version === "1.1.0" || profile?.version === "1.1.1";
+  const sender = is115 ? "a0" : "y";
   const is136 = profile?.version === "1.0.36";
   const is130 = profile?.version === "1.0.30";
   const is120 = profile?.version === "1.0.20";
@@ -101,7 +106,7 @@ export function fileHookFor(profile, text) {
     : ".method public final v(Ljava/io/File;Ljava/lang/String;LQ3/q;Ljava/lang/String;)Ljava/lang/String;";
   const originalName = is110 ? "turboioOriginal_C" : (is136 || is130) ? "turboioOriginal_w" : is107 ? "turboioOriginal_u" : "turboioOriginal_v";
   const originalCall = is110
-    ? "invoke-virtual/range {p0 .. p4}, Lcom/ffalconxr/mercury/coreconnect/y;->turboioOriginal_C(Ljava/io/File;Ljava/lang/String;Lkc/q;Ljava/lang/String;)Ljava/lang/String;"
+    ? `invoke-virtual/range {p0 .. p4}, Lcom/ffalconxr/mercury/coreconnect/${sender};->turboioOriginal_C(Ljava/io/File;Ljava/lang/String;Lkc/q;Ljava/lang/String;)Ljava/lang/String;`
     : is136
     ? "invoke-virtual/range {p0 .. p4}, Lcom/ffalconxr/mercury/coreconnect/y;->turboioOriginal_w(Ljava/io/File;Ljava/lang/String;Lxb/q;Ljava/lang/String;)Ljava/lang/String;"
     : is130

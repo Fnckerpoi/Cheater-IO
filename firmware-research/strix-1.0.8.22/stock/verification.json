@@ -1,0 +1,163 @@
+{
+  "source": "local official OTA archive and update card",
+  "verifiedOn": "2026-12-22",
+  "archive": "Strix-OS-1.0.8.22-original.zip",
+  "card": {
+    "taskId": 562,
+    "taskName": "ROM OTA6.5 1.0.8.22",
+    "versionCode": 100080022,
+    "versionName": "0100080022",
+    "apkSize": 11501289,
+    "apkMd5": "2f4bde68576f72cc6f624ba86b69a6b6",
+    "downloadUrl": "https://file-tdp-ffalcon-o.api.leiniao.com/res/eed88e2c/thirdapk_2f4bde68576f72cc6f624ba86b69a6b6.zip",
+    "upgradeType": 1,
+    "userScope": 1,
+    "dependList": [
+      {
+        "appName": "雷鸟 AI 眼镜",
+        "packageName": "com.rayneo.venus.pub",
+        "resourceType": "APK",
+        "startVersion": 101050609
+      },
+      {
+        "appName": "IOS-雷鸟 AI 眼镜",
+        "packageName": "com.rayneo.venus.pub",
+        "resourceType": "IPA",
+        "startVersion": 101050609
+      },
+      {
+        "appName": "homs_雷鸟AI眼镜",
+        "packageName": "com.rayneo.venus.hmos",
+        "resourceType": "APP",
+        "startVersion": 101050609
+      }
+    ]
+  },
+  "sha256": "329f84036737fbb76c21f9837bb9c01fc550f7ad185039ce97271fc02a1468d5",
+  "md5": "2f4bde68576f72cc6f624ba86b69a6b6",
+  "size": 11501289,
+  "payloadCount": 23,
+  "members": [
+    {
+      "name": "OtaFileInfo.json",
+      "size": 4982,
+      "sha256": "83cfa0fde3c131811039c98b6af407f10d093005a56722cf77c91b166b688360"
+    },
+    {
+      "name": "hifi.bin",
+      "size": 1463608,
+      "sha256": "1b9c27e08ce685ac175432a40d257cf4e8fdffb57e229994a11a9a2b64cd48b5"
+    },
+    {
+      "name": "nand_09850848f765a178aeaed0dc7ecb6e12.dll",
+      "size": 287560,
+      "sha256": "d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f"
+    },
+    {
+      "name": "nand_10cdf999907596622ddb53b0a3d4ac23.txt",
+      "size": 1,
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "name": "nand_2329a1ef7706aaadeaeeab20e9bea1af.bin",
+      "size": 114592,
+      "sha256": "8799f12071bdac082218e3601c24ab0989275fc2f7db74e37b8314a225c2cf7d"
+    },
+    {
+      "name": "nand_38cca9f1138bbd5a523d1516888e673e.rnp",
+      "size": 345152,
+      "sha256": "1c6762ebac8678179a91d4141980f99483b29663666721b7a77dfbfa1fb9315f"
+    },
+    {
+      "name": "nand_41a5d806395d34c97b8f6d76ba7a22a7.bin",
+      "size": 34872,
+      "sha256": "484993b9c36d3efcdcc4ce673c62e9e4f6b403d62dbaba07ae6a5caec390b552"
+    },
+    {
+      "name": "nand_4e5ad17dec523bd13d48e0063c7f1781.dll",
+      "size": 513132,
+      "sha256": "8c375d5681c9e69a27306de614372adfd82ba502c0cb7b535261caa40e52bad9"
+    },
+    {
+      "name": "nand_532af0e73048eb5692b1c7397c692b00.bin",
+      "size": 1,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "name": "nand_586104c4065c07b45d80331facc56a3a.rnp",
+      "size": 917056,
+      "sha256": "603d147fe86fa7ff98f6e88672819004219e0d61e63a0c203712c6885bc91ba3"
+    },
+    {
+      "name": "nand_58b5de32ba93fed1b6c38a2813cd905a.bin",
+      "size": 480151,
+      "sha256": "2364b4bd4c844f07a498d5b5398c113c7529e9fc04670fceb0cd635b602c299b"
+    },
+    {
+      "name": "nand_59e1d8e365ac2c29a834876edf9ada62.bin",
+      "size": 81988,
+      "sha256": "d0b0e100299f9e88cba571cdc5c8924b4f5530f04d48c8740cf71cd5f2deb578"
+    },
+    {
+      "name": "nand_997e0f8d64fbc5e465c72dc637f6eb53.rnp",
+      "size": 259136,
+      "sha256": "44a79cc699801a4efe8ca26f6501b5c812c3ae0219dccddd120451844819e182"
+    },
+    {
+      "name": "nand_b27a354ee4ff7e29aff6fdb3bdd0e8ba.bin",
+      "size": 5616,
+      "sha256": "6fd65d296a667e1a7d94ec129adfd26458a4008ef403b331f855192c36eb3e3f"
+    },
+    {
+      "name": "nand_bc9b0d0f8119e868d7ccb239827b31fb.rnp",
+      "size": 370752,
+      "sha256": "aecd2f89b66fb3abc0c565dc93065b6bfde81fb8af980fdf0a784887f0d60c15"
+    },
+    {
+      "name": "nand_cd8b9eebc2fbdafba2d8e12e8441d977",
+      "size": 775556,
+      "sha256": "1765d21ff32beafda370606932193ec23efc68f501acf47bb35333ea39e5185f"
+    },
+    {
+      "name": "nand_d70beb59d2e7da99e89418be2d14f13e.bin",
+      "size": 700738,
+      "sha256": "cad37fb96886cdfeffa6ea95e5e2837844e8274efd6870b2ce1995686d4ebf1b"
+    },
+    {
+      "name": "nand_d7d52b8942f46328550b0da95c9b9ce8.bin",
+      "size": 613996,
+      "sha256": "180613fd6999479576e11fe30fba8e40b753c07fe14e641b7b643223cfadcf8b"
+    },
+    {
+      "name": "nuttx_ap.bin",
+      "size": 9472576,
+      "sha256": "d386a2853a879bdbe2086f39681e68757720584780d552fb86de8e217b9cd3d4"
+    },
+    {
+      "name": "nuttx_apc1.bin",
+      "size": 1483352,
+      "sha256": "6bd0024a45055e4375a6c0f456ed2f206b7cf3b8f6e079ca7bc3ace14ab64ecd"
+    },
+    {
+      "name": "nuttx_bth.bin",
+      "size": 1335184,
+      "sha256": "12e6c258cfab58b2fe23d6c488a518d9f32fa35a6c88ed1168152560a6ab03d8"
+    },
+    {
+      "name": "nuttx_ota.bin",
+      "size": 544324,
+      "sha256": "f8dfe4a6944adf7a1539592537686572402928744722a65b1369d940d5993da0"
+    },
+    {
+      "name": "pil_algo_vad_demo.dll",
+      "size": 433452,
+      "sha256": "872e5c1d3f6e0b7ec026b05cc59983ee298908efe73541c909d06affb3039bc4"
+    },
+    {
+      "name": "smf.json",
+      "size": 24021,
+      "sha256": "ab7bb134ccda3b1ae9463956feb4f4af0157cee9fc56863787660e47d86301c4"
+    }
+  ],
+  "flashed": false
+}

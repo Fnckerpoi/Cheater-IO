@@ -25,6 +25,12 @@ public final class HostSymbols {
         // Slots: 0 manager, 1 packet, 2 business enum, 3 priority enum, 4 error enum, 5 file-core enum,
         // 6 sendPacket, 7 sendFile, 8 packet option, 9 listener, 10 device, 11 queue class, 12 getDevices,
         // 13 send-failed constant, 14 small-core constant, 15 queue method, 16 singleton field, 17 connected probe.
+        if (version == 115) return new String[]{
+            "com.ffalconxr.mercury.coreconnect.a0", "com.ffalconxr.mercury.coreconnect.a1", "jc.h",
+            "com.ffalconxr.mercury.coreconnect.b", "jc.z", "kc.q", "B", "C", "jc.q0", "kc.p",
+            "com.ffalconxr.mercury.coreconnect.l0", "com.ffalconxr.mercury.coreconnect.d1",
+            "o", "MESSAGE_SEND_FAILED", "SmallCore", "s", "i", "c"
+        };
         if (version == 110) return new String[]{
             "com.ffalconxr.mercury.coreconnect.y", "com.ffalconxr.mercury.coreconnect.x0", "jc.h",
             "com.ffalconxr.mercury.coreconnect.b", "jc.z", "kc.q", "B", "C", "jc.q0", "kc.p",
@@ -77,8 +83,8 @@ public final class HostSymbols {
     }
     static String[] resolve(ClassLoader loader) {
         try {
-            String[] v110 = names(110), v136 = names(136), v130 = names(130), v120 = names(120), v107 = names(107), v105 = names(105);
-            boolean coreconnect = present(v110, loader) || present(v136, loader) || present(v120, loader), modern = present(v107, loader), legacy = present(v105, loader);
+            String[] v115 = names(115), v110 = names(110), v136 = names(136), v130 = names(130), v120 = names(120), v107 = names(107), v105 = names(105);
+            boolean coreconnect = present(v115, loader) || present(v110, loader) || present(v136, loader) || present(v120, loader), modern = present(v107, loader), legacy = present(v105, loader);
             if ((coreconnect ? 1 : 0) + (modern ? 1 : 0) + (legacy ? 1 : 0) != 1) {
                 throw new IllegalStateException("Unknown or ambiguous host ABI");
             }
@@ -87,6 +93,8 @@ public final class HostSymbols {
                 // Builds 309/523 use coreconnect.w/v0 while 554 uses coreconnect.y/y0 (with unrelated w/v0 still present).
                 // 579 (1.1.0) keeps the manager name y but moves the packet to x0 whose business field is jc.h;
                 // its leftover y0/v0 carry no business field, so exactly one candidate can match.
+                // 609 still uses jc.h, now on a1. Only one packet layout may match.
+                boolean m115 = v115[2].equals(packetBusiness(v115[1], loader));
                 String biz110 = packetBusiness(v110[1], loader);
                 String biz136 = packetBusiness(v136[1], loader);
                 String biz120 = packetBusiness(v120[1], loader);
@@ -94,10 +102,10 @@ public final class HostSymbols {
                 boolean m136 = v136[2].equals(biz136);
                 boolean m130 = v130[2].equals(biz120);
                 boolean m120 = v120[2].equals(biz120);
-                if ((m110 ? 1 : 0) + (m136 ? 1 : 0) + (m130 ? 1 : 0) + (m120 ? 1 : 0) != 1) {
+                if ((m115 ? 1 : 0) + (m110 ? 1 : 0) + (m136 ? 1 : 0) + (m130 ? 1 : 0) + (m120 ? 1 : 0) != 1) {
                     throw new IllegalStateException("Unknown or ambiguous host ABI");
                 }
-                selected = m110 ? v110 : (m136 ? v136 : (m130 ? v130 : v120));
+                selected = m115 ? v115 : m110 ? v110 : (m136 ? v136 : (m130 ? v130 : v120));
             } else {
                 selected = modern ? v107 : v105;
             }

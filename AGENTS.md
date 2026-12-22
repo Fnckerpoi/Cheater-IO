@@ -9,7 +9,7 @@
 
 ## Android 交付与验收
 
-- 将需求中的固件代号、Android 宿主版本和 APK 构建类型逐项与本次收据核对。交付时写清本轮实际验证了哪一步，例如源码编译、APK 验包或指定设备上的运行。同一宿主的普通包和专用包分别核对。[宿主维护与收据说明](android-addon/docs/HOST_UPGRADE_MAINTENANCE.md)
+- 将需求中的固件代号、Android 宿主版本和 APK 构建类型逐项与本次收据核对。交付时写清本轮实际验证了哪一步，例如源码编译、APK 验包或指定设备上的运行。NORMAL 已作废，android-addon 只产出 GUARD 单包，构建类型以收据中的 `mode` 为准。[宿主维护与收据说明](android-addon/docs/HOST_UPGRADE_MAINTENANCE.md)
 - 签名环境由当前 Windows 用户的 Documents 目录统一管理，项目入口为 `Documents\AndroidSigning`。签名任务先从这里定位现行环境，覆盖安装前比对已装包或已验收包的签名证书。口令留在本机签名环境。
 - 恢复 AA 工作台时，交付包含本项目内可重建的模块源码。按该任务要求核对源码已纳入目标分支的提交，并单独记录安装结果。[AA 模块交接记录](docs/agents-anywhere/README.md)
 

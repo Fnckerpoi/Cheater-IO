@@ -6,6 +6,23 @@ final class HostAbi {
 
     private HostAbi(String version){this.version=version;}
 
+    // 579/586 use x0 and 609 uses a1. All three share the jc.h business enum.
+    private static volatile String installed;
+    static void bindRelease(String name, int code){
+        if ("1.1.5".equals(name) && code == 609) installed = "1.1.5";
+        else if ("1.1.1".equals(name) && code == 586) installed = "1.1.1";
+        else if ("1.1.0".equals(name) && code == 579) installed = "1.1.0";
+        else installed = null;
+    }
+    static String release(){
+        String abi = get().version;
+        if (!"1.1.0".equals(abi) && !"1.1.5".equals(abi)) return abi;
+        String actual = installed;
+        if (actual == null || "1.1.5".equals(abi) != "1.1.5".equals(actual))
+            throw new IllegalStateException("Unrecognized jc.h host release");
+        return actual;
+    }
+
     static HostAbi get(){
         switch(business()){
             case "P3.h":return new HostAbi("1.0.5");
@@ -13,13 +30,13 @@ final class HostAbi {
             case "vb.h":return new HostAbi("1.0.20");
             case "lc.h":return new HostAbi("1.0.30");
             case "wb.h":return new HostAbi("1.0.36");
-            case "jc.h":return new HostAbi("1.1.0");
+            case "jc.h":return new HostAbi("com.ffalconxr.mercury.coreconnect.a1".equals(message()) ? "1.1.5" : "1.1.0");
             default:throw new IllegalStateException("Unsupported host ABI");
         }
     }
 
     static String androidLabel(){
-        try{return "ANDROID "+get().version;}
+        try{return "ANDROID "+release();}
         catch(IllegalStateException unsupported){return "ANDROID";}
     }
 

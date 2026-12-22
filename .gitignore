@@ -53,6 +53,10 @@
 /work/static-1.1.0.py
 /work/gqeiolgn/
 
+# Local official APK, decoded classes and test output
+/work/port-115/
+/work/port-10822/
+/work/restore-10813-586/
 # Keep the independent verifier and its reference data under version control
 /work/port-10813/*
 !/work/port-10813/verify_10813_independent.py
