@@ -1,6 +1,53 @@
-# Cheater IO · iOS 586 实验固件 OTA
+# Cheater IO · iOS 609 与 T10822
 
-## 当前范围
+## 从 609 原包开始
+
+在本目录使用 macOS、Xcode 和 Python 3.9 以上版本。默认输入是 `~/Downloads/雷鸟 AI 眼镜_1.1.5.ipa`，也可传入同一文件的其他路径。`--host-only` 只需要 [609 审计配置](../../official-apps/ios/1.1.5/audit.json)、[原包校验器](verify_input.py)、[预检入口](preflight609.py) 和 [Swift 检查模块](Integration/Host609.swift)。
+
+```bash
+python3 -B preflight609.py --host-only
+```
+
+入口使用同一份临时副本验证 IPA、Runner 和 App.framework，再读取主程序与 RayneoNet 的 Info.plist，最后执行 `codesign --verify --strict --deep`。Swift 模块在 Mac 上只读解析文件，不加载应用代码。iOS 端可在有源码的宿主内调用 `try Host609.inspect(Bundle.main.bundleURL)` 核对声明。该方法不检查签名，也不主动连接蓝牙。
+
+### 加入固件、设备或离线日志
+
+省略 `--host-only` 会同时核对 [T10822 目录](../../firmware-research/strix-public-ip-xodkhtig/) 中的两份归档，需保留 `stock/` 和 `candidate/`。归档包含 24 个条目，其中 23 个为可校验载荷；候选仅改变 `nuttx_ap.bin`。`--card` 只记录输入，不据此声称元数据匹配。
+
+```bash
+export IPA="$HOME/Downloads/雷鸟 AI 眼镜_1.1.5.ipa"
+python3 -B preflight609.py "$IPA"
+IOS609_TEST_IPA="$IPA" python3 -B test_preflight609.py -v
+```
+
+测试需 Node.js 22 以上版本。`--replay` 接收 [trace()](test_preflight609.py) 格式的模拟事件数组。`device` 为设备匿名代号，`ms` 和 `queryMs` 使用同一毫秒时间轴。`offline_sequence_matches` 只表示事件顺序满足模拟判据。
+
+以下两种来源互斥。`--usb` 要求已配对的 iPhone 和 `pymobiledevice3`，实测版本为 11.78.1。设置 `UDID` 为手机硬件标识。`--log` 读取 `LOG609` 指向的单个 UTF-8 导出日志，最大 5 MB，只生成 `offlineObservation`。
+
+```bash
+python3 -B preflight609.py --usb "${UDID:?}"
+python3 -B preflight609.py --host-only --log "${LOG609:?}"
+```
+
+原厂输入使用 `com.rayneo.venus.pub` 校验 IPA 和外设协议。主应用统一使用 `com.duriea.CheaterIO`，与 [打包器](package.mjs) 的 `researchID` 一致。`Host609.inspect` 和 USB 模式按 `projectBundleID` 精确匹配主应用，原厂应用及扩展均不能代替主应用。版本、构建号或可执行文件名不符时停止读取。若系统允许读取应用容器，检查最新两个日期目录中的三份新日志。`current609Observation` 要求硬件和安装元数据匹配，设备回包与更新检查成功且时间在 15 秒内。日志时间按手机和电脑的本地时钟比对。`01.01.05.0609` 和成功原因 `ok` 暂按模拟格式解析，尚无 609 真机样本。
+
+| 退出码 | 含义 |
+| --- | --- |
+| 0 | 所选检查通过，未授予安装许可 |
+| 2 | 输入或工具错误、缺少指定证据、回放不匹配。优先于签名退出码 |
+| 3 | 其他所选检查通过，原包签名未通过 |
+
+### 2026-12-22 T10822 归档核对
+
+T10822 候选归档 SHA-256 为 `33f7d1a94fa42e62c779cdd28a72564090d1a62f7b4e694d7b64bc1941b43bd1`，24 个条目、23 个载荷相对 stock 仅改变 `nuttx_ap.bin`（`cef861f8d24746f9173618c2c98ca1549db35d20145fe0c7ad36dd7c33958bde`）。stock 原厂归档若因文件系统抖动不可读，预检会接受由同一 23 个未变载荷和已验证 stock AP 重建的 stock 归档。
+
+### 2026-12-22 实测
+
+指定 IPA 符合固定摘要，声明支持 iPhone、arm64、iOS 16.0、蓝牙中心和外设后台模式，内置 RayneoNet 1.4.11。`codesign` 返回 `invalid signature`。iPhone 14 Plus（iOS 27.2.1）满足硬件要求，配对服务未返回项目主应用。此次无 609 眼镜回读，未确认固件启动、镜片显示或故障回滚。
+
+本工具不安装、卸载、刷写或清除传输记录。`runtimeValidated`、`recoveryVerified` 和 `authorizedForInstall` 均保持 `false`。以下内容仅适用于历史版本。
+
+## 586 当前范围
 
 在 1.1.1（586）研究版中打开 **Turbo → Turbo IO → OTA 实验固件刷写**。普通版与 523 不显示该入口。导入 ZIP 后在本地核对大小和完整 SHA-256。原厂和 R2 保留通过校验的文件字节，R3 仅保留版本标记。不会向服务器上传文件，不会自动下载、改变系统更新设置、写入眼镜或修改官方缓存。
 

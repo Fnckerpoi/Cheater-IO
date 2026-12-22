@@ -295,7 +295,7 @@ flowchart TD
   D --> E[TIOOTA586BeginFeedPreparation<br/>127.0.0.1 loopback]
   E --> F[OTAFlashModel.prepareDownload]
   F --> G[TIOOTA586PrepareIfCurrent]
-  G --> H[TIOOTA586SendProbe<br/>[1,2,11]]
+  G --> H["TIOOTA586SendProbe<br/>[1,2,11]"]
   H --> I[GoodReply + Ready]
   I --> J[Requirements<br/>Protected + Feed + auto-update off]
   J --> K[TIOOTA586Authorize<br/>SameConfirmation]

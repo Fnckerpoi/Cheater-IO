@@ -232,6 +232,27 @@ import Testing
         #expect(model.archive == nil && model.phase == .empty)
     }
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CHEATER_OTA_T10822"] != nil))
+    func t10822CandidateRemainsReviewOnly() async throws {
+        let url = URL(fileURLWithPath: try #require(ProcessInfo.processInfo.environment["CHEATER_OTA_T10822"]))
+        let data = try Data(contentsOf: url)
+        let archive = try OTALocalArchive.load(url)
+        #expect(archive.name == OTALocalArchive.t10822Name && archive.size == data.count)
+        #expect(archive.sha256 == OTAImage.digest(data) && archive.members.count == 24)
+        #expect(archive.members["nuttx_ap.bin"]?.hash == "cef861f8d24746f9173618c2c98ca1549db35d20145fe0c7ad36dd7c33958bde")
+        #expect(archive.isReviewOnly && archive.package == nil)
+        #expect(throws: OTAFailure.self) { try OTAImage.identify(data) }
+        #expect(throws: OTAFailure.self) { try OTAPackage.load(url) }
+        let driver = FixtureInstaller()
+        let model = ExperimentalOTA(installer: driver, host: { true })
+        await model.select(url)
+        #expect(model.phase == .verified && model.isReviewOnly && model.package == nil)
+        await model.preflight()
+        await model.start(confirmation: OTALocalArchive.t10822Name)
+        #expect(driver.inspections == 0 && driver.calls == 0 && driver.readbacks == 0)
+        #expect(model.phase == .verified && model.message == OTALocalArchive.reviewMessage)
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["CHEATER_OTA_LAB"] != nil))
     func auditedArchivesAndSingleUse() async throws {
         let env = ProcessInfo.processInfo.environment

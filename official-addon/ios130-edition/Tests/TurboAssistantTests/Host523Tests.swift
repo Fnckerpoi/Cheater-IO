@@ -62,14 +62,32 @@ import UIKit
         #expect(gate.accept(command, session: "new", aliases: []) == nil)
     }
 
+    @Test func standard609RequiresExactProjectIdentityAndExcludesExperimentalFeatures() {
+        let info = ["CFBundleIdentifier": Host523Identity.projectID,
+                    "CFBundleShortVersionString": "1.1.5", "CFBundleVersion": "609"]
+        #expect(Host523Identity.matches(info))
+        #expect(Host523Identity.supportsInteraction(info))
+        #expect(!Host523Identity.isResearch586(info))
+        for (key, value) in [("CFBundleIdentifier", "com.rayneo.venus.pub"),
+                             ("CFBundleIdentifier", Host523Identity.projectID + ".widget"),
+                             ("CFBundleShortVersionString", "1.1.1"), ("CFBundleVersion", "586")] {
+            var wrong = info
+            wrong[key] = value
+            #expect(!Host523Identity.matches(wrong))
+            #expect(!Host523Identity.supportsInteraction(wrong))
+        }
+    }
+
     @Test func testOnlyKnownVersionBuildPairsAreAdmitted() {
         let info = ["CFBundleIdentifier": "com.rayneo.venus.pub", "CFBundleShortVersionString": "1.0.30", "CFBundleVersion": "523"]
         #expect(Host523Identity.matches(info))
+        #expect(!Host523Identity.supportsInteraction(info))
         var current = info
         current["CFBundleShortVersionString"] = "1.1.1"
         #expect(!Host523Identity.matches(current))
         current["CFBundleVersion"] = "586"
         #expect(Host523Identity.matches(current))
+        #expect(Host523Identity.supportsInteraction(current))
         #expect(!Host523Identity.isResearch586(info))
         #expect(!Host523Identity.isResearch586(current))
         var research = current

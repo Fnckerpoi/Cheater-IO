@@ -118,6 +118,7 @@ enum OTALocalArchive: Sendable {
     case reference(OTAPackage)
     case layout1
     case ececwxwv
+    case t10822
 
     static let layoutName = "T10813-CROWN-R3-layout1"
     static let layoutSize = 11_382_975
@@ -126,6 +127,35 @@ enum OTALocalArchive: Sendable {
     static let ececSize = 10_673_552
     static let ececHash = "3096f64ffc1593861e7e35f21bc3a6ce2d7fb100660e15cef8afda9591a38e27"
     static let reviewMessage = "R3 离线候选已识别，仅供本地比对。设备安装与故障恢复尚未验证。"
+    static let t10822Name = "T10822-CROWN-R3-lab"
+    static let t10822Size = 11_539_869
+    static let t10822Hash = "33f7d1a94fa42e62c779cdd28a72564090d1a62f7b4e694d7b64bc1941b43bd1"
+    static let t10822Members: [String: OTAImage.Member] = [
+        "OtaFileInfo.json": .init(4982, "1e068bb15eeff8ed4a3f2e871592966caa77075dcd1682503d7381bf802d0363"),
+        "hifi.bin": .init(1463608, "1b9c27e08ce685ac175432a40d257cf4e8fdffb57e229994a11a9a2b64cd48b5"),
+        "nand_09850848f765a178aeaed0dc7ecb6e12.dll": .init(287560, "d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f"),
+        "nand_10cdf999907596622ddb53b0a3d4ac23.txt": .init(1, "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"),
+        "nand_2329a1ef7706aaadeaeeab20e9bea1af.bin": .init(114592, "8799f12071bdac082218e3601c24ab0989275fc2f7db74e37b8314a225c2cf7d"),
+        "nand_38cca9f1138bbd5a523d1516888e673e.rnp": .init(345152, "1c6762ebac8678179a91d4141980f99483b29663666721b7a77dfbfa1fb9315f"),
+        "nand_41a5d806395d34c97b8f6d76ba7a22a7.bin": .init(34872, "484993b9c36d3efcdcc4ce673c62e9e4f6b403d62dbaba07ae6a5caec390b552"),
+        "nand_4e5ad17dec523bd13d48e0063c7f1781.dll": .init(513132, "8c375d5681c9e69a27306de614372adfd82ba502c0cb7b535261caa40e52bad9"),
+        "nand_532af0e73048eb5692b1c7397c692b00.bin": .init(1, "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"),
+        "nand_586104c4065c07b45d80331facc56a3a.rnp": .init(917056, "603d147fe86fa7ff98f6e88672819004219e0d61e63a0c203712c6885bc91ba3"),
+        "nand_58b5de32ba93fed1b6c38a2813cd905a.bin": .init(480151, "2364b4bd4c844f07a498d5b5398c113c7529e9fc04670fceb0cd635b602c299b"),
+        "nand_59e1d8e365ac2c29a834876edf9ada62.bin": .init(81988, "d0b0e100299f9e88cba571cdc5c8924b4f5530f04d48c8740cf71cd5f2deb578"),
+        "nand_997e0f8d64fbc5e465c72dc637f6eb53.rnp": .init(259136, "44a79cc699801a4efe8ca26f6501b5c812c3ae0219dccddd120451844819e182"),
+        "nand_b27a354ee4ff7e29aff6fdb3bdd0e8ba.bin": .init(5616, "6fd65d296a667e1a7d94ec129adfd26458a4008ef403b331f855192c36eb3e3f"),
+        "nand_bc9b0d0f8119e868d7ccb239827b31fb.rnp": .init(370752, "aecd2f89b66fb3abc0c565dc93065b6bfde81fb8af980fdf0a784887f0d60c15"),
+        "nand_cd8b9eebc2fbdafba2d8e12e8441d977": .init(775556, "1765d21ff32beafda370606932193ec23efc68f501acf47bb35333ea39e5185f"),
+        "nand_d70beb59d2e7da99e89418be2d14f13e.bin": .init(700738, "cad37fb96886cdfeffa6ea95e5e2837844e8274efd6870b2ce1995686d4ebf1b"),
+        "nand_d7d52b8942f46328550b0da95c9b9ce8.bin": .init(613996, "180613fd6999479576e11fe30fba8e40b753c07fe14e641b7b643223cfadcf8b"),
+        "nuttx_ap.bin": .init(9560904, "cef861f8d24746f9173618c2c98ca1549db35d20145fe0c7ad36dd7c33958bde"),
+        "nuttx_apc1.bin": .init(1483352, "6bd0024a45055e4375a6c0f456ed2f206b7cf3b8f6e079ca7bc3ace14ab64ecd"),
+        "nuttx_bth.bin": .init(1335184, "12e6c258cfab58b2fe23d6c488a518d9f32fa35a6c88ed1168152560a6ab03d8"),
+        "nuttx_ota.bin": .init(544324, "f8dfe4a6944adf7a1539592537686572402928744722a65b1369d940d5993da0"),
+        "pil_algo_vad_demo.dll": .init(433452, "872e5c1d3f6e0b7ec026b05cc59983ee298908efe73541c909d06affb3039bc4"),
+        "smf.json": .init(24021, "ab7bb134ccda3b1ae9463956feb4f4af0157cee9fc56863787660e47d86301c4"),
+    ]
 
     var package: OTAPackage? {
         if case .reference(let value) = self { return value }
@@ -140,6 +170,7 @@ enum OTALocalArchive: Sendable {
         case .reference(let package): return package.image.rawValue
         case .layout1: return Self.layoutName
         case .ececwxwv: return Self.ececName
+        case .t10822: return Self.t10822Name
         }
     }
     var size: Int {
@@ -147,6 +178,7 @@ enum OTALocalArchive: Sendable {
         case .reference(let package): return package.data.count
         case .layout1: return Self.layoutSize
         case .ececwxwv: return Self.ececSize
+        case .t10822: return Self.t10822Size
         }
     }
     var sha256: String {
@@ -154,6 +186,7 @@ enum OTALocalArchive: Sendable {
         case .reference(let package): return package.image.sha256
         case .layout1: return Self.layoutHash
         case .ececwxwv: return Self.ececHash
+        case .t10822: return Self.t10822Hash
         }
     }
     var members: [String: OTAImage.Member] {
@@ -188,13 +221,16 @@ enum OTALocalArchive: Sendable {
                 "pil_algo_wakeup_dll_nand.dll": .init(287560, "d1594cb8658b228e52c2606d02f1eab696d35a11ed42ddcb725e76a745f5550f"),
                 "smf.json": .init(23556, "43998e7acf06c8f9bc39635655d79120b7061a46f7b23f791f8699536f81836d"),
             ]
+        case .t10822:
+            return Self.t10822Members
         }
     }
 
     static func load(_ url: URL) throws -> Self {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let allowed = Set(OTAImage.allCases.map { $0.size }).union([layoutSize, ececSize])
+        let allowed = Set(OTAImage.allCases.map { $0.size })
+            .union([layoutSize, ececSize, t10822Size])
         let data = try OTAPackage.readFile(url, sizes: allowed)
         if data.count == layoutSize {
             guard OTAImage.digest(data) == layoutHash else { throw OTAFailure.unrecognized }
@@ -203,6 +239,10 @@ enum OTALocalArchive: Sendable {
         if data.count == ececSize {
             guard OTAImage.digest(data) == ececHash else { throw OTAFailure.unrecognized }
             return .ececwxwv
+        }
+        if data.count == t10822Size {
+            guard OTAImage.digest(data) == t10822Hash else { throw OTAFailure.unrecognized }
+            return .t10822
         }
         return .reference(try OTAPackage(data: data))
     }
@@ -307,7 +347,7 @@ struct OTAReceipt {
                 let loaded = try await Task.detached { try OTALocalArchive.load(url) }.value
                 archive = loaded
                 switch loaded {
-                case .layout1, .ececwxwv: message = OTALocalArchive.reviewMessage
+                case .layout1, .ececwxwv, .t10822: message = OTALocalArchive.reviewMessage
                 case .reference(let item):
                     message = item.image == .lab ? "实验包 SHA-256 匹配，尚未写入。" : "原厂包已识别，仅供比对。"
                 }

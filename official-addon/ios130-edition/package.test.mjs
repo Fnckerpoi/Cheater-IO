@@ -120,6 +120,19 @@ function variantFixture(...exports) {
   return Buffer.concat([base.subarray(0, end), text, link, table, payload, tail]);
 }
 
+test('609 accepts only the project identity and a current standard addon', () => {
+  const host = {...stock, CFBundleShortVersionString: '1.1.5', CFBundleVersion: '609'};
+  const previous = packageInfo({...stock, CFBundleShortVersionString: '1.1.1', CFBundleVersion: '586'});
+  const app = packageInfo(host);
+  assert.equal(app.CFBundleIdentifier, previous.CFBundleIdentifier);
+  assert.equal(app.CFBundleDisplayName, previous.CFBundleDisplayName);
+  assert.throws(() => packageInfo({...host, CFBundleVersion: '586'}), /Expected RayNeo/);
+  assert.throws(() => packageInfo(host, true), /requires 586/);
+  assert.throws(() => validateAddon(variantFixture(standard), '16.0', '609'), /609 support/);
+  assert.throws(() => validateAddon(variantFixture(experimental), '16.0', '609'), /Experimental addon/);
+  assert.throws(() => validateAddon(variantFixture(experimental), '16.0', '609', true), /requires 586/);
+});
+
 test('586 requires exactly one matching export, 523 keeps legacy standard addons', () => {
   const check = (bytes, ota = false) => validateAddon(bytes, '16.0', '586', ota);
   validateAddon(fixture(), '18.0', '523');
@@ -186,6 +199,19 @@ test('CLI rejects invalid input and refuses to replace either output', t => {
   assert.equal(fs.readFileSync(source, 'utf8'), 'invalid');
 });
 
+test('609 verifies stock firmware and round trips the merged application', t => {
+  const {IOS609_TEST_IPA, IOS609_TEST_STOCK, IOS130_TEST_ADDON} = process.env;
+  if (!IOS609_TEST_IPA || !IOS609_TEST_STOCK || !IOS130_TEST_ADDON) {
+    return t.skip('set IOS609_TEST_IPA, IOS609_TEST_STOCK and IOS130_TEST_ADDON');
+  }
+  const dir = workspace(t), out = path.join(dir, 'wrong.ipa');
+  const bad = spawnSync(process.execPath, [script, '--stock609', script, IOS609_TEST_IPA, IOS130_TEST_ADDON, out], {encoding: 'utf8'});
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stderr, /Expected stock Strix/);
+  assert.deepEqual(fs.readdirSync(dir), []);
+  testPackage(t, IOS609_TEST_IPA, '1.1.5', '16.0', IOS130_TEST_ADDON, ['--stock609', IOS609_TEST_STOCK]);
+});
+
 for (const [version, variable, minimumOS] of [['1.1.1', 'IOS586_TEST_IPA', '16.0'], ['1.0.30', 'IOS130_TEST_IPA', '18.0']]) {
   test(`audited ${version} IPA round trip in temporary storage`, t => {
     if (version === '1.1.1' && process.env.OTA586_RELEASE === '1') {
@@ -198,14 +224,14 @@ for (const [version, variable, minimumOS] of [['1.1.1', 'IOS586_TEST_IPA', '16.0
   });
 }
 
-function testPackage(t, input, version, minimumOS, libraryOverride = process.env.IOS130_TEST_ADDON) {
+function testPackage(t, input, version, minimumOS, libraryOverride = process.env.IOS130_TEST_ADDON, options = []) {
   const dir = workspace(t), output = path.join(dir, 'test.ipa');
   const library = libraryOverride || path.join(dir, name);
   if (!libraryOverride) fs.writeFileSync(library, version === '1.1.1' ? variantFixture(standard) : fixture());
-  const text = execFileSync(process.execPath, [script, input, library, output], {encoding: 'utf8'});
+  const text = execFileSync(process.execPath, [script, ...options, input, library, output], {encoding: 'utf8'});
   assert.equal(fs.readFileSync(output + '.report.json', 'utf8'), text);
   const report = JSON.parse(text);
-  const member = file => execFileSync('/usr/bin/unzip', ['-p', output, 'Payload/Runner.app/' + file], {maxBuffer: 128 * 1024 * 1024});
+  const member = file => execFileSync('/usr/bin/unzip', ['-p', output, 'Payload/Runner.app/' + file], {maxBuffer: 160 * 1024 * 1024});
   const audit = JSON.parse(fs.readFileSync(new URL(`../../official-apps/ios/${version}/audit.json`, import.meta.url)));
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   assert.equal(report.sourceSHA256, audit.archive.sha256);
@@ -215,12 +241,17 @@ function testPackage(t, input, version, minimumOS, libraryOverride = process.env
   assert.equal(report.version, version);
   assert.equal(report.reSigned, false);
   assert.equal(report.encryptedMachOImages, 0);
-  assert.equal(report.status, version === '1.1.1' ? 'STALE_SIGNATURE_NOT_INSTALLABLE' : 'UNSIGNED_NOT_INSTALLABLE');
-  assert.equal(report.bundleID, version === '1.1.1' ? 'com.duriea.CheaterIO' : stock.CFBundleIdentifier);
+  assert.equal(report.status, version !== '1.0.30' ? 'STALE_SIGNATURE_NOT_INSTALLABLE' : 'UNSIGNED_NOT_INSTALLABLE');
+  assert.equal(report.bundleID, version !== '1.0.30' ? 'com.duriea.CheaterIO' : stock.CFBundleIdentifier);
   assert.equal(report.developerSigned, false);
   const plistBytes = member('Info.plist');
   assert.equal(report.plistSHA256, hash(plistBytes));
-  if (version === '1.1.1') {
+  if (version === '1.1.5') {
+    assert.equal(report.stockSHA256, hash(fs.readFileSync(process.env.IOS609_TEST_STOCK)));
+    assert.equal(report.sourceMachOImages, 108);
+    assert.equal(report.bundleID, audit.projectBundleID);
+  }
+  if (version !== '1.0.30') {
     const plist = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', '-'], {input: plistBytes}));
     assert.equal(plist.CFBundleIdentifier, 'com.duriea.CheaterIO');
     assert.equal(plist.CFBundleDisplayName, 'CheaterIO');

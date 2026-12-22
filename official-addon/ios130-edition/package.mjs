@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prepare a local 523 or 586 IPA without signing or installing it.
+// Prepare a local 523, 586 or stock-verified 609 IPA without signing or installing it.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -21,7 +21,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 function run(command, args, cwd) {
   // Ignore local ZIPOPT / UNZIP settings, including flags which can remove files.
   return execFileSync('/usr/bin/' + command, args, {
-    cwd, maxBuffer: 128 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd, maxBuffer: 160 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
     env: {PATH: '/usr/bin:/bin', LANG: 'en_US.UTF-8'},
   });
 }
@@ -37,15 +37,16 @@ const researchName = 'CheaterIO';
 
 export function packageInfo(info, research = false) {
   const supported = (info.CFBundleShortVersionString === '1.0.30' && info.CFBundleVersion === '523') ||
-                    (info.CFBundleShortVersionString === '1.1.1' && info.CFBundleVersion === '586');
+                    (info.CFBundleShortVersionString === '1.1.1' && info.CFBundleVersion === '586') ||
+                    (info.CFBundleShortVersionString === '1.1.5' && info.CFBundleVersion === '609');
   if (info.CFBundleIdentifier !== 'com.rayneo.venus.pub' || info.CFBundleExecutable !== 'Runner' ||
       !supported) {
-    throw Error('Expected RayNeo 1.0.30 (523) or 1.1.1 (586) Runner');
+    throw Error('Expected RayNeo 1.0.30 (523), 1.1.1 (586) or 1.1.5 (609) Runner');
   }
   const updated = {...info};
   // --research remains a 586-only compatibility flag. All 586 builds use the same app identity.
   if (research && info.CFBundleVersion !== '586') throw Error('Research packaging requires 586');
-  if (info.CFBundleVersion === '586') {
+  if (info.CFBundleVersion !== '523') {
     updated.CFBundleIdentifier = researchID;
     updated.CFBundleDisplayName = researchName;
   }
@@ -62,7 +63,7 @@ const experimentalMarker = '_TIOOTA586ExperimentalBuild';
 function inspectAddon(bytes, build, experimental) {
   const header = inspectMachO(bytes);
   if (experimental && build !== '586') throw Error('Experimental OTA packaging requires 586');
-  if (build !== '523' && build !== '586') throw Error('Unknown addon host');
+  if (!['523', '586', '609'].includes(build)) throw Error('Unknown addon host');
   let linkedit, symtab, sections = 0;
   for (let p = 32; p < header.end; p += bytes.readUInt32LE(p + 4)) {
     const cmd = bytes.readUInt32LE(p), size = bytes.readUInt32LE(p + 4);
@@ -71,11 +72,11 @@ function inspectAddon(bytes, build, experimental) {
       const start = bytes.readBigUInt64LE(p + 40), end = start + bytes.readBigUInt64LE(p + 48);
       if (end > BigInt(bytes.length)) throw Error('Truncated addon segment');
       sections += bytes.readUInt32LE(p + 64);
-      if (build === '586' && bytes.toString('latin1', p + 8, p + 19) === '__LINKEDIT\0') {
+      if (build !== '523' && bytes.toString('latin1', p + 8, p + 19) === '__LINKEDIT\0') {
         if (linkedit || start < BigInt(header.end)) throw Error('Invalid addon __LINKEDIT');
         linkedit = {start: Number(start), end: Number(end)};
       }
-    } else if (build === '586' && cmd === 0x2) { // LC_SYMTAB
+    } else if (build !== '523' && cmd === 0x2) { // LC_SYMTAB
       if (symtab || size !== 24) throw Error('Invalid addon symbol table');
       symtab = p;
     }
@@ -104,6 +105,9 @@ function inspectAddon(bytes, build, experimental) {
   }
   if (found.length !== 1 || found[0] !== (experimental ? experimentalMarker : standardMarker)) {
     throw Error(experimental ? 'Expected CHEATER_BUILD_OTA586=1 device addon' : 'Expected standard 586 addon');
+  }
+  if (build === '609' && !bytes.includes(Buffer.from('[TIOHost609] connected'))) {
+    throw Error('Rebuild standard addon with 609 support');
   }
   return header;
 }
@@ -190,11 +194,18 @@ export function activityMetadata(info, extension) {
   return {...info, NSSupportsLiveActivities: true};
 }
 
-function prepare(source, library, work, research, activity, checkedDigest) {
+function prepare(source, library, work, research, activity, checkedDigest, stock609) {
   const archive = path.join(work, 'unsigned.ipa');
   fs.copyFileSync(source, archive, fs.constants.COPYFILE_FICLONE);
   fs.chmodSync(archive, 0o600);
-  const audit = JSON.parse(run('python3', ['-I', '-B', verifier, '--json', archive]));
+  const options = stock609 ? ['--stock609', stock609] : [];
+  const audit = JSON.parse(run('python3', ['-I', '-B', verifier, '--json', ...options, archive]));
+  if (stock609) {
+    if (research || activity || checkedDigest || audit.build !== '609' || !audit.stockSHA256 ||
+        audit.projectBundleID !== researchID) throw Error('Expected standard 609 with matching project identity');
+  } else if (audit.readOnly || audit.build === '609') {
+    throw Error('Read-only host audit cannot be used for packaging without --stock609');
+  }
 
   // Only extract fixed paths from the verified snapshot. Preserve all other ZIP entries.
   const infoPath = path.join(work, plist);
@@ -293,6 +304,7 @@ function prepare(source, library, work, research, activity, checkedDigest) {
   return {
     status: audit.codeSignaturesRemaining ? 'STALE_SIGNATURE_NOT_INSTALLABLE' : 'UNSIGNED_NOT_INSTALLABLE',
     originalSignatureDataRetained: audit.codeSignaturesRemaining > 0, reSigned: false,
+    ...(stock609 ? {stockSHA256: audit.stockSHA256, sourceMachOImages: audit.machOImages} : {}),
     bundleID: info.CFBundleIdentifier,
     version: info.CFBundleShortVersionString, build: info.CFBundleVersion,
     minimumOSVersion: info.MinimumOSVersion, [bluetooth]: info[bluetooth],
@@ -345,12 +357,14 @@ export function publishPackage(archive, output, report) {
 }
 
 function main(args) {
+  const stock609 = args[0] === '--stock609' && args[1] ? path.resolve(args[1]) : null;
+  if (stock609) args = args.slice(2);
   const research = args[0] === '--research';
   if (research) args = args.slice(1);
   const activity = args[0] === '--sensor-activity' ? path.resolve(args[1]) : null;
   if (activity) args = args.slice(2);
   if (args.length !== 3 || !args[2].endsWith('.ipa')) {
-    throw Error('Usage: node package.mjs [--research] [--sensor-activity <unsigned.appex>] <original.ipa> <TurboIOPrivateAddon.dylib> <new.ipa>');
+    throw Error('Usage: node package.mjs [--stock609 <stock.zip> | --research] [--sensor-activity <unsigned.appex>] <original.ipa> <TurboIOPrivateAddon.dylib> <new.ipa>');
   }
   const [source, library, output] = args.map(arg => path.resolve(arg));
   const reportPath = output + '.report.json';
@@ -359,7 +373,7 @@ function main(args) {
   }
   const work = fs.mkdtempSync(path.join(path.dirname(output), '.package-ios-'));
   try {
-    const report = JSON.stringify(prepare(source, library, work, research, activity), null, 2) + '\n';
+    const report = JSON.stringify(prepare(source, library, work, research, activity, null, stock609), null, 2) + '\n';
     publishPackage(path.join(work, 'unsigned.ipa'), output, report);
     process.stdout.write(report);
   } finally { fs.rmSync(work, {recursive: true, force: true}); }

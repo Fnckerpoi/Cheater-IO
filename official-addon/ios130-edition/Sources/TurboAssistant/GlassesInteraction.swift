@@ -49,7 +49,7 @@ import SwiftUI
     @Published var window = VoiceWindow()
 
     init(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) {
-        supported = Host523Identity.matches(info) && info["CFBundleVersion"] as? String == "586"
+        supported = Host523Identity.supportsInteraction(info)
     }
 }
 

@@ -1,13 +1,25 @@
 import Foundation
 
 struct Host523Identity {
+    static let projectID = "com.duriea.CheaterIO"
+
     static func isResearch586(_ info: [String: Any]) -> Bool {
-        guard info["CFBundleIdentifier"] as? String == "com.duriea.CheaterIO" else { return false }
+        guard info["CFBundleIdentifier"] as? String == projectID else { return false }
         return info["CFBundleShortVersionString"] as? String == "1.1.1" && info["CFBundleVersion"] as? String == "586"
     }
 
+    static func isProject609(_ info: [String: Any]) -> Bool {
+        info["CFBundleIdentifier"] as? String == projectID &&
+            info["CFBundleShortVersionString"] as? String == "1.1.5" &&
+            info["CFBundleVersion"] as? String == "609"
+    }
+
+    static func supportsInteraction(_ info: [String: Any]) -> Bool {
+        isProject609(info) || (matches(info) && info["CFBundleVersion"] as? String == "586")
+    }
+
     static func matches(_ info: [String: Any]) -> Bool {
-        if isResearch586(info) { return true }
+        if isResearch586(info) || isProject609(info) { return true }
         guard let bundle = info["CFBundleIdentifier"] as? String,
               let version = info["CFBundleShortVersionString"] as? String,
               let build = info["CFBundleVersion"] as? String else { return false }
@@ -174,11 +186,13 @@ import UIKit
 #endif
 
     @objc public static func connect() -> Host523? {
-        guard Host523Identity.matches(Bundle.main.infoDictionary ?? [:]) else { return nil }
+        let info = Bundle.main.infoDictionary ?? [:]
+        guard Host523Identity.matches(info) else { return nil }
         #if R3_DEVICE_CHECK
         RevocationCheck.startIfRequested()
         #endif
         let host = Host523(module: AssistantModule())
+        if Host523Identity.isProject609(info) { NSLog("[TIOHost609] connected") }
         if UIApplication.shared.applicationState != .active { host.suspend() }
         return host
     }
