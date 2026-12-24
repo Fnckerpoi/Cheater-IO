@@ -1,0 +1,35 @@
+{
+  "version": "1.1.5",
+  "build": "609",
+  "bundleID": "com.rayneo.venus.pub",
+  "projectBundleID": "com.duriea.CheaterIO",
+  "architectures": [
+    "arm64"
+  ],
+  "alreadyDecryptedInput": true,
+  "encryptedMachOImages": 0,
+  "machOImages": 108,
+  "minimumOSVersion": "16.0",
+  "deviceFamily": [
+    1
+  ],
+  "requiredCapabilities": [
+    "arm64"
+  ],
+  "readOnly": true,
+  "archive": {
+    "name": "雷鸟 AI 眼镜_1.1.5.ipa",
+    "bytes": 457165641,
+    "sha256": "539e5079748d2fa7e91956f390858b95930914ac387c3a03188db0ded23433cc"
+  },
+  "zipCRCVerified": true,
+  "archiveMembersVerified": 11426,
+  "runnerUUID": "afdfd9cb5bf4383597b46f56f9b6aa20",
+  "runnerSHA256": "efa9dad374786c8699b8cfe5e4d20d7c6f5c79547efd609ea341db4d1d6b4470",
+  "appFrameworkUUID": "70e8e694bd433a7db02db1ebf0d183ba",
+  "appFrameworkSHA256": "8b59a005631ccc3616819eacd7a066ddf0063be860308e310019ae3378352afd",
+  "runnerCodeSignatureCommands": 1,
+  "appFrameworkCodeSignatureCommands": 1,
+  "sourceSignature": "decrypted unsigned source; codesign on outer IPA is not applicable",
+  "scope": "official 1.1.5/609 source IPA; original bundle identity retained for source audit only"
+}
