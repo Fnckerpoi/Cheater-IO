@@ -1,0 +1,21 @@
+{
+  "worktree": "/Users/dueiea/Documents/GitHub/CheaterIO-ios-v2-ota-lab",
+  "branch": "ios-v2-ota-lab",
+  "head": "fd4c16c329fa70cd3de186c72cda57c5dbc13524",
+  "auditSourceBranch": "feat/ios609-from-523",
+  "auditSourceCommit": "4f64c829fb7577638aafb3e15d9f1526f58ef4dc",
+  "baseline523Commit": "c45d256b71f46adc5597b9b0a7c1cf5e24e63b22",
+  "baseline523Input": "official-apps/ios/1.0.30/audit.json",
+  "app107Sources": [
+    "official-addon/ios107-edition/OTAHost.h",
+    "official-addon/ios107-edition/README.md"
+  ],
+  "stage1Evidence": [
+    "docs/ota609/host-audit.json",
+    "docs/ota609/candidate-manifest.json",
+    "official-apps/ios/1.1.5/audit.json",
+    "/Users/dueiea/Downloads/Strix-OS-1.0.8.22-original.zip"
+  ],
+  "candidateArchivePresentInWorktree": false,
+  "androidTouched": false
+}

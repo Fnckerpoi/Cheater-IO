@@ -3,6 +3,7 @@
 #import "dots-v1/DotsGlassesTransfer.h"
 #import "context-english-v1/ContextEnglishTransport.h"
 #import "ExperimentalOTAFlash.h"
+#import "Modules/OTA/TIOOTAFrameCodec.h"
 #import "MusicTransport.h"
 #import "ReaderTransport.h"
 #import "AppTransport.h"
@@ -37,19 +38,8 @@ static BOOL Number(id n,NSUInteger *out){
     if(![n isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID()||CFNumberIsFloatType((__bridge CFNumberRef)n)||[n longLongValue]<0)return NO;
     uint64_t v=[n unsignedLongLongValue];if(v>UINT32_MAX)return NO;*out=(NSUInteger)v;return YES;
 }
-static BOOL Var(const uint8_t *b,NSUInteger n,NSUInteger *at,uint64_t *v){*v=0;for(unsigned i=0;i<5;i++){if(*at>=n)return NO;uint8_t x=b[(*at)++];if(i==4&&(x&0xf0))return NO;*v|=(uint64_t)(x&127)<<(i*7);if(!(x&128))return i==0||x!=0;}return NO;}
 NSDictionary *TIOOTAFrame(NSData *data){
-    if(![data isKindOfClass:NSData.class]||data.length<4||data.length>65536)return nil;
-    const uint8_t *b=data.bytes;NSUInteger at=0;unsigned seen=0;uint64_t version=0,type=0;NSData *json=[NSData data],*binary=[NSData data];
-    while(at<data.length){uint64_t key,v;if(!Var(b,data.length,&at,&key))return nil;unsigned tag=(unsigned)(key>>3),wire=key&7;
-        if(tag<1||tag>6||(seen&(1u<<tag)))return nil;seen|=1u<<tag;
-        if(tag==3||tag==4){if(wire!=2||!Var(b,data.length,&at,&v)||v>data.length-at)return nil;if(tag==3)json=[data subdataWithRange:NSMakeRange(at,(NSUInteger)v)];else binary=[data subdataWithRange:NSMakeRange(at,(NSUInteger)v)];at+=(NSUInteger)v;}
-        else{if(wire!=0||!Var(b,data.length,&at,&v))return nil;if(tag==1)version=v;if(tag==2)type=v;if(tag==6&&v!=0)return nil;}
-    }
-    if(version!=1||!type)return nil;
-    id obj=json.length?[NSJSONSerialization JSONObjectWithData:json options:0 error:nil]:@{};
-    if(![obj isKindOfClass:NSDictionary.class]&&![obj isKindOfClass:NSArray.class])return nil;
-    return @{@"type":@(type),@"json":obj,@"binary":binary};
+    return TIOOTADecodeFrame(data, NO);
 }
 BOOL TIOPhoneOTAReadAllowed(NSData *data){
     NSDictionary *frame=TIOOTAFrame(data);NSUInteger type=[frame[@"type"] unsignedIntegerValue];

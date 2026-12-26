@@ -3,14 +3,30 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build
 mode=${1:-embedded}
-bundle=${2:-com.rayneo.venus.pub}
+bundle=${2:-com.duriea.CheaterIO}
 if [[ ! "$bundle" =~ ^[A-Za-z0-9][A-Za-z0-9.-]+\.[A-Za-z0-9.-]+$ ]]; then
   echo 'Invalid explicit target Bundle ID' >&2; exit 2
+fi
+if [[ "$mode" == ota609-observe ]]; then
+  [[ "$bundle" == com.duriea.CheaterIO && ${TIO_OTA_FLASH_ENABLED:-0} == 0 &&
+     ${TIO_OTA_PREPARATION_ENABLED:-0} == 0 && ${TIO_DISPLAY_FLASH:-0} == 0 ]] || {
+    echo "609 observer requires the project bundle and an observation-only build" >&2; exit 2;
+  }
+  output=build/ota609-observe/TurboIOPrivateAddon.dylib
+  mkdir -p "$(dirname "$output")"
+  xcrun --sdk iphoneos clang -target arm64-apple-ios16.0 -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
+    -fobjc-arc -fmodules -dynamiclib -Wall -Wextra -Werror -framework Foundation \
+    -install_name @rpath/TurboIOPrivateAddon.dylib \
+    Modules/OTA/TIOOTA609Host.m Modules/OTA/TIOOTA609Observer.m \
+    Compatibility/609/TIOOTA609Compatibility.m -o "$output"
+  codesign --force --sign - "$output"
+  shasum -a 256 "$output"
+  exit
 fi
 case "$mode" in
   jailbreak) output=build/TurboIOPrivateAddon.dylib; install_name=/var/jb/usr/lib/TweakInject/TurboIOPrivateAddon.dylib ;;
   embedded) output=build/embedded/TurboIOPrivateAddon.dylib; install_name=@rpath/TurboIOPrivateAddon.dylib; mkdir -p build/embedded ;;
-  *) echo 'Usage: build.sh [jailbreak|embedded] [target.bundle.id]' >&2; exit 2 ;;
+  *) echo 'Usage: build.sh [jailbreak|embedded|ota609-observe] [target.bundle.id]' >&2; exit 2 ;;
 esac
 nav_options=()
 if [[ ${TIO_AMAP_ENABLED:-0} == 1 ]]; then
@@ -58,7 +74,7 @@ fi
 xcrun --sdk iphoneos clang -arch arm64 -isysroot "$sdk_path" -miphoneos-version-min=16.0 \
   -fobjc-arc -fmodules -dynamiclib -Wall -Wextra -Wno-unused-parameter -Wno-incompatible-pointer-types MenuLayout.m MenuLayoutUI.m menu_config.c Brightness.m BrightnessCodec.m MusicLibrary.m camera-v1/camera.c camera-v1/CameraLink.m camera-v1/CameraImage.m camera-v1/CameraUI.m camera-v1/CameraProfiles.c camera-v1/CameraCapture.m -framework Photos \
   -framework Foundation -framework UIKit -framework Security -framework UniformTypeIdentifiers -framework CoreLocation -framework AVFAudio \
-  -framework WatchConnectivity WatchRemoteGate.m WatchGlobalBridge.m remote.c WatchRemoteAddon.m LocalTranslationEntry.m ExperimentalOTA.m ExperimentalOTAGuard.m ExperimentalOTAFlash.m ExperimentalOTAFeed.m ExperimentalOTAUI.m NavigationModes.m ProtocolContext.m NavigationSubtitleHUD.m NavigationPlaces.m NavigationPlacePicker.m \
+  -framework WatchConnectivity WatchRemoteGate.m WatchGlobalBridge.m remote.c WatchRemoteAddon.m LocalTranslationEntry.m ExperimentalOTA.m ExperimentalOTAGuard.m ExperimentalOTAFlash.m ExperimentalOTAFeed.m ExperimentalOTAUI.m Modules/OTA/TIOOTA609SenderCore.m NavigationModes.m ProtocolContext.m NavigationSubtitleHUD.m NavigationPlaces.m NavigationPlacePicker.m \
   ${nav_options[@]+"${nav_options[@]}"} \
   ${image_options[@]+"${image_options[@]}"} \
   "-DTIO_TARGET_BUNDLE_ID=\"$bundle\"" -install_name "$install_name" ${link_options[@]+"${link_options[@]}"} \

@@ -182,6 +182,16 @@ SPARE 回执只记录恢复结果，不自动授权 OTA，也不把恢复成功�
 - docs/ota609/sessions/sessionID/，会话元数据、帧日志、设备回执和最终报告
 - docs/ota609/recovery/sessionID.json，SPARE 恢复回执
 
+## 阶段一固定输入记录
+
+本阶段把 1.1.5/609 宿主和 T10822 R3 的输入记录落在 `docs/ota609/host-audit.json` 与 `docs/ota609/candidate-manifest.json`。宿主审计文件同步自提交 `4f64c829fb7577638aafb3e15d9f1526f58ef4dc`，原包为 `com.rayneo.venus.pub`，项目构建标识保持 `com.duriea.CheaterIO`。原包 IPA 为 457,165,641 字节，SHA-256 为 `539e5079748d2fa7e91956f390858b95930914ac387c3a03188db0ded23433cc`，Runner/App.framework 摘要和 11,426 个归档成员已由审计字段固定。
+
+T10822 R3 的固定摘要是 `T10822-CROWN-R3-lab.zip`、11,539,869 字节、SHA-256 `33f7d1a94fa42e62c779cdd28a72564090d1a62f7b4e694d7b64bc1941b43bd1`，基座为 `1.0.8.22`、版本 `01.00.08.0022`。原厂 ZIP 在 `/Users/dueiea/Downloads/Strix-OS-1.0.8.22-original.zip` 可本地复核，大小为 11,501,289 字节，SHA-256 为 `329f84036737fbb76c21f9837bb9c01fc550f7ad185039ce97271fc02a1468d5`。R3 与原厂包均为 23 个载荷，成员名集合一致，仅 `nuttx_ap.bin` 改变。候选包本体当前不在工作树，`candidate-manifest.json` 因此把候选摘要和完整成员名清单作为已记录输入，并保留本地候选缺失状态。
+
+523 与 APP107 是历史 OTA 基线，不能作为 609 宿主身份。523 原包是 1.0.30/523，原始 Bundle ID `com.rayneo.venus.pub`，IPA SHA-256 `20c562b1513e1b098c1c73aedbeb62c16b869f25eaa090836b5fa2870f69f547`，对应 TMG2。APP107 是 1.0.7/230，使用 `OTAHost.h` 的精确版本、UUID 与路由标记门禁，固件仍是 TMG2。609 使用独立的 1.1.5/609 审计摘要、项目 Bundle ID `com.duriea.CheaterIO` 和 T10822 R3 摘要，兼容层只产生元数据，不授予刷写权限。523/APP107 的代码结构可用于帧编解码和宿主路由复用，版本、UUID、路由标记和固件摘要不能跨版本继承。
+
+本阶段证据路径为 `docs/ota609/host-audit.json`、`docs/ota609/candidate-manifest.json`、`official-apps/ios/1.1.5/audit.json`、`official-apps/ios/1.0.30/audit.json`、`official-addon/ios107-edition/OTAHost.h`、`official-addon/ios107-edition/README.md`、`official-addon/ios130-edition/Compatibility/609/README.md`，以及原厂 ZIP 的本地路径。候选 ZIP 本体、官方更新卡和设备侧运行 AP 摘要仍是后续阶段输入，不能由本阶段的摘要记录替代。
+
 ## 实施阶段
 
 ### 阶段一，设计和输入固定
@@ -195,6 +205,25 @@ SPARE 回执只记录恢复结果，不自动授权 OTA，也不把恢复成功�
 ### 阶段三，业务桥接层
 
 接入 iOS 业务 9 真实桥接。Android 使用独立桥接。先完成只读观察和回执接收，再打开发送入口。
+
+#### 阶段三只读观察合同
+
+`7b5fa75` 的 `Modules/Host/Lens523.m` 和 `docs/ota609/2026-12-24-1256-driver-receipt.json` 记录了 609 原生入口与四类真机只读回包。回执文件 SHA-256 为 `7b590a94041bd44110120f950df49c27692d302ebc76369bf587495f1250e062`。宿主审计固定在 `4f64c82`。
+
+| 类型 | 观察的请求 | 采用的设备回包 |
+| --- | --- | --- |
+| 1 | 空版本查询 | `OsVersion`，以及已识别的 `OtaValidationState=idle`、布尔 `OtaValidationConfirmed` |
+| 2 | 空电量查询 | 整数 `BatteryLevel`，范围 0 至 100 |
+| 11 | 空闲状态查询 | 布尔 `Result` |
+| 3 | `OtaSize=11539869` | 布尔 `Result`，表示该次 NAND 容量判定 |
+
+构建命令为 `bash build.sh ota609-observe`，在 `official-addon/ios130-edition` 下运行。生成的 `build/ota609-observe/TurboIOPrivateAddon.dylib` 是独立的观察扩展，按 `com.duriea.CheaterIO`、1.1.5/609、两处已审计 Mach-O UUID 和原生方法签名启用。产物用于 609 实验宿主。
+
+观察器跟踪宿主既有 `rayneonet_sendMessage` 和 `messageReceived`，业务号为 9。观察器给每次绑定的设备和宿主插件实例分配本地会话 UUID。每条记录使用本地请求 UUID，同一设备同一帧类型在进程内只关联首次请求。只有独立的宿主接受回调与六秒内来自同设备的同类型设备回包均匹配，才记录关联。重叠请求将待处理结果标记为歧义。超时、断连及设备或插件实例变化会关闭相应待处理结果。
+
+宿主容器的 `Library/Application Support/TurboIOPrivateAddon/OTA609/observation.json` 保存最新脱敏快照。设备 ID 只在进程内用于匹配，快照仅保存十六进制设备后缀、已知摘要、状态和白名单回包字段。实验构建阻断类型 4–7 及其他未经确认的业务 9 发送，以及文件和升级入口。类型 4–7 的设备回执字段、传输顺序及安装事件仍待验证。
+
+阶段三验证采用 609 历史真机回执、当前观察器原生测试和 iOS 链接产物。新构建的真机观察留给设备演练。
 
 ### 阶段四，真机写入前演练
 

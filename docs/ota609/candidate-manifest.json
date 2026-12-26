@@ -1,0 +1,152 @@
+{
+  "candidate": "T10822-CROWN-R3-lab",
+  "base": "1.0.8.22",
+  "firmwareVersion": "01.00.08.0022",
+  "archive": {
+    "name": "T10822-CROWN-R3-lab.zip",
+    "bytes": 11539869,
+    "sha256": "33f7d1a94fa42e62c779cdd28a72564090d1a62f7b4e694d7b64bc1941b43bd1",
+    "presentInWorktree": false
+  },
+  "payloadCount": 23,
+  "memberNameSetMatchesStock": true,
+  "stockReference": {
+    "name": "Strix-OS-1.0.8.22-original.zip",
+    "path": "/Users/dueiea/Downloads/Strix-OS-1.0.8.22-original.zip",
+    "bytes": 11501289,
+    "sha256": "329f84036737fbb76c21f9837bb9c01fc550f7ad185039ce97271fc02a1468d5"
+  },
+  "comparison": {
+    "zipBytesDelta": 38580,
+    "changedPayloads": [
+      "nuttx_ap.bin"
+    ],
+    "apBytes": 9560904,
+    "apSha256": "cef861f8d24746f9173618c2c98ca1549db35d20145fe0c7ad36dd7c33958bde",
+    "stockApBytes": 9472576,
+    "stockApSha256": "d386a2853a879bdbe2086f39681e68757720584780d552fb86de8e217b9cd3d4"
+  },
+  "members": [
+    {
+      "name": "hifi.bin",
+      "stockBytes": 1463608,
+      "stockMd5": "8dae5dc984943a2f098a9b0ebb49ca5c"
+    },
+    {
+      "name": "nand_09850848f765a178aeaed0dc7ecb6e12.dll",
+      "stockBytes": 287560,
+      "stockMd5": "2604a139127eee21e742e1360cbcde98"
+    },
+    {
+      "name": "nand_10cdf999907596622ddb53b0a3d4ac23.txt",
+      "stockBytes": 1,
+      "stockMd5": "c4ca4238a0b923820dcc509a6f75849b"
+    },
+    {
+      "name": "nand_2329a1ef7706aaadeaeeab20e9bea1af.bin",
+      "stockBytes": 114592,
+      "stockMd5": "5055bfbe6f47f730714b8e308baf7dfc"
+    },
+    {
+      "name": "nand_38cca9f1138bbd5a523d1516888e673e.rnp",
+      "stockBytes": 345152,
+      "stockMd5": "a8f6844408ee6a75c821c70ccf1911b9"
+    },
+    {
+      "name": "nand_41a5d806395d34c97b8f6d76ba7a22a7.bin",
+      "stockBytes": 34872,
+      "stockMd5": "d96c71db91d6a34a0bc8992a7f981374"
+    },
+    {
+      "name": "nand_4e5ad17dec523bd13d48e0063c7f1781.dll",
+      "stockBytes": 513132,
+      "stockMd5": "b15acb388f5cf531b334488801e2a16a"
+    },
+    {
+      "name": "nand_532af0e73048eb5692b1c7397c692b00.bin",
+      "stockBytes": 1,
+      "stockMd5": "93b885adfe0da089cdf634904fd59f71"
+    },
+    {
+      "name": "nand_586104c4065c07b45d80331facc56a3a.rnp",
+      "stockBytes": 917056,
+      "stockMd5": "20b90a2afb6a5799ebc71cb53478a48f"
+    },
+    {
+      "name": "nand_58b5de32ba93fed1b6c38a2813cd905a.bin",
+      "stockBytes": 480151,
+      "stockMd5": "0bd1d92246dc84ec98717bda7369c965"
+    },
+    {
+      "name": "nand_59e1d8e365ac2c29a834876edf9ada62.bin",
+      "stockBytes": 81988,
+      "stockMd5": "750f06e0ec9c6182c8cc7162023aa1f0"
+    },
+    {
+      "name": "nand_997e0f8d64fbc5e465c72dc637f6eb53.rnp",
+      "stockBytes": 259136,
+      "stockMd5": "a890aea1e25208a67a8bbb1bdc81f80e"
+    },
+    {
+      "name": "nand_b27a354ee4ff7e29aff6fdb3bdd0e8ba.bin",
+      "stockBytes": 5616,
+      "stockMd5": "979b84179d9a1b3f41144f35c985c07d"
+    },
+    {
+      "name": "nand_bc9b0d0f8119e868d7ccb239827b31fb.rnp",
+      "stockBytes": 370752,
+      "stockMd5": "28f001e16a848b7cfdf2b001c00d0d4c"
+    },
+    {
+      "name": "nand_cd8b9eebc2fbdafba2d8e12e8441d977",
+      "stockBytes": 775556,
+      "stockMd5": "31c30fb355b61f8f202c887442a46a93"
+    },
+    {
+      "name": "nand_d70beb59d2e7da99e89418be2d14f13e.bin",
+      "stockBytes": 700738,
+      "stockMd5": "d56aaadd6f43806df57aeacace20a86a"
+    },
+    {
+      "name": "nand_d7d52b8942f46328550b0da95c9b9ce8.bin",
+      "stockBytes": 613996,
+      "stockMd5": "370781c3b85831c97890dc6806f90954"
+    },
+    {
+      "name": "nuttx_ap.bin",
+      "stockBytes": 9472576,
+      "stockMd5": "7c9fc6a9b2778f34b20da3e0e1c17b53",
+      "candidateChanged": true
+    },
+    {
+      "name": "nuttx_apc1.bin",
+      "stockBytes": 1483352,
+      "stockMd5": "5b838cb8984fcbb723c7c6c98d086ae6"
+    },
+    {
+      "name": "nuttx_bth.bin",
+      "stockBytes": 1335184,
+      "stockMd5": "6b2e9ba3fbc89da82a4d760a999e7d4b"
+    },
+    {
+      "name": "nuttx_ota.bin",
+      "stockBytes": 544324,
+      "stockMd5": "adf35d68d44dabde30624e67e0ea700d"
+    },
+    {
+      "name": "pil_algo_vad_demo.dll",
+      "stockBytes": 433452,
+      "stockMd5": "58fa7259eb0dd3a5840a0af375dcdd62"
+    },
+    {
+      "name": "smf.json",
+      "stockBytes": 24021,
+      "stockMd5": "8d81b3498915752811fdd20ee51bc81f"
+    }
+  ],
+  "evidence": [
+    "T10822 CROWN-R3 离线移植交接记录",
+    "stock ZIP 本地读取与 SHA-256 校验",
+    "候选 ZIP 及候选 AP 摘要来自已记录的交接证据，候选 ZIP 本体尚未进入本工作树"
+  ]
+}

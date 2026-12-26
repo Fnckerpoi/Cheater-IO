@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "4f64c829fb7577638aafb3e15d9f1526f58ef4dc",
+  "sourcePath": "official-apps/ios/1.1.5/audit.json",
+  "version": "1.1.5",
+  "build": "609",
+  "sourceBundleID": "com.rayneo.venus.pub",
+  "projectBundleID": "com.duriea.CheaterIO",
+  "archive": {
+    "name": "雷鸟 AI 眼镜_1.1.5.ipa",
+    "bytes": 457165641,
+    "sha256": "539e5079748d2fa7e91956f390858b95930914ac387c3a03188db0ded23433cc"
+  },
+  "runner": {
+    "uuid": "afdfd9cb5bf4383597b46f56f9b6aa20",
+    "sha256": "efa9dad374786c8699b8cfe5e4d20d7c6f5c79547efd609ea341db4d1d6b4470"
+  },
+  "appFramework": {
+    "uuid": "70e8e694bd433a7db02db1ebf0d183ba",
+    "sha256": "8b59a005631ccc3616819eacd7a066ddf0063be860308e310019ae3378352afd"
+  },
+  "machOImages": 108,
+  "encryptedMachOImages": 0,
+  "archiveMembersVerified": 11426,
+  "zipCRCVerified": true,
+  "readOnly": true,
+  "sourceSignature": "decrypted unsigned source; codesign on outer IPA is not applicable"
+}
