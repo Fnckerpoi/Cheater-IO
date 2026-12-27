@@ -24,7 +24,7 @@
 
 ## 设备侧
 - iPhone 14 Plus（iOS 27.2.1）：connected/available；com.duriea.CheaterIO 未安装（与 12-26 安装被拒记录一致）。设备名称与后缀不入公开仓库，详见会话记录。
-- 观察应用安装曾被过期描述文件拒绝（0xe8008011，旧 profile 2026-12-25 过期）。12-26 后续：本机发现当日 11:35 生成的有效开发描述文件（b8b1483f，有效至 2027-01-02，设备位与目标 iPhone 硬件 UDID 一致、含有效证书 E2C72EE7）；已新增 package609-observe.mjs 完成重打包并深度验签（产物 ~/Turbo-Inputs/observer609-build-20261226/Payload/Runner.app，bundle com.duriea.CheaterIO、1.1.5/609、observer dylib 766fe1e4、Runner UUID 保留），待用户确认后安装。
+- 观察应用安装曾被过期描述文件拒绝（0xe8008011，旧 profile 2026-12-25 过期）。12-26 后续：本机发现当日 11:35 生成的有效开发描述文件（b8b1483f，有效至 2027-01-02，设备位与目标 iPhone 硬件 UDID 一致、含有效证书 E2C72EE7）；已新增 package609-observe.mjs 完成重打包并深度验签（产物 ~/Turbo-Inputs/observer609-build-20261226/Payload/Runner.app，bundle com.duriea.CheaterIO、1.1.5/609、observer dylib 766fe1e4、Runner UUID 保留）。12-27 用户重连设备后 devicectl 安装并启动成功；容器回读观察快照：state=waitingForDevice（眼镜返厂中，符合预期），hostAppFrameworkSHA256 与审计 8b59a005… 一致、candidateSHA256 与 T10822 钉值 33f7d1a9… 一致，transferSent=false、authorizedForInstall=false、blockedCalls=0。快照存于 docs/ota609/sessions/stage4-20261227-observer/。
 - 眼镜返厂中：版本/电量/空闲/候选容量四项设备回执无法闭环，待返回。
 
 ## 分支分歧（Cheater-IO feat/ios609-from-523 ↔ 本工作区 WIP）
