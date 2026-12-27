@@ -1,5 +1,6 @@
 // Native runtime independently checks this same exact version/build/UUID matrix.
 export const inspectedHosts = Object.freeze([
+  Object.freeze({version:'1.1.5',build:'609',uuid:'afdfd9cb5bf4383597b46f56f9b6aa20'}),
   Object.freeze({version:'1.0.7',build:'230',uuid:'410defdbf93739eaacf2f616abff9d0b'}),
   Object.freeze({version:'1.0.6',build:'218',uuid:'98a03b57e8163ba19778e55fabe8d762'}),
   Object.freeze({version:'1.0.2',build:'67',uuid:'eeea85e54114313cb65173c90a6b5d3c'}),

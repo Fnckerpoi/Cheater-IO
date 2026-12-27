@@ -24,7 +24,7 @@
 
 ## 设备侧
 - iPhone 14 Plus（iOS 27.2.1）：connected/available；com.duriea.CheaterIO 未安装（与 12-26 安装被拒记录一致）。设备名称与后缀不入公开仓库，详见会话记录。
-- 观察应用安装被过期描述文件拒绝（0xe8008011，profile 2026-12-25T02:13:26Z 过期）→ 需用户续签签名后重装。
+- 观察应用安装曾被过期描述文件拒绝（0xe8008011，旧 profile 2026-12-25 过期）。12-26 后续：本机发现当日 11:35 生成的有效开发描述文件（b8b1483f，有效至 2027-01-02，设备位与目标 iPhone 硬件 UDID 一致、含有效证书 E2C72EE7）；已新增 package609-observe.mjs 完成重打包并深度验签（产物 ~/Turbo-Inputs/observer609-build-20261226/Payload/Runner.app，bundle com.duriea.CheaterIO、1.1.5/609、observer dylib 766fe1e4、Runner UUID 保留），待用户确认后安装。
 - 眼镜返厂中：版本/电量/空闲/候选容量四项设备回执无法闭环，待返回。
 
 ## 分支分歧（Cheater-IO feat/ios609-from-523 ↔ 本工作区 WIP）
