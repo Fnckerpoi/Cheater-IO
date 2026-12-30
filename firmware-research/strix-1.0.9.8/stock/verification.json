@@ -1,0 +1,16 @@
+{
+  "codename": "1.0.9.8",
+  "taskId": 387,
+  "taskName": "ROM OTA7 1.0.9.8",
+  "versionCode": 100090008,
+  "versionName": "0100090008",
+  "bytes": 12008782,
+  "md5": "87225bdc1442aa70959d641cdae54ad2",
+  "sha256": "2ffc8561cb8574ccc6d1f80e21e9d435374c922a6b0e00b5fed30c57860f2b14",
+  "apkSizeMatch": true,
+  "apkMd5Match": true,
+  "payloadsVerified": 25,
+  "payloadsTotal": 25,
+  "extraEntries": [],
+  "allChecksPassed": true
+}

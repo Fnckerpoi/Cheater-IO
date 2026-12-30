@@ -1,0 +1,33 @@
+{
+  "taskId": 387,
+  "taskName": "ROM OTA7 1.0.9.8",
+  "appName": "Strix OS",
+  "packageName": "Strix OS",
+  "versionName": "0100090008",
+  "versionCode": 100090008,
+  "upgradeType": 1,
+  "userScope": 1,
+  "apkSize": 12008782,
+  "apkMd5": "87225bdc1442aa70959d641cdae54ad2",
+  "downloadUrl": "https://file-tdp-ffalcon-asia-o.api.leiniao.com/res/58ed7515/thirdapk_87225bdc1442aa70959d641cdae54ad2.zip",
+  "dependList": [
+    {
+      "appName": "雷鸟 AI 眼镜",
+      "packageName": "com.rayneo.venus.pub",
+      "resourceType": "APK",
+      "startVersion": 101100763
+    },
+    {
+      "appName": "IOS-雷鸟 AI 眼镜",
+      "packageName": "com.rayneo.venus.pub",
+      "resourceType": "IPA",
+      "startVersion": 101100763
+    },
+    {
+      "appName": "homs_雷鸟AI眼镜",
+      "packageName": "com.rayneo.venus.hmos",
+      "resourceType": "APP",
+      "startVersion": 101100763
+    }
+  ]
+}
